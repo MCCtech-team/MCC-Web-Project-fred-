@@ -265,7 +265,7 @@ export function ChurchOperationsPanel({ module, db, setDb, adminRole }: { module
   }), [db.memberHealthSnapshots]);
 
   if (!canView) {
-    return <section className="rounded-3xl bg-white p-5 shadow-soft"><p className="font-semibold text-ink/70">This role does not have access to {module}.</p></section>;
+    return <section className="glass-panel rounded-3xl p-5"><p className="font-semibold text-ink/70">This role does not have access to {module}.</p></section>;
   }
 
   async function saveRecord(collection: string, id: string | undefined, record: Record<string, unknown>, action: "create" | "update" | "delete" = id ? "update" : "create") {
@@ -317,7 +317,7 @@ export function ChurchOperationsPanel({ module, db, setDb, adminRole }: { module
     return (
       <section className="grid gap-5">
         {notice && <p className="rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-moss shadow-soft">{notice}</p>}
-        <div className="rounded-3xl bg-white p-5 shadow-soft">
+        <div className="glass-panel rounded-3xl p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-2xl font-bold text-ink">Member Health</h2>
@@ -369,7 +369,7 @@ export function ChurchOperationsPanel({ module, db, setDb, adminRole }: { module
 
   if (module === "AI Insights") {
     return (
-      <section className="rounded-3xl bg-white p-5 shadow-soft">
+      <section className="glass-panel rounded-3xl p-5">
         <h2 className="text-2xl font-bold text-ink">AI Leadership Insights</h2>
         <p className="mt-2 text-sm leading-6 text-ink/65">AI insights use the configured provider. Anthropic is active now; Gemini can be enabled later when a Google key is added.</p>
         <div className="mt-5 grid gap-3 md:grid-cols-3">
@@ -383,12 +383,12 @@ export function ChurchOperationsPanel({ module, db, setDb, adminRole }: { module
 
   if (module === "Role Permissions") {
     return (
-      <section className="rounded-3xl bg-white p-5 shadow-soft">
+      <section className="glass-panel rounded-3xl p-5">
         <h2 className="text-2xl font-bold text-ink">Role Permissions</h2>
         <p className="mt-2 text-sm text-ink/65">Permission map is enforced by admin UI visibility and protected write APIs.</p>
         <div className="mt-5 grid gap-3">
           {Object.entries(rolePermissions).map(([role, permissions]) => (
-            <div key={role} className="rounded-2xl bg-cloud p-4">
+            <div key={role} className="glass-inset rounded-2xl p-4">
               <p className="font-bold text-ink">{role.replaceAll("_", " ")}</p>
               <p className="mt-2 text-sm leading-6 text-ink/65">{permissions.join(", ") || "No permissions"}</p>
             </div>
@@ -425,7 +425,7 @@ function OperationList({ config, db, saveRecord, actions }: { config: ModuleConf
         <form key={String(row.id)} onSubmit={(event) => {
           event.preventDefault();
           saveRecord(String(config.collection), String(row.id), formValues(event.currentTarget), "update");
-        }} className="rounded-3xl bg-white p-5 shadow-soft">
+        }} className="glass-panel rounded-3xl p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="text-xl font-bold text-ink">{config.getTitle(row)}</h3>
@@ -458,7 +458,7 @@ function QrLinkTools({ collection, row }: { collection: string; row: Record<stri
   const url = `${origin}${path}`;
 
   return (
-    <div className="mb-4 grid gap-3 rounded-2xl bg-cloud p-4 md:grid-cols-[180px_1fr]">
+    <div className="mb-4 grid gap-3 glass-inset rounded-2xl p-4 md:grid-cols-[180px_1fr]">
       <GeneratedQrCode value={url} label={`${String(row.title || "QR")} code`} />
       <div className="min-w-0">
         <p className="text-sm font-bold text-ink">Public QR link</p>
@@ -526,12 +526,12 @@ function OperationField({ field, value, collection, recordId, db }: { field: Fie
 
 function ReadOnlyTable({ title, rows }: { title: string; rows: Array<{ name: string; status: string; meta: string }> }) {
   return (
-    <section className="rounded-3xl bg-white p-5 shadow-soft">
+    <section className="glass-panel rounded-3xl p-5">
       <h2 className="text-2xl font-bold text-ink">{title}</h2>
       <div className="mt-4 grid gap-3">
         {rows.length === 0 && <p className="text-sm font-semibold text-ink/65">No records yet.</p>}
         {rows.map((row, index) => (
-          <div key={`${row.name}-${index}`} className="rounded-2xl bg-cloud p-4">
+          <div key={`${row.name}-${index}`} className="glass-inset rounded-2xl p-4">
             <p className="font-bold text-ink">{row.name}</p>
             <p className="mt-1 text-sm text-ink/65">{row.status} / {row.meta}</p>
           </div>
@@ -543,7 +543,7 @@ function ReadOnlyTable({ title, rows }: { title: string; rows: Array<{ name: str
 
 function Metric({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-2xl bg-cloud p-4">
+    <div className="glass-inset rounded-2xl p-4">
       <p className="text-sm font-semibold text-moss">{label}</p>
       <p className="mt-2 text-3xl font-bold text-ink">{value}</p>
     </div>

@@ -305,8 +305,8 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
     .filter((group) => group.tabs.length > 0);
 
   return (
-    <main className="min-h-screen bg-cloud">
-      <header className="border-b border-moss/10 bg-white">
+    <main className="admin-canvas min-h-screen">
+      <header className="sticky top-0 z-30 border-b border-white/50 bg-white/70 backdrop-blur-glass">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-5 md:flex-row md:items-center md:justify-between">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-clay">Mosaic Live Admin</p>
@@ -349,25 +349,25 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
           <>
             <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
               {stats.map(([label, value]) => (
-                <div key={label} className="min-w-0 rounded-3xl bg-white p-5 shadow-soft">
+                <div key={label} className="min-w-0 glass-panel rounded-3xl p-5">
                   <p className="text-sm font-semibold text-moss">{label}</p>
                   <p className="mt-2 font-sans-ui text-3xl font-bold tabular-nums text-ink">{formatMetricValue(value)}</p>
                 </div>
               ))}
             </section>
-            <section className="rounded-3xl bg-white p-5 shadow-soft">
+            <section className="glass-panel rounded-3xl p-5">
               <h2 className="text-2xl font-bold text-ink">Church operations metrics</h2>
               <p className="mt-1 text-sm text-ink/65">Live Supabase counts where available. Missing tables show neutral values, never fake numbers.</p>
               <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {operationsStats.map(([label, value]) => (
-                  <div key={label} className="min-w-0 rounded-2xl bg-cloud p-4">
+                  <div key={label} className="min-w-0 glass-inset rounded-2xl p-4">
                     <p className="text-sm font-semibold text-moss">{label}</p>
                     <p className="mt-2 font-sans-ui text-2xl font-bold tabular-nums text-ink">{formatMetricValue(value ?? null)}</p>
                   </div>
                 ))}
               </div>
             </section>
-            <section className="rounded-3xl bg-white p-5 shadow-soft">
+            <section className="glass-panel rounded-3xl p-5">
               <div className="mb-4 flex items-center gap-3">
                 <Bot className="text-moss" aria-hidden="true" />
                 <div>
@@ -381,7 +381,7 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
                   <Send size={18} aria-hidden="true" /> {loading ? "Drafting..." : "Generate draft"}
                 </button>
               </form>
-              {aiDraft && <pre className="mt-4 whitespace-pre-wrap rounded-2xl bg-cloud p-4 text-sm leading-6 text-ink">{aiDraft}</pre>}
+              {aiDraft && <pre className="mt-4 whitespace-pre-wrap glass-inset rounded-2xl p-4 text-sm leading-6 text-ink">{aiDraft}</pre>}
             </section>
           </>
         )}
@@ -390,7 +390,7 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
           canManageMembers ? (
             <MembersPanel canManage={canManageMembers} initialMembers={db.members} lookups={memberLookups} />
           ) : (
-            <section className="rounded-3xl bg-white p-5 shadow-soft">
+            <section className="glass-panel rounded-3xl p-5">
               <p className="font-semibold text-ink/70">This role does not have access to Members.</p>
             </section>
           )
@@ -422,7 +422,7 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
                     }
                   }))
                 }
-                className="rounded-3xl bg-white p-5 shadow-soft"
+                className="glass-panel rounded-3xl p-5"
               >
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-clay">{section.key.replace("_", " / ")}</p>
                 <div className="grid gap-3 md:grid-cols-2">
@@ -451,7 +451,7 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
         {activeTab === "Events" && (
           <EditableList title="Events and yearly calendar" onCreate={() => saveRecord("events", undefined, { title: "New Event", description: "", date: new Date().toISOString().slice(0, 10), time: "", startsAt: "", endsAt: "", location: "", category: "Church", eventType: "service", visibility: "public", displayOnHomepage: false, recurrence: "none", recurrenceRule: "", imageUrl: "", status: "draft", reminder: "" })} phase={getActionPhase("create", "events")}>
             {db.events.map((event) => (
-              <form key={event.id} onSubmit={(submitEvent) => saveForm(submitEvent, "events", event.id)} className="rounded-3xl bg-white p-5 shadow-soft">
+              <form key={event.id} onSubmit={(submitEvent) => saveForm(submitEvent, "events", event.id)} className="glass-panel rounded-3xl p-5">
                 <FormHeader title={event.title} status={event.status} deletePhase={getActionPhase("delete", "events", event.id)} onDelete={() => saveRecord("events", event.id, {}, "delete", actionKey("delete", "events", event.id))} />
                 <Field name="title" label="Title" defaultValue={event.title} />
                 <TextArea name="description" label="Description" defaultValue={event.description} />
@@ -484,7 +484,7 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
         {activeTab === "Departments" && (
           <EditableList title="Departments" onCreate={() => saveRecord("departments", undefined, { name: "New Department", leader: "Leader pending", purpose: "", meetingSchedule: "", imageUrl: "", status: "draft" })} phase={getActionPhase("create", "departments")}>
             {db.departments.map((department) => (
-              <form key={department.id} onSubmit={(event) => saveForm(event, "departments", department.id)} className="rounded-3xl bg-white p-5 shadow-soft">
+              <form key={department.id} onSubmit={(event) => saveForm(event, "departments", department.id)} className="glass-panel rounded-3xl p-5">
                 <FormHeader title={department.name} status={department.status} deletePhase={getActionPhase("delete", "departments", department.id)} onDelete={() => saveRecord("departments", department.id, {}, "delete", actionKey("delete", "departments", department.id))} />
                 <Field name="name" label="Name" defaultValue={department.name} />
                 <Field name="leader" label="Leader" defaultValue={department.leader} />
@@ -501,7 +501,7 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
         {activeTab === "Bible Plan" && (
           <EditableList title="Bible Plan" onCreate={() => saveRecord("bibleReadings", undefined, { title: "New Bible Plan", day: db.bibleReadings.length + 1, date: "", readings: "", reflection: "", monthlyTheme: "", weeklyAffirmation: "", prayerFocus: "", actionStep: "", status: "draft" })} phase={getActionPhase("create", "bibleReadings")}>
             {db.bibleReadings.map((reading) => (
-              <form key={reading.id} onSubmit={(event) => saveForm(event, "bibleReadings", reading.id, (values) => ({ ...values, day: Number(values.day || reading.day) }))} className="rounded-3xl bg-white p-5 shadow-soft">
+              <form key={reading.id} onSubmit={(event) => saveForm(event, "bibleReadings", reading.id, (values) => ({ ...values, day: Number(values.day || reading.day) }))} className="glass-panel rounded-3xl p-5">
                 <FormHeader title={reading.title} status={reading.status} deletePhase={getActionPhase("delete", "bibleReadings", reading.id)} onDelete={() => saveRecord("bibleReadings", reading.id, {}, "delete", actionKey("delete", "bibleReadings", reading.id))} />
                 <div className="grid gap-3 md:grid-cols-3">
                   <Field name="title" label="Title" defaultValue={reading.title} />
@@ -526,7 +526,7 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
         {activeTab === "Resources" && (
             <EditableList title="Resources" onCreate={() => saveRecord("resources", undefined, { title: "New Resource", type: "document", accessType: "public", description: "", url: "", fileUrl: "", imageUrl: "", status: "draft" })} phase={getActionPhase("create", "resources")}>
             {db.resources.map((resource) => (
-              <form key={resource.id} onSubmit={(event) => saveForm(event, "resources", resource.id)} className="rounded-3xl bg-white p-5 shadow-soft">
+              <form key={resource.id} onSubmit={(event) => saveForm(event, "resources", resource.id)} className="glass-panel rounded-3xl p-5">
                 <FormHeader title={resource.title} status={resource.status} deletePhase={getActionPhase("delete", "resources", resource.id)} onDelete={() => saveRecord("resources", resource.id, {}, "delete", actionKey("delete", "resources", resource.id))} />
                 <Field name="title" label="Title" defaultValue={resource.title} />
                 <div className="grid gap-3 md:grid-cols-2">
@@ -550,7 +550,7 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
               Disclaimer: Mosaic Live displays giving instructions only. No payment is processed inside the platform.
             </p>
             {db.givingItems.map((item) => (
-              <form key={item.id} onSubmit={(event) => saveForm(event, "givingItems", item.id)} className="rounded-3xl bg-white p-5 shadow-soft">
+              <form key={item.id} onSubmit={(event) => saveForm(event, "givingItems", item.id)} className="glass-panel rounded-3xl p-5">
                 <FormHeader title={item.label} status={item.status} deletePhase={getActionPhase("delete", "givingItems", item.id)} onDelete={() => saveRecord("givingItems", item.id, {}, "delete", actionKey("delete", "givingItems", item.id))} />
                 <Field name="label" label="Label" defaultValue={item.label} />
                 <Field name="purpose" label="Purpose" defaultValue={item.purpose} />
@@ -567,7 +567,7 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
         {activeTab === "Visitors" && (
           <section className="grid gap-4">
             {db.visitors.map((visitor) => (
-              <form key={visitor.id} onSubmit={(event) => saveForm(event, "visitors", visitor.id)} className="rounded-3xl bg-white p-5 shadow-soft">
+              <form key={visitor.id} onSubmit={(event) => saveForm(event, "visitors", visitor.id)} className="glass-panel rounded-3xl p-5">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h2 className="text-xl font-bold">{visitor.name}</h2>
@@ -593,7 +593,7 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
         {activeTab === "Message Templates" && (
           <EditableList title="Message Templates" onCreate={() => saveRecord("messageTemplates", undefined, { channel: "whatsapp", title: "New Template", body: "", status: "draft", createdAt: new Date().toISOString() })} phase={getActionPhase("create", "messageTemplates")}>
             {db.messageTemplates.map((template) => (
-              <form key={template.id} onSubmit={(event) => saveForm(event, "messageTemplates", template.id)} className="rounded-3xl bg-white p-5 shadow-soft">
+              <form key={template.id} onSubmit={(event) => saveForm(event, "messageTemplates", template.id)} className="glass-panel rounded-3xl p-5">
                 <FormHeader title={template.title} status={template.status} deletePhase={getActionPhase("delete", "messageTemplates", template.id)} onDelete={() => saveRecord("messageTemplates", template.id, {}, "delete", actionKey("delete", "messageTemplates", template.id))} />
                 <div className="grid gap-3 md:grid-cols-2">
                   <Select name="channel" label="Channel" defaultValue={template.channel} options={["telegram", "whatsapp", "email"]} />
@@ -609,7 +609,7 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
 
         {activeTab === "Media Library" && (
           <section className="grid gap-4">
-            <form onSubmit={uploadMedia} className="rounded-3xl bg-white p-5 shadow-soft">
+            <form onSubmit={uploadMedia} className="glass-panel rounded-3xl p-5">
               <div className="mb-4 flex items-center gap-2">
                 <Upload className="text-moss" aria-hidden="true" />
                 <h2 className="text-xl font-bold">Upload media</h2>
@@ -629,7 +629,7 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
             </form>
             <div className="grid gap-4 md:grid-cols-3">
               {db.mediaAssets.map((asset) => (
-                <div key={asset.id} className="rounded-3xl bg-white p-4 shadow-soft">
+                <div key={asset.id} className="glass-panel rounded-3xl p-4">
                   <div className="grid aspect-video place-items-center overflow-hidden rounded-2xl bg-cloud">
                     {asset.contentType.startsWith("image/") ? <img src={asset.url} alt={asset.name} className="h-full w-full object-cover" /> : <ImageIcon className="text-moss" aria-hidden="true" />}
                   </div>
@@ -648,7 +648,7 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
           <section className="grid gap-5">
             <EditableList title="AI Knowledge Base" onCreate={() => saveRecord("aiKnowledgeBase", undefined, { question: "New question", answer: "", keywords: "", category: "general", active: false, visibility: "public", status: "draft", createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() })} phase={getActionPhase("create", "aiKnowledgeBase")}>
               <p className="rounded-3xl bg-white p-4 text-sm font-semibold text-ink/65 shadow-soft">Hidden or inactive entries will not be used by Mosaic AI. Use Publish for AI only after the answer is approved.</p>
-              <div className="grid gap-3 rounded-3xl bg-white p-4 shadow-soft md:grid-cols-[0.8fr_1fr]">
+              <div className="grid gap-3 glass-panel rounded-3xl p-4 md:grid-cols-[0.8fr_1fr]">
                 <Select name="kbCategoryFilter" label="Category filter" defaultValue={kbCategory} options={["all", ...kbCategories]} onChange={setKbCategory} />
                 <label className="mt-3 grid gap-1 text-sm font-semibold text-ink/70">
                   Search
@@ -656,7 +656,7 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
                 </label>
               </div>
               {filteredKnowledge.map((item) => (
-                <form key={item.id} onSubmit={(event) => saveForm(event, "aiKnowledgeBase", item.id, (values) => ({ ...values, active: values.active === "true" }))} className="rounded-3xl bg-white p-5 shadow-soft">
+                <form key={item.id} onSubmit={(event) => saveForm(event, "aiKnowledgeBase", item.id, (values) => ({ ...values, active: values.active === "true" }))} className="glass-panel rounded-3xl p-5">
                   <FormHeader title={item.question} status={item.status} deletePhase={getActionPhase("delete", "aiKnowledgeBase", item.id)} onDelete={() => saveRecord("aiKnowledgeBase", item.id, {}, "delete", actionKey("delete", "aiKnowledgeBase", item.id))} />
                   <Field name="question" label="Question" defaultValue={item.question} />
                   <Select name="category" label="Category" defaultValue={item.category} options={kbCategories} />
@@ -688,15 +688,15 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
                   const routed = values.status === "unread" || values.status === "read" || values.status === "routed";
                   const answered = values.status === "answered" || values.status === "addressed" || values.status === "archived" || values.status === "closed";
                   return { answered, routed, status: values.status, adminNotes: values.adminNotes, adminResponse: values.adminResponse };
-                })} className="rounded-3xl bg-white p-5 shadow-soft">
+                })} className="glass-panel rounded-3xl p-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <p className="text-sm font-bold uppercase tracking-[0.14em] text-clay">{log.status} / {log.source} / {log.confidence}</p>
                     <StatusBadge status={log.status === "unread" || log.status === "routed" ? "draft" : "published"} />
                   </div>
                   <p className="mt-3 font-bold">User</p>
-                  <p className="mt-1 rounded-2xl bg-cloud p-3 text-sm leading-6 text-ink/75">{log.userMessage}</p>
+                  <p className="mt-1 glass-inset rounded-2xl p-3 text-sm leading-6 text-ink/75">{log.userMessage}</p>
                   <p className="mt-3 font-bold">Assistant</p>
-                  <p className="mt-1 rounded-2xl bg-cloud p-3 text-sm leading-6 text-ink/75">{log.botResponse}</p>
+                  <p className="mt-1 glass-inset rounded-2xl p-3 text-sm leading-6 text-ink/75">{log.botResponse}</p>
                   <Select name="status" label="Status" defaultValue={log.status === "closed" ? "archived" : log.status} options={["unread", "read", "addressed", "archived"]} />
                   <TextArea name="adminNotes" label="Admin notes" defaultValue={log.adminNotes} />
                   <TextArea name="adminResponse" label="Admin response" defaultValue={log.adminResponse} />
@@ -714,7 +714,7 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
         {activeTab === "Admin Users" && (
           <section className="grid gap-4">
             {canManageAdmins && (
-              <form onSubmit={createAdmin} className="rounded-3xl bg-white p-5 shadow-soft">
+              <form onSubmit={createAdmin} className="glass-panel rounded-3xl p-5">
                 <div className="mb-4 flex items-center gap-2">
                   <UserPlus className="text-moss" aria-hidden="true" />
                   <h2 className="text-xl font-bold">Create admin</h2>
@@ -738,7 +738,7 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
                 if (values.role) update.role = values.role;
                 if (values.active) update.active = values.active === "true";
                 updateAdmin(admin.id, update);
-              }} className="rounded-3xl bg-white p-5 shadow-soft">
+              }} className="glass-panel rounded-3xl p-5">
                 <p className="text-sm font-semibold text-ink/60">{admin.email}</p>
                 <div className="grid gap-3 md:grid-cols-3">
                   <Field name="displayName" label="Display name" defaultValue={admin.displayName} />
@@ -757,7 +757,7 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
             ...values,
             showFirstTimerOnHomepage: values.showFirstTimerOnHomepage === "true",
             showAttendanceOnHomepage: values.showAttendanceOnHomepage === "true"
-          }))} className="rounded-3xl bg-white p-5 shadow-soft">
+          }))} className="glass-panel rounded-3xl p-5">
             <Field name="churchName" label="Church name" defaultValue={db.settings.churchName} />
             <Field name="tagline" label="Tagline" defaultValue={db.settings.tagline} />
             <Field name="serviceTimes" label="Service times" defaultValue={db.settings.serviceTimes} />

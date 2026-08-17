@@ -153,7 +153,7 @@ function Generator({ onCreate }: { onCreate: CreateRecord }) {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-3xl bg-white p-5 shadow-soft">
+    <form onSubmit={submit} className="glass-panel rounded-3xl p-5">
       <h2 className="text-2xl font-bold text-ink">Generate attendance QR code</h2>
       <p className="mt-1 text-sm font-semibold text-ink/65">
         The code is stamped with today&rsquo;s date and works for {LIFESPAN_HOURS} hours once published.
@@ -231,7 +231,7 @@ function GatheringCard({ entry, canManage, onCreate, onAct }: { entry: RegisterE
   }
 
   return (
-    <article className="rounded-3xl bg-white p-5 shadow-soft">
+    <article className="glass-panel rounded-3xl p-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-xl font-bold text-ink">{session.title}</h3>
@@ -273,7 +273,7 @@ function GatheringCard({ entry, canManage, onCreate, onAct }: { entry: RegisterE
       )}
 
       {session.status !== "closed" && (
-        <div className="mt-4 grid gap-3 rounded-2xl bg-cloud p-4 md:grid-cols-[160px_1fr]">
+        <div className="mt-4 grid gap-3 glass-inset rounded-2xl p-4 md:grid-cols-[160px_1fr]">
           <GeneratedQrCode value={url} label={`${session.title} attendance QR`} />
           <div className="min-w-0">
             <p className="text-sm font-bold text-ink">Check-in link</p>

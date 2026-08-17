@@ -133,7 +133,7 @@ export function MembersSpreadsheet({
         <span className="font-sans-ui font-bold tabular-nums text-ink">{rows.length}</span> members. Click any row to open it.
       </p>
 
-      <div className="scrollbar-thin overflow-x-auto rounded-3xl bg-white p-5 shadow-soft">
+      <div className="scrollbar-thin overflow-x-auto glass-panel rounded-3xl p-5">
         <table className="w-full min-w-[1600px] border-collapse text-sm">
           <caption className="sr-only">Members spreadsheet. Click a column heading to sort, or a row to open the member.</caption>
           <thead>

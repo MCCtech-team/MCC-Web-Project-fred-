@@ -30,7 +30,7 @@ export function MemberMetricsBoard({ metrics, loading }: { metrics: MemberMetric
   ];
 
   return (
-    <section className="rounded-3xl bg-white p-5 shadow-soft">
+    <section className="glass-panel rounded-3xl p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-2xl font-bold text-ink">Membership overview</h2>
         {loading ? (
@@ -43,7 +43,7 @@ export function MemberMetricsBoard({ metrics, loading }: { metrics: MemberMetric
       </div>
       <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {tiles.map(([label, value]) => (
-          <div key={label} className="min-w-0 rounded-2xl bg-cloud p-4">
+          <div key={label} className="min-w-0 glass-inset rounded-2xl p-4">
             <p className="text-sm font-semibold text-moss">{label}</p>
             <p className="font-sans-ui mt-2 text-3xl font-bold tabular-nums text-ink">{formatMetricValue(value)}</p>
           </div>

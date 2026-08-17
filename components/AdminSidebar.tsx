@@ -75,10 +75,25 @@ export function AdminSidebar({ groups, activeTab, onSelect }: AdminSidebarProps)
                   type="button"
                   onClick={() => handleSelect(tab)}
                   aria-current={isActive ? "page" : undefined}
-                  className={`focus-ring rounded-2xl px-4 py-2 text-left text-sm font-bold transition-[background-color,color] duration-200 ${
-                    isActive ? "bg-ink text-white" : "text-ink/70 hover:bg-cloud"
+                  className={`focus-ring font-sans-ui relative isolate min-h-10 rounded-2xl px-4 py-2 text-left text-sm font-bold transition-[color,transform,background-color,box-shadow] duration-200 ease-house ${
+                    isActive
+                      ? "text-white"
+                      : "text-ink/70 hover:-translate-y-0.5 hover:bg-white/70 hover:text-ink hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_10px_24px_rgba(33,29,22,0.1)]"
                   }`}
                 >
+                  {/* The active pill is a single shared element that slides between
+                      items rather than one box per item fading in and out. */}
+                  {isActive && (
+                    <motion.span
+                      layoutId="admin-nav-active"
+                      className="absolute inset-0 -z-10 rounded-2xl bg-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_10px_26px_rgba(33,29,22,0.26)]"
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 420, damping: 36, mass: 0.7 }
+                      }
+                    />
+                  )}
                   {tab}
                 </button>
               );
@@ -110,7 +125,7 @@ export function AdminSidebar({ groups, activeTab, onSelect }: AdminSidebarProps)
       {/* Desktop: sticky column that scrolls independently of the content. */}
       <nav
         aria-label="Admin sections"
-        className="scrollbar-thin sticky top-6 hidden max-h-[calc(100vh-3rem)] overflow-y-auto rounded-3xl bg-white p-4 shadow-soft lg:block"
+        className="scrollbar-thin sticky top-6 hidden max-h-[calc(100vh-3rem)] overflow-y-auto glass-panel rounded-3xl p-4 lg:block"
       >
         {navList}
       </nav>

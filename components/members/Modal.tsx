@@ -84,7 +84,7 @@ export function Modal({
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          className={`mx-auto my-8 w-full rounded-3xl bg-white p-5 shadow-soft outline-none ${size === "sm" ? "max-w-md" : "max-w-3xl"}`}
+          className={`mx-auto my-8 w-full glass-panel rounded-3xl p-5 outline-none ${size === "sm" ? "max-w-md" : "max-w-3xl"}`}
           initial={reduceMotion ? undefined : { opacity: 0, y: 12, scale: 0.98 }}
           animate={reduceMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
           exit={reduceMotion ? undefined : { opacity: 0, y: 8, scale: 0.99 }}

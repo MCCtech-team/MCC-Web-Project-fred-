@@ -26,7 +26,7 @@ const MemberCharts = dynamic(() => import("./MemberCharts").then((mod) => mod.Me
   loading: () => (
     <div className="grid gap-5 lg:grid-cols-2">
       {[0, 1].map((index) => (
-        <div key={index} className="rounded-3xl bg-white p-5 shadow-soft">
+        <div key={index} className="glass-panel rounded-3xl p-5">
           <div className="grid min-h-[260px] place-items-center rounded-2xl bg-cloud">
             <p className="text-sm font-semibold text-ink/50">Loading charts...</p>
           </div>
@@ -260,7 +260,7 @@ export function MembersPanel({
           <MemberMetricsBoard metrics={metrics} loading={metricsLoading} />
           <MemberCharts metrics={metrics} />
 
-          <div className="rounded-3xl bg-white p-5 shadow-soft">
+          <div className="glass-panel rounded-3xl p-5">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h2 className="text-2xl font-bold text-ink">Member records</h2>
