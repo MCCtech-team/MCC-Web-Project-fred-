@@ -1,0 +1,285 @@
+{
+  "churchWrongS3c": {
+    "admin_users": {
+      "count": 0
+    },
+    "site_sections": {
+      "count": 0
+    },
+    "events": {
+      "count": 0
+    },
+    "departments": {
+      "count": 0
+    },
+    "resources": {
+      "count": 0
+    },
+    "visitors": {
+      "count": 0
+    },
+    "message_templates": {
+      "count": 0
+    },
+    "bible_plan": {
+      "count": 0
+    },
+    "giving_items": {
+      "count": 0
+    },
+    "media_assets": {
+      "count": 0
+    },
+    "ai_chat_logs": {
+      "count": 0
+    },
+    "ai_knowledge_base": {
+      "count": 0
+    },
+    "members": {
+      "count": 0
+    },
+    "first_timers": {
+      "count": 0
+    },
+    "follow_up_actions": {
+      "count": 0
+    },
+    "attendance_sessions": {
+      "count": 0
+    },
+    "attendance_records": {
+      "count": 0
+    },
+    "member_health_snapshots": {
+      "count": 0
+    },
+    "growth_groups": {
+      "count": 0
+    },
+    "growth_group_attendance": {
+      "count": 0
+    },
+    "department_reports": {
+      "count": 0
+    },
+    "secretariat_report_cycles": {
+      "count": 0
+    },
+    "consolidated_reports": {
+      "count": 0
+    },
+    "meeting_minutes": {
+      "count": 0
+    },
+    "church_tasks": {
+      "count": 0
+    },
+    "custom_forms": {
+      "count": 0
+    },
+    "custom_form_responses": {
+      "count": 0
+    },
+    "payment_qr_settings": {
+      "count": 0
+    },
+    "communication_logs": {
+      "count": 0
+    },
+    "role_permissions": {
+      "count": 0
+    }
+  },
+  "churchMissingWorkspace": {
+    "admin_users": {
+      "count": 0
+    },
+    "site_sections": {
+      "count": 0
+    },
+    "events": {
+      "count": 0
+    },
+    "departments": {
+      "count": 0
+    },
+    "resources": {
+      "count": 0
+    },
+    "visitors": {
+      "count": 0
+    },
+    "message_templates": {
+      "count": 0
+    },
+    "bible_plan": {
+      "count": 0
+    },
+    "giving_items": {
+      "count": 0
+    },
+    "media_assets": {
+      "count": 0
+    },
+    "ai_chat_logs": {
+      "count": 0
+    },
+    "ai_knowledge_base": {
+      "count": 0
+    },
+    "members": {
+      "count": 0
+    },
+    "first_timers": {
+      "count": 0
+    },
+    "follow_up_actions": {
+      "count": 0
+    },
+    "attendance_sessions": {
+      "count": 0
+    },
+    "attendance_records": {
+      "count": 0
+    },
+    "member_health_snapshots": {
+      "count": 0
+    },
+    "growth_groups": {
+      "count": 0
+    },
+    "growth_group_attendance": {
+      "count": 0
+    },
+    "department_reports": {
+      "count": 0
+    },
+    "secretariat_report_cycles": {
+      "count": 0
+    },
+    "consolidated_reports": {
+      "count": 0
+    },
+    "meeting_minutes": {
+      "count": 0
+    },
+    "church_tasks": {
+      "count": 0
+    },
+    "custom_forms": {
+      "count": 0
+    },
+    "custom_form_responses": {
+      "count": 0
+    },
+    "payment_qr_settings": {
+      "count": 0
+    },
+    "communication_logs": {
+      "count": 0
+    },
+    "role_permissions": {
+      "count": 0
+    }
+  },
+  "cfMosaic": {
+    "cf_conversations": {
+      "count": 0
+    },
+    "cf_messages": {
+      "count": 0
+    },
+    "cf_clients": {
+      "count": 0
+    },
+    "cf_workspaces": {
+      "count": 0
+    },
+    "cf_knowledge_base": {
+      "count": 0
+    },
+    "cf_ai_chat_logs": {
+      "count": 0
+    },
+    "cf_leads": {
+      "count": 0
+    },
+    "cf_users": {
+      "count": 0
+    }
+  },
+  "cfS3c": {
+    "cf_conversations": {
+      "count": 10
+    },
+    "cf_messages": {
+      "count": 0
+    },
+    "cf_clients": {
+      "count": 0
+    },
+    "cf_workspaces": {
+      "count": 0
+    },
+    "cf_knowledge_base": {
+      "count": 5
+    },
+    "cf_ai_chat_logs": {
+      "count": 0
+    },
+    "cf_leads": {
+      "count": 3
+    },
+    "cf_users": {
+      "count": 0
+    }
+  },
+  "ai": {
+    "mosaicEntries": {
+      "count": 41
+    },
+    "s3cInSharedAi": {
+      "count": 0
+    },
+    "s3cMovedToCf": {
+      "count": 5
+    },
+    "s3cTermMatches": {
+      "count": 0,
+      "items": [],
+      "error": null
+    }
+  },
+  "departments": {
+    "active": [
+      "Choir",
+      "Evangelism / Outreach",
+      "Follow-Up Team",
+      "Media / Technical",
+      "Prayer Team",
+      "Teaching / Bible Study",
+      "Ushering / Protocol",
+      "Welfare / Care"
+    ],
+    "duplicates": []
+  },
+  "tenant": {
+    "organization": {
+      "id": "33333333-3333-4333-8333-333333333333",
+      "name": "Mosaic Live",
+      "slug": "mosaic-live",
+      "organization_type": "church",
+      "status": "active"
+    },
+    "workspace": {
+      "id": "44444444-4444-4444-8444-444444444444",
+      "organization_id": "33333333-3333-4333-8333-333333333333",
+      "name": "Mosaic Live Church Workspace",
+      "slug": "church-assistant",
+      "app_context": "church_system",
+      "workspace_type": "church",
+      "status": "active"
+    }
+  }
+}

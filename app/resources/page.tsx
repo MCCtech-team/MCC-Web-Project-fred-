@@ -1,0 +1,27 @@
+import { ExternalLink, FileText } from "lucide-react";
+import { ContentCard, PageHero, PublicShell } from "@/components/PublicLayout";
+import { publicSnapshot, readDb } from "@/lib/store";
+
+export const dynamic = "force-dynamic";
+
+export default async function ResourcesPage() {
+  const data = publicSnapshot(await readDb());
+  return (
+    <PublicShell>
+      <PageHero eyebrow="Resources" title="Approved notes, links, and study materials." text="Public resources appear here after admin review and approval." />
+      <section className="px-4 py-16 md:px-6">
+        <div className="mx-auto grid max-w-7xl gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {data.resources.length ? data.resources.map((resource) => (
+            <ContentCard key={resource.id}>
+              <FileText className="text-brass" />
+              <p className="font-sans-ui mt-5 text-xs font-black uppercase tracking-[0.16em] text-cedar">{resource.type} / {resource.accessType}</p>
+              <h2 className="mt-2 text-2xl font-black">{resource.title}</h2>
+              <p className="font-sans-ui mt-3 leading-7 text-stone">{resource.description}</p>
+              {(resource.fileUrl || resource.url) && <a className="mt-5 inline-flex items-center gap-2 font-sans-ui font-bold text-cedar" href={resource.fileUrl || resource.url}>Open resource <ExternalLink size={15} /></a>}
+            </ContentCard>
+          )) : <ContentCard><p className="font-sans-ui text-stone">No approved public resources are available yet.</p></ContentCard>}
+        </div>
+      </section>
+    </PublicShell>
+  );
+}

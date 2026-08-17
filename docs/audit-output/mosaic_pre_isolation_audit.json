@@ -1,0 +1,517 @@
+{
+  "tables": {
+    "organizations": {
+      "exists": true,
+      "count": 2,
+      "error": null,
+      "hasOrganizationId": false,
+      "hasWorkspaceId": false
+    },
+    "workspaces": {
+      "exists": true,
+      "count": 2,
+      "error": null,
+      "hasOrganizationId": true,
+      "hasWorkspaceId": false
+    },
+    "admin_users": {
+      "exists": true,
+      "count": 1,
+      "error": null,
+      "hasOrganizationId": true,
+      "hasWorkspaceId": true,
+      "nullWorkspace": {
+        "count": 1
+      },
+      "mosaicWorkspace": {
+        "count": 0
+      },
+      "s3cWorkspace": {
+        "count": 0
+      }
+    },
+    "site_sections": {
+      "exists": true,
+      "count": 5,
+      "error": null,
+      "hasOrganizationId": false,
+      "hasWorkspaceId": false
+    },
+    "events": {
+      "exists": true,
+      "count": 5,
+      "error": null,
+      "hasOrganizationId": false,
+      "hasWorkspaceId": false
+    },
+    "departments": {
+      "exists": true,
+      "count": 5,
+      "error": null,
+      "hasOrganizationId": false,
+      "hasWorkspaceId": false
+    },
+    "resources": {
+      "exists": true,
+      "count": 5,
+      "error": null,
+      "hasOrganizationId": false,
+      "hasWorkspaceId": false
+    },
+    "visitors": {
+      "exists": true,
+      "count": 5,
+      "error": null,
+      "hasOrganizationId": false,
+      "hasWorkspaceId": false
+    },
+    "message_templates": {
+      "exists": true,
+      "count": 5,
+      "error": null,
+      "hasOrganizationId": false,
+      "hasWorkspaceId": false
+    },
+    "bible_plan": {
+      "exists": true,
+      "count": 5,
+      "error": null,
+      "hasOrganizationId": false,
+      "hasWorkspaceId": false
+    },
+    "giving_items": {
+      "exists": true,
+      "count": 5,
+      "error": null,
+      "hasOrganizationId": false,
+      "hasWorkspaceId": false
+    },
+    "media_assets": {
+      "exists": true,
+      "count": 0,
+      "error": null,
+      "hasOrganizationId": false,
+      "hasWorkspaceId": false
+    },
+    "ai_chat_logs": {
+      "exists": true,
+      "count": 5,
+      "error": null,
+      "hasOrganizationId": true,
+      "hasWorkspaceId": true,
+      "nullWorkspace": {
+        "count": 2
+      },
+      "mosaicWorkspace": {
+        "count": 0
+      },
+      "s3cWorkspace": {
+        "count": 0
+      }
+    },
+    "ai_knowledge_base": {
+      "exists": true,
+      "count": 36,
+      "error": null,
+      "hasOrganizationId": true,
+      "hasWorkspaceId": true,
+      "nullWorkspace": {
+        "count": 0
+      },
+      "mosaicWorkspace": {
+        "count": 0
+      },
+      "s3cWorkspace": {
+        "count": 5
+      }
+    },
+    "members": {
+      "exists": true,
+      "count": 1,
+      "error": null,
+      "hasOrganizationId": true,
+      "hasWorkspaceId": true,
+      "nullWorkspace": {
+        "count": 0
+      },
+      "mosaicWorkspace": {
+        "count": 0
+      },
+      "s3cWorkspace": {
+        "count": 0
+      }
+    },
+    "first_timers": {
+      "exists": true,
+      "count": 1,
+      "error": null,
+      "hasOrganizationId": true,
+      "hasWorkspaceId": true,
+      "nullWorkspace": {
+        "count": 0
+      },
+      "mosaicWorkspace": {
+        "count": 0
+      },
+      "s3cWorkspace": {
+        "count": 0
+      }
+    },
+    "follow_up_actions": {
+      "exists": true,
+      "count": 4,
+      "error": null,
+      "hasOrganizationId": true,
+      "hasWorkspaceId": true,
+      "nullWorkspace": {
+        "count": 0
+      },
+      "mosaicWorkspace": {
+        "count": 0
+      },
+      "s3cWorkspace": {
+        "count": 0
+      }
+    },
+    "attendance_sessions": {
+      "exists": true,
+      "count": 0,
+      "error": null,
+      "hasOrganizationId": true,
+      "hasWorkspaceId": true,
+      "nullWorkspace": {
+        "count": 0
+      },
+      "mosaicWorkspace": {
+        "count": 0
+      },
+      "s3cWorkspace": {
+        "count": 0
+      }
+    },
+    "attendance_records": {
+      "exists": true,
+      "count": 0,
+      "error": null,
+      "hasOrganizationId": true,
+      "hasWorkspaceId": true,
+      "nullWorkspace": {
+        "count": 0
+      },
+      "mosaicWorkspace": {
+        "count": 0
+      },
+      "s3cWorkspace": {
+        "count": 0
+      }
+    },
+    "member_health_snapshots": {
+      "exists": true,
+      "count": 0,
+      "error": null,
+      "hasOrganizationId": true,
+      "hasWorkspaceId": true,
+      "nullWorkspace": {
+        "count": 0
+      },
+      "mosaicWorkspace": {
+        "count": 0
+      },
+      "s3cWorkspace": {
+        "count": 0
+      }
+    },
+    "growth_groups": {
+      "exists": true,
+      "count": 0,
+      "error": null,
+      "hasOrganizationId": true,
+      "hasWorkspaceId": true,
+      "nullWorkspace": {
+        "count": 0
+      },
+      "mosaicWorkspace": {
+        "count": 0
+      },
+      "s3cWorkspace": {
+        "count": 0
+      }
+    },
+    "growth_group_attendance": {
+      "exists": true,
+      "count": 0,
+      "error": null,
+      "hasOrganizationId": true,
+      "hasWorkspaceId": true,
+      "nullWorkspace": {
+        "count": 0
+      },
+      "mosaicWorkspace": {
+        "count": 0
+      },
+      "s3cWorkspace": {
+        "count": 0
+      }
+    },
+    "department_reports": {
+      "exists": true,
+      "count": 0,
+      "error": null,
+      "hasOrganizationId": true,
+      "hasWorkspaceId": true,
+      "nullWorkspace": {
+        "count": 0
+      },
+      "mosaicWorkspace": {
+        "count": 0
+      },
+      "s3cWorkspace": {
+        "count": 0
+      }
+    },
+    "secretariat_report_cycles": {
+      "exists": true,
+      "count": 0,
+      "error": null,
+      "hasOrganizationId": true,
+      "hasWorkspaceId": true,
+      "nullWorkspace": {
+        "count": 0
+      },
+      "mosaicWorkspace": {
+        "count": 0
+      },
+      "s3cWorkspace": {
+        "count": 0
+      }
+    },
+    "consolidated_reports": {
+      "exists": true,
+      "count": 0,
+      "error": null,
+      "hasOrganizationId": true,
+      "hasWorkspaceId": true,
+      "nullWorkspace": {
+        "count": 0
+      },
+      "mosaicWorkspace": {
+        "count": 0
+      },
+      "s3cWorkspace": {
+        "count": 0
+      }
+    },
+    "meeting_minutes": {
+      "exists": true,
+      "count": 0,
+      "error": null,
+      "hasOrganizationId": true,
+      "hasWorkspaceId": true,
+      "nullWorkspace": {
+        "count": 0
+      },
+      "mosaicWorkspace": {
+        "count": 0
+      },
+      "s3cWorkspace": {
+        "count": 0
+      }
+    },
+    "church_tasks": {
+      "exists": true,
+      "count": 0,
+      "error": null,
+      "hasOrganizationId": true,
+      "hasWorkspaceId": true,
+      "nullWorkspace": {
+        "count": 0
+      },
+      "mosaicWorkspace": {
+        "count": 0
+      },
+      "s3cWorkspace": {
+        "count": 0
+      }
+    },
+    "custom_forms": {
+      "exists": true,
+      "count": 0,
+      "error": null,
+      "hasOrganizationId": true,
+      "hasWorkspaceId": true,
+      "nullWorkspace": {
+        "count": 0
+      },
+      "mosaicWorkspace": {
+        "count": 0
+      },
+      "s3cWorkspace": {
+        "count": 0
+      }
+    },
+    "custom_form_responses": {
+      "exists": true,
+      "count": 0,
+      "error": null,
+      "hasOrganizationId": true,
+      "hasWorkspaceId": true,
+      "nullWorkspace": {
+        "count": 0
+      },
+      "mosaicWorkspace": {
+        "count": 0
+      },
+      "s3cWorkspace": {
+        "count": 0
+      }
+    },
+    "payment_qr_settings": {
+      "exists": true,
+      "count": 0,
+      "error": null,
+      "hasOrganizationId": true,
+      "hasWorkspaceId": true,
+      "nullWorkspace": {
+        "count": 0
+      },
+      "mosaicWorkspace": {
+        "count": 0
+      },
+      "s3cWorkspace": {
+        "count": 0
+      }
+    },
+    "communication_logs": {
+      "exists": true,
+      "count": 7,
+      "error": null,
+      "hasOrganizationId": true,
+      "hasWorkspaceId": true,
+      "nullWorkspace": {
+        "count": 0
+      },
+      "mosaicWorkspace": {
+        "count": 0
+      },
+      "s3cWorkspace": {
+        "count": 0
+      }
+    },
+    "role_permissions": {
+      "exists": true,
+      "count": 0,
+      "error": null,
+      "hasOrganizationId": true,
+      "hasWorkspaceId": true,
+      "nullWorkspace": {
+        "count": 0
+      },
+      "mosaicWorkspace": {
+        "count": 0
+      },
+      "s3cWorkspace": {
+        "count": 0
+      }
+    }
+  },
+  "cf": {
+    "cf_conversations": {
+      "exists": true,
+      "count": 10,
+      "error": null,
+      "hasWorkspaceId": true,
+      "mosaicWorkspace": {
+        "count": 0
+      },
+      "s3cWorkspace": {
+        "count": 10
+      }
+    },
+    "cf_messages": {
+      "exists": true,
+      "count": null,
+      "error": null,
+      "hasWorkspaceId": true,
+      "mosaicWorkspace": {
+        "count": 0
+      },
+      "s3cWorkspace": {
+        "count": 0
+      }
+    },
+    "cf_clients": {
+      "exists": true,
+      "count": null,
+      "error": null,
+      "hasWorkspaceId": true,
+      "mosaicWorkspace": {
+        "count": 0
+      },
+      "s3cWorkspace": {
+        "count": 0
+      }
+    },
+    "cf_workspaces": {
+      "exists": true,
+      "count": null,
+      "error": null,
+      "hasWorkspaceId": true,
+      "mosaicWorkspace": {
+        "count": 0
+      },
+      "s3cWorkspace": {
+        "count": 0
+      }
+    },
+    "cf_knowledge_base": {
+      "exists": true,
+      "count": null,
+      "error": null,
+      "hasWorkspaceId": true,
+      "mosaicWorkspace": {
+        "count": 0
+      },
+      "s3cWorkspace": {
+        "count": 0
+      }
+    },
+    "cf_ai_chat_logs": {
+      "exists": true,
+      "count": null,
+      "error": null,
+      "hasWorkspaceId": true,
+      "mosaicWorkspace": {
+        "count": 0
+      },
+      "s3cWorkspace": {
+        "count": 0
+      }
+    },
+    "cf_leads": {
+      "exists": true,
+      "count": 3,
+      "error": null,
+      "hasWorkspaceId": true,
+      "mosaicWorkspace": {
+        "count": 0
+      },
+      "s3cWorkspace": {
+        "count": 3
+      }
+    },
+    "cf_users": {
+      "exists": true,
+      "count": null,
+      "error": null,
+      "hasWorkspaceId": true,
+      "mosaicWorkspace": {
+        "count": 0
+      },
+      "s3cWorkspace": {
+        "count": 0
+      }
+    }
+  },
+  "orgs": [],
+  "workspaces": []
+}

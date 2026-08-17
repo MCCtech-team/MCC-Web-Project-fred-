@@ -1,0 +1,27 @@
+import { HeartHandshake, Users } from "lucide-react";
+import { ContentCard, PageHero, PublicShell } from "@/components/PublicLayout";
+import { publicSnapshot, readDb } from "@/lib/store";
+
+export const dynamic = "force-dynamic";
+
+export default async function DepartmentsPage() {
+  const data = publicSnapshot(await readDb());
+  return (
+    <PublicShell>
+      <PageHero eyebrow="Departments" title="Find a team, serve with purpose." text="Explore approved Mosaic Live departments, leaders, meeting rhythms, and where you can begin serving." />
+      <section className="px-4 py-16 md:px-6">
+        <div className="mx-auto grid max-w-7xl gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {data.departments.map((department) => (
+            <ContentCard key={department.id}>
+              {department.imageUrl ? <img src={department.imageUrl} alt="" className="mb-5 aspect-video w-full rounded-2xl object-cover" /> : <div className="mb-5 grid aspect-video place-items-center rounded-2xl bg-charcoal text-brass"><Users size={32} /></div>}
+              <h2 className="text-3xl font-black">{department.name}</h2>
+              <p className="font-sans-ui mt-2 text-sm font-bold text-cedar">{department.leader}</p>
+              <p className="font-sans-ui mt-4 leading-7 text-stone">{department.purpose}</p>
+              <p className="font-sans-ui mt-5 inline-flex items-center gap-2 text-sm font-bold text-ink/70"><HeartHandshake size={16} /> {department.meetingSchedule || "Schedule pending"}</p>
+            </ContentCard>
+          ))}
+        </div>
+      </section>
+    </PublicShell>
+  );
+}

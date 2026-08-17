@@ -1,0 +1,52 @@
+{
+  "mosaicOrg": [
+    {
+      "id": "33333333-3333-4333-8333-333333333333",
+      "name": "Mosaic Live",
+      "slug": "mosaic-live"
+    }
+  ],
+  "mosaicWorkspace": [
+    {
+      "id": "44444444-4444-4444-8444-444444444444",
+      "organization_id": "33333333-3333-4333-8333-333333333333",
+      "name": "Mosaic Live Church Workspace",
+      "slug": "church-assistant",
+      "workspace_type": "church",
+      "app_context": "church_system"
+    }
+  ],
+  "membersMissingWorkspace": 0,
+  "firstTimersMissingWorkspace": 0,
+  "aiKbMissingWorkspace": 0,
+  "s3cInChurchMembers": 0,
+  "s3cInSharedAiKb": 0,
+  "mosaicInCfConversations": 0,
+  "mosaicActiveAiKb": 6,
+  "activeDepartments": [
+    {
+      "name": "Choir"
+    },
+    {
+      "name": "Evangelism / Outreach"
+    },
+    {
+      "name": "Follow-Up Team"
+    },
+    {
+      "name": "Media / Technical"
+    },
+    {
+      "name": "Prayer Team"
+    },
+    {
+      "name": "Teaching / Bible Study"
+    },
+    {
+      "name": "Ushering / Protocol"
+    },
+    {
+      "name": "Welfare / Care"
+    }
+  ]
+}

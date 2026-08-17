@@ -1,0 +1,18 @@
+# Build + deps (Vercel installs and builds these itself)
+.next/
+node_modules/
+
+# Local secrets — must never be uploaded
+.env.local
+.env.migration
+.env.local.bak-old-supabase
+tokens.txt
+
+# Migration artifacts: database dumps, auth-user hashes, storage copies.
+# Not needed to build the app and contain sensitive data.
+docs/migration/
+
+# Local runtime noise
+data/mosaic-live-db.json
+*.log
+tsconfig.tsbuildinfo

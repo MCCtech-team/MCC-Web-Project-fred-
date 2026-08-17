@@ -1,0 +1,33 @@
+import { BookOpen, Flame, Heart, ListChecks } from "lucide-react";
+import { ContentCard, PageHero, PublicShell } from "@/components/PublicLayout";
+import { publicSnapshot, readDb } from "@/lib/store";
+
+export const dynamic = "force-dynamic";
+
+export default async function BiblePlanPage() {
+  const data = publicSnapshot(await readDb());
+  return (
+    <PublicShell>
+      <PageHero eyebrow="Bible Plan" title="Scripture rhythm for the whole church." text="Follow the approved Mosaic Live Bible plan, weekly affirmation, prayer focus, and action steps." />
+      <section className="px-4 py-16 md:px-6">
+        <div className="mx-auto grid max-w-7xl gap-4 lg:grid-cols-[0.85fr_1.15fr]">
+          <div className="grid gap-4">
+            <ContentCard><Flame className="text-brass" /><h2 className="mt-4 text-2xl font-black">Monthly theme</h2><p className="font-sans-ui mt-2 text-stone">{data.bibleReadings[0]?.monthlyTheme || "Theme pending."}</p></ContentCard>
+            <ContentCard><Heart className="text-brass" /><h2 className="mt-4 text-2xl font-black">Prayer focus</h2><p className="font-sans-ui mt-2 text-stone">{data.bibleReadings[0]?.prayerFocus || "Prayer focus pending."}</p></ContentCard>
+            <ContentCard><ListChecks className="text-brass" /><h2 className="mt-4 text-2xl font-black">Action step</h2><p className="font-sans-ui mt-2 text-stone">{data.bibleReadings[0]?.actionStep || "Action step pending."}</p></ContentCard>
+          </div>
+          <div className="grid gap-4">
+            {data.bibleReadings.length ? data.bibleReadings.map((reading) => (
+              <ContentCard key={reading.id}>
+                <p className="font-sans-ui text-xs font-black uppercase tracking-[0.16em] text-cedar">Day {reading.day}</p>
+                <h2 className="mt-2 text-2xl font-black">{reading.title}</h2>
+                <p className="font-sans-ui mt-3 leading-7 text-stone"><BookOpen className="mr-2 inline text-brass" size={18} />{reading.readings}</p>
+                <p className="font-sans-ui mt-3 text-sm font-semibold text-ink/70">{reading.weeklyAffirmation}</p>
+              </ContentCard>
+            )) : <ContentCard><p className="font-sans-ui text-stone">No public Bible plan is published yet.</p></ContentCard>}
+          </div>
+        </div>
+      </section>
+    </PublicShell>
+  );
+}

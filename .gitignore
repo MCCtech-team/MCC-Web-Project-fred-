@@ -1,0 +1,20 @@
+.next/
+node_modules/
+data/mosaic-live-db.json
+dev-server.log
+dev-server.err.log
+.env.local
+.env.migration
+.env.local.bak-old-supabase
+docs/migration/**/.env.migration
+
+.vercel
+
+# Local secrets - must never be committed.
+# tokens.txt holds a live Supabase token and a Postgres connection string;
+# docs/migration/ holds full database dumps and auth user records (member PII).
+# Both were already excluded from Vercel uploads by .vercelignore; this keeps
+# them out of git history too.
+tokens.txt
+docs/migration/
+*.bak-old-supabase

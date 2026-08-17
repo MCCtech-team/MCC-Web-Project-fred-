@@ -1,0 +1,42 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import QRCode from "qrcode";
+
+export function GeneratedQrCode({ value, label, size = 180 }: { value: string; label: string; size?: number }) {
+  const [dataUrl, setDataUrl] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    QRCode.toDataURL(value, {
+      width: size,
+      margin: 1,
+      color: {
+        dark: "#1f312f",
+        light: "#ffffff"
+      }
+    }).then((url) => {
+      if (active) setDataUrl(url);
+    }).catch(() => {
+      if (active) setDataUrl("");
+    });
+    return () => {
+      active = false;
+    };
+  }, [size, value]);
+
+  if (!dataUrl) {
+    return <div className="grid place-items-center rounded-xl bg-white p-3 text-xs font-bold text-ink/55" style={{ width: size, height: size }}>Generating QR...</div>;
+  }
+
+  return <img src={dataUrl} alt={label} width={size} height={size} className="rounded-xl bg-white p-2" />;
+}
+
+export function downloadQrImage(value: string, filename: string) {
+  QRCode.toDataURL(value, { width: 960, margin: 2 }).then((url) => {
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    link.click();
+  });
+}
