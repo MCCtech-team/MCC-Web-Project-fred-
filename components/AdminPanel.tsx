@@ -353,6 +353,21 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
           </div>
         )}
 
+        {/* A table that does not exist yet is a pending migration, not a fault.
+            Reported separately from failedCollections so deploying code ahead
+            of its migration does not read as a broken database. */}
+        {db.connected !== false && db.missingTables && db.missingTables.length > 0 && (
+          <div role="status" className="glass-panel rounded-2xl px-4 py-3 ring-1 ring-brass/40">
+            <p className="font-sans-ui text-sm font-black uppercase tracking-[0.14em] text-[#8a6a26]">Migration pending</p>
+            <p className="font-sans-ui mt-1 text-sm leading-6 text-ink">
+              These tables have not been created yet, so their tabs will be empty:{" "}
+              <span className="font-bold">{db.missingTables.join(", ")}</span>. Run{" "}
+              <span className="font-mono text-xs">supabase/migrations/20260818_content_collections.sql</span> in the
+              Supabase SQL editor to enable them. Nothing else is affected.
+            </p>
+          </div>
+        )}
+
         {notice && <p role="status" className="glass-panel rounded-2xl px-4 py-3 text-sm font-semibold text-moss">{notice}</p>}
 
         <AdminTabProvider value={tabApi}>

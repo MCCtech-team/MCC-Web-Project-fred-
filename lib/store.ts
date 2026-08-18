@@ -1067,10 +1067,17 @@ export async function readDb(): Promise<Database> {
       return emptyDatabase(`Could not read: ${failed.join(", ")}.`);
     }
 
+    // PostgREST's code for "relation does not exist". A collection whose table
+    // has not been created yet is pending a migration, not broken, and must not
+    // be reported as a failure -- otherwise deploying code ahead of its
+    // migration lights up a permanent error banner.
+    const isMissingTable = (response: { error: unknown } | undefined) =>
+      Boolean(response?.error && (response.error as { code?: string }).code === "PGRST205");
+
     // Non-core queries that errored. safeData() below turns each of these into
     // an empty array, so without this list a broken table and an empty table
     // look identical in the UI.
-    const failedCollections = ([
+    const allNonCore = ([
       ["mediaAssets", mediaAssets], ["aiChatLogs", aiChatLogs], ["aiKnowledgeBase", aiKnowledgeBase],
       ["members", members], ["firstTimers", firstTimers], ["followUpActions", followUpActions],
       ["attendanceSessions", attendanceSessions], ["attendanceRecords", attendanceRecords],
@@ -1081,8 +1088,11 @@ export async function readDb(): Promise<Database> {
       ["customFormResponses", customFormResponses], ["paymentQrSettings", paymentQrSettings],
       ["communicationLogs", communicationLogs], ["announcements", announcements],
       ["affirmations", affirmations], ["businesses", businesses], ["messages", messages]
-    ] as Array<[string, { error: unknown } | undefined]>)
-      .filter(([, response]) => response?.error)
+    ] as Array<[string, { error: unknown } | undefined]>);
+
+    const missingTables = allNonCore.filter(([, response]) => isMissingTable(response)).map(([name]) => name);
+    const failedCollections = allNonCore
+      .filter(([, response]) => response?.error && !isMissingTable(response))
       .map(([name]) => name);
 
     const allSiteSections = safeData(sections).map((row) => rowToSection(row)).sort((a, b) => a.sortOrder - b.sortOrder);
@@ -1092,6 +1102,7 @@ export async function readDb(): Promise<Database> {
       connected: true,
       dataError: undefined,
       failedCollections: failedCollections.length ? failedCollections : undefined,
+      missingTables: missingTables.length ? missingTables : undefined,
       admins: safeData(admins).map((row) => rowToAdmin(row)),
       siteSections,
       events: safeData(events).map((row) => rowToEvent(row)),

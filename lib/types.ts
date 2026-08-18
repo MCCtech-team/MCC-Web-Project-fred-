@@ -636,4 +636,12 @@ export type Database = {
    * data.
    */
   failedCollections?: string[];
+  /**
+   * Collections whose table does not exist yet.
+   *
+   * Distinct from failedCollections: a missing table means the migration has
+   * not been applied, which is a deployment step, not a fault. Reporting it
+   * separately keeps a pending migration from looking like a broken database.
+   */
+  missingTables?: string[];
 };
