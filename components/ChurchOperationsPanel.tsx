@@ -4,6 +4,7 @@ import { FormEvent, useMemo, useState } from "react";
 import { Plus, RefreshCw, Trash2 } from "lucide-react";
 import { hasPermission, type PermissionKey, rolePermissions } from "@/lib/permissions";
 import type { AdminRole, Database } from "@/lib/types";
+import { applySavedItem } from "@/lib/savedItem";
 import { AttendancePanel } from "./attendance/AttendancePanel";
 import { GeneratedQrCode, downloadQrImage } from "./GeneratedQrCode";
 import { StatusBadge } from "./StatusBadge";
@@ -286,7 +287,10 @@ export function ChurchOperationsPanel({ module, db, setDb, adminRole }: { module
         setActions((current) => ({ ...current, [key]: "failed" }));
         return;
       }
-      if (data.db) setDb(data.db);
+      // The response is the saved row, not the whole database. Merge it in
+      // place rather than replacing all of state -- see the Phase 5a note in
+      // app/api/records/route.ts.
+      if (data.saved) setDb(applySavedItem(db, data.saved));
       setNotice(action === "delete" ? "Deleted successfully." : "Saved successfully.");
       setActions((current) => ({ ...current, [key]: action === "delete" ? "deleted" : "saved" }));
     } catch {

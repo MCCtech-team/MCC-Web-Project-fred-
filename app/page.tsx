@@ -17,12 +17,12 @@ import { GeneratedQrCode } from "@/components/GeneratedQrCode";
 import { StatusBadge } from "@/components/StatusBadge";
 import { LiftCard, Reveal } from "@/components/MotionPrimitives";
 import { ScrollHeader } from "@/components/ScrollHeader";
-import { publicSnapshot, readDb } from "@/lib/store";
+import { publicSnapshot, readPublicDb } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const db = await readDb();
+  const db = await readPublicDb();
   const data = publicSnapshot(db);
   // The old `affirmations` collection is hardcoded [] everywhere in the store,
   // so this tile could only ever render "pending approval". The Bible plan's

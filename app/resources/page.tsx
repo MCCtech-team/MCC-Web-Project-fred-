@@ -1,11 +1,11 @@
 import { ExternalLink, FileText } from "lucide-react";
 import { ContentCard, PageHero, PublicShell } from "@/components/PublicLayout";
-import { publicSnapshot, readDb } from "@/lib/store";
+import { publicSnapshot, readPublicDb } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
 export default async function ResourcesPage() {
-  const data = publicSnapshot(await readDb());
+  const data = publicSnapshot(await readPublicDb());
   return (
     <PublicShell>
       <PageHero eyebrow="Resources" title="Approved notes, links, and study materials." text="Public resources appear here after admin review and approval." />

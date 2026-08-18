@@ -1,11 +1,11 @@
 import { HeartHandshake, Users } from "lucide-react";
 import { ContentCard, PageHero, PublicShell } from "@/components/PublicLayout";
-import { publicSnapshot, readDb } from "@/lib/store";
+import { publicSnapshot, readPublicDb } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
 export default async function DepartmentsPage() {
-  const data = publicSnapshot(await readDb());
+  const data = publicSnapshot(await readPublicDb());
   return (
     <PublicShell>
       <PageHero eyebrow="Departments" title="Find a team, serve with purpose." text="Explore approved Mosaic Live departments, leaders, meeting rhythms, and where you can begin serving." />

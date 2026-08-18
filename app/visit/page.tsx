@@ -3,12 +3,12 @@ import { ContactForm } from "@/components/ContactForm";
 import { ContentCard, PageHero, PublicShell } from "@/components/PublicLayout";
 import { CopyField } from "@/components/CopyField";
 import { PublicChat } from "@/components/PublicChat";
-import { publicSnapshot, readDb } from "@/lib/store";
+import { publicSnapshot, readPublicDb } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
 export default async function VisitPage() {
-  const data = publicSnapshot(await readDb());
+  const data = publicSnapshot(await readPublicDb());
   return (
     <PublicShell>
       <PageHero eyebrow="Visit" title="Plan your first Mosaic Live visit." text="Send a visit note, prayer request, or general question to the church admin team." />

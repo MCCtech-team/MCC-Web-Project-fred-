@@ -626,4 +626,14 @@ export type Database = {
   connected?: boolean;
   /** Why the read failed, for the admin banner. Never shown publicly. */
   dataError?: string;
+  /**
+   * Collections whose query errored while the rest of the read succeeded.
+   *
+   * safeData() converts any failed non-core query into an empty array, which
+   * made a broken table indistinguishable from an empty one -- the panel just
+   * showed "no records yet". Listing them here lets the UI say "this failed to
+   * load" instead, which is the difference between missing data and absent
+   * data.
+   */
+  failedCollections?: string[];
 };

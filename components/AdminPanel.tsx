@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { Copy, ImageIcon, KeyRound, Plus, Save, ShieldCheck, Trash2, Upload, UserPlus } from "lucide-react";
 import type { AdminUser, DashboardCounts, Database, MediaAsset, MemberLookups, MessageTemplate } from "@/lib/types";
+import { applySavedItem } from "@/lib/savedItem";
 import { canManageRole, hasPermission } from "@/lib/permissions";
 import { ChurchOperationsPanel, canSeeChurchOperationsTab, churchOperationsTabs, type ChurchOperationsTab } from "./ChurchOperationsPanel";
 import { MembersPanel } from "./members/MembersPanel";
@@ -169,7 +170,10 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
         clearActionPhaseSoon(key);
         return;
       }
-      if (data.db) setDb(data.db);
+      // The response is the saved row, not the whole database. Merge it in
+      // place rather than replacing all of state -- see the Phase 5a note in
+      // app/api/records/route.ts.
+      if (data.saved) setDb((current) => applySavedItem(current, data.saved));
       const message = action === "delete" ? "Deleted successfully." : "Saved successfully.";
       setNotice(message);
       setActionPhase(key, action === "delete" ? "deleted" : "saved");
@@ -305,12 +309,25 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
         {/* The panel used to render a fictional demo dataset whenever the
             database could not be read, with no indication. Now it says so. */}
         {db.connected === false && (
-          <div role="alert" className="rounded-2xl border-2 border-wine bg-wine/5 px-4 py-3 shadow-soft">
+          <div role="alert" className="glass-panel rounded-2xl px-4 py-3 ring-2 ring-wine/40">
             <p className="text-sm font-black uppercase tracking-[0.14em] text-wine">Database unavailable</p>
             <p className="font-sans-ui mt-1 text-sm leading-6 text-ink">
               The lists below are empty because the church database could not be read, not because there are no records.
               Do not add or edit anything until this clears.
               {db.dataError ? ` (${db.dataError})` : ""}
+            </p>
+          </div>
+        )}
+
+        {/* Individual tables that failed while the rest of the read succeeded.
+            safeData() turns each of those into an empty array, so without this
+            a broken table is indistinguishable from an empty one. */}
+        {db.connected !== false && db.failedCollections && db.failedCollections.length > 0 && (
+          <div role="alert" className="glass-panel rounded-2xl px-4 py-3 ring-1 ring-wine/30">
+            <p className="font-sans-ui text-sm font-black uppercase tracking-[0.14em] text-wine">Some tables failed to load</p>
+            <p className="font-sans-ui mt-1 text-sm leading-6 text-ink">
+              These are showing as empty because their query failed, not because they have no records:{" "}
+              <span className="font-bold">{db.failedCollections.join(", ")}</span>. Do not add records to them until this clears.
             </p>
           </div>
         )}

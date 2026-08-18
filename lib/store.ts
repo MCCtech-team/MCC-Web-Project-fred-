@@ -42,6 +42,7 @@ import type {
   SiteSection,
   Visitor
 } from "./types";
+import { applySavedItem, type SavedItem } from "./savedItem";
 
 const dbPath = path.join(process.cwd(), "data", "mosaic-live-db.json");
 const maxDefaultRecords = 5;
@@ -1066,12 +1067,31 @@ export async function readDb(): Promise<Database> {
       return emptyDatabase(`Could not read: ${failed.join(", ")}.`);
     }
 
+    // Non-core queries that errored. safeData() below turns each of these into
+    // an empty array, so without this list a broken table and an empty table
+    // look identical in the UI.
+    const failedCollections = ([
+      ["mediaAssets", mediaAssets], ["aiChatLogs", aiChatLogs], ["aiKnowledgeBase", aiKnowledgeBase],
+      ["members", members], ["firstTimers", firstTimers], ["followUpActions", followUpActions],
+      ["attendanceSessions", attendanceSessions], ["attendanceRecords", attendanceRecords],
+      ["memberHealthSnapshots", memberHealthSnapshots], ["growthGroups", growthGroups],
+      ["growthGroupAttendance", growthGroupAttendance], ["departmentReports", departmentReports],
+      ["secretariatReportCycles", secretariatReportCycles], ["consolidatedReports", consolidatedReports],
+      ["meetingMinutes", meetingMinutes], ["churchTasks", churchTasks], ["customForms", customForms],
+      ["customFormResponses", customFormResponses], ["paymentQrSettings", paymentQrSettings],
+      ["communicationLogs", communicationLogs], ["announcements", announcements],
+      ["affirmations", affirmations], ["businesses", businesses], ["messages", messages]
+    ] as Array<[string, { error: unknown } | undefined]>)
+      .filter(([, response]) => response?.error)
+      .map(([name]) => name);
+
     const allSiteSections = safeData(sections).map((row) => rowToSection(row)).sort((a, b) => a.sortOrder - b.sortOrder);
     const siteSections = allSiteSections.filter((section) => section.key !== "settings");
     return {
       ...emptyDatabase(),
       connected: true,
       dataError: undefined,
+      failedCollections: failedCollections.length ? failedCollections : undefined,
       admins: safeData(admins).map((row) => rowToAdmin(row)),
       siteSections,
       events: safeData(events).map((row) => rowToEvent(row)),
@@ -2140,40 +2160,27 @@ function clientPatchFromRecord(collection: string, record: Record<string, unknow
   return record;
 }
 
-function patchDirectDbSnapshot(
-  db: Database,
+/** Build the client-shaped item for a save, without reading anything back. */
+function savedItemFor(
   collection: string,
   action: "create" | "update" | "delete",
   id: string | undefined,
   record: Record<string, unknown>,
-  row: Record<string, unknown>
-) {
-  if (collection === "settings") {
-    return { ...db, settings: { ...db.settings, ...record } };
-  }
-
-  const value = db[collection as keyof Database];
-  if (!Array.isArray(value)) return db;
-
-  const list = [...value] as Array<Record<string, unknown>>;
+  row: Record<string, unknown>,
+  existing?: Record<string, unknown>
+): SavedItem {
   const itemId = String(id || row.id || record.id || "");
-  const index = list.findIndex((item) => item.id === itemId);
-
+  if (collection === "settings") {
+    return { collection, action, id: "settings", item: record };
+  }
   if (action === "delete") {
-    return { ...db, [collection]: list.filter((item) => item.id !== itemId) } as Database;
+    return { collection, action, id: itemId };
   }
-
-  const nextItem = action === "create"
-    ? clientRecordFromDirectRow(collection, row)
-    : { ...(index >= 0 ? list[index] : { id: itemId }), ...clientPatchFromRecord(collection, record), id: itemId };
-
-  if (index >= 0) {
-    list[index] = nextItem;
-  } else {
-    list.unshift(nextItem);
-  }
-
-  return { ...db, [collection]: list } as Database;
+  const item =
+    action === "create"
+      ? clientRecordFromDirectRow(collection, row)
+      : { ...(existing || { id: itemId }), ...clientPatchFromRecord(collection, record), id: itemId };
+  return { collection, action, id: itemId, item };
 }
 
 /**
@@ -2245,7 +2252,7 @@ function assertUuidColumns(row: Record<string, unknown>) {
   }
 }
 
-async function saveDirectSupabaseRecord(collection: string, action: "create" | "update" | "delete", id: string | undefined, record: Record<string, unknown>) {
+async function saveDirectSupabaseRecord(collection: string, action: "create" | "update" | "delete", id: string | undefined, record: Record<string, unknown>): Promise<SavedItem | null> {
   const client = supabaseAdmin();
   if (!client) return null;
 
@@ -2277,7 +2284,7 @@ async function saveDirectSupabaseRecord(collection: string, action: "create" | "
       updated_at: new Date().toISOString()
     }, { onConflict: "section_key" });
     if (result.error) throw result.error;
-    return patchDirectDbSnapshot(await readDb(), collection, action, id, mergedMetadata, {});
+    return savedItemFor(collection, action, id, mergedMetadata, {});
   }
 
   const table = tableByCollection[collection];
@@ -2299,7 +2306,7 @@ async function saveDirectSupabaseRecord(collection: string, action: "create" | "
     const query = client.from(table).delete().eq("id", id);
     const result = tenantScopedTables.has(table) ? await query.eq("workspace_id", MOSAIC_WORKSPACE_ID) : await query;
     if (result.error) throw result.error;
-    return patchDirectDbSnapshot(await readDb(), collection, action, id, record, {});
+    return savedItemFor(collection, action, id, record, {});
   }
 
   const nextId = action === "create" && !isUuid(record.id) ? randomUUID() : id || String(record.id || "");
@@ -2334,7 +2341,7 @@ async function saveDirectSupabaseRecord(collection: string, action: "create" | "
 
   assertUuidColumns(row);
   await mutateTableWithOptionalRetry(table, action, id, row, optionalColumnsByTable[table] || []);
-  return patchDirectDbSnapshot(await readDb(), collection, action, id || String(row.id || ""), record, row);
+  return savedItemFor(collection, action, id || String(row.id || ""), record, row, action === "update" ? merged : undefined);
 }
 
 /**
@@ -2368,9 +2375,39 @@ export async function updateMemberRow(id: string, record: Record<string, unknown
   return rowToMember(result.data as Record<string, unknown>);
 }
 
-export async function saveRecord(collection: string, action: "create" | "update" | "delete", id: string | undefined, record: Record<string, unknown>) {
+/**
+ * Save one record and return the saved item only.
+ *
+ * This is the path /api/records uses. It performs the write and nothing else --
+ * no readDb, no whole-database response.
+ */
+export async function saveRecordItem(
+  collection: string,
+  action: "create" | "update" | "delete",
+  id: string | undefined,
+  record: Record<string, unknown>
+): Promise<SavedItem> {
   const direct = await saveDirectSupabaseRecord(collection, action, id, record);
   if (direct) return direct;
+  // No Supabase configured: fall back to the JSON store, which can only work in
+  // whole-database terms, then reduce the result back to the single item.
+  const db = await saveRecord(collection, action, id, record);
+  if (collection === "settings") {
+    return { collection, action, id: "settings", item: db.settings as unknown as Record<string, unknown> };
+  }
+  const list = db[collection as keyof Database];
+  const itemId = String(id || record.id || "");
+  const item = Array.isArray(list)
+    ? (list as Array<Record<string, unknown>>).find((row) => row.id === itemId)
+    : undefined;
+  return { collection, action, id: itemId, item };
+}
+
+export async function saveRecord(collection: string, action: "create" | "update" | "delete", id: string | undefined, record: Record<string, unknown>) {
+  const direct = await saveDirectSupabaseRecord(collection, action, id, record);
+  // Callers of saveRecord still want a Database. They now pay for the re-read
+  // explicitly here, rather than every save paying for it unconditionally.
+  if (direct) return applySavedItem(await readDb(), direct);
 
   if (action === "delete") {
     if (collection === "settings" || !id) throw new Error("Delete requires a record id.");
@@ -2960,7 +2997,12 @@ export async function deleteRecord(collection: keyof Database, id: string) {
     const db = await readLocalDb();
     const value = db[collection];
     if (Array.isArray(value)) {
-      (db[collection] as unknown as Array<{ id: string }>[]) = value.filter((item: { id: string }) => item.id !== id) as never;
+      // Cast through unknown: Database now also carries failedCollections
+      // (string[]), so keyof-indexing widens the element union to include
+      // string and the predicate no longer narrows on its own.
+      (db[collection] as unknown as Array<{ id: string }>) = (value as unknown as Array<{ id: string }>).filter(
+        (item) => item.id !== id
+      );
       await writeLocalDb(db);
     }
     return readLocalDb();
@@ -3070,6 +3112,69 @@ export async function createMediaAsset(asset: Omit<MediaAsset, "id" | "createdAt
   return mediaAsset;
 }
 
+/**
+ * The tables publicSnapshot actually reads.
+ *
+ * readPublicDb below fetches exactly these. The public pages used to call
+ * readDb(), which fans out 29 selects, and then throw ~17 of those tables away
+ * -- including the entire members table, so every visitor page load was
+ * pulling the church's full member PII to render service times.
+ */
+async function readPublicTables() {
+  const client = supabaseAdmin();
+  if (!client) return null;
+  try {
+    const [sections, events, departments, resources, givingItems, biblePlan, attendanceSessions, customForms, paymentQrSettings, announcements, affirmations, businesses] =
+      await Promise.all([
+        scopedSelect(client, "site_sections").not("section_key", "like", "s3c:%").order("section_key"),
+        scopedSelect(client, "events").order("event_date", { ascending: true }),
+        scopedSelect(client, "departments").order("name"),
+        scopedSelect(client, "resources").order("title"),
+        scopedSelect(client, "giving_items").order("title"),
+        scopedSelect(client, "bible_plan").order("created_at", { ascending: true }),
+        scopedSelect(client, "attendance_sessions").order("event_date", { ascending: false }),
+        scopedSelect(client, "custom_forms").order("created_at", { ascending: false }),
+        scopedSelect(client, "payment_qr_settings").order("created_at", { ascending: false }),
+        scopedSelect(client, "announcements").order("created_at", { ascending: false }),
+        scopedSelect(client, "affirmations").order("week", { ascending: false }),
+        scopedSelect(client, "businesses").order("name")
+      ]);
+
+    const allSections = safeData(sections).map((row) => rowToSection(row)).sort((a, b) => a.sortOrder - b.sortOrder);
+    return {
+      ...emptyDatabase(),
+      connected: true,
+      dataError: undefined,
+      settings: settingsFromSections(allSections),
+      siteSections: allSections.filter((section) => section.key !== "settings"),
+      events: safeData(events).map((row) => rowToEvent(row)),
+      departments: safeData(departments).map((row) => rowToDepartment(row)),
+      resources: safeData(resources).map((row) => rowToResource(row)),
+      givingItems: safeData(givingItems).map((row) => rowToGivingItem(row)),
+      bibleReadings: safeData(biblePlan).map((row) => rowToBibleReading(row)),
+      attendanceSessions: safeData(attendanceSessions).map((row) => rowToAttendanceSession(row)),
+      customForms: safeData(customForms).map((row) => rowToCustomForm(row)),
+      paymentQrSettings: safeData(paymentQrSettings).map((row) => rowToPaymentQrSetting(row)),
+      announcements: safeData(announcements).map((row) => rowToAnnouncement(row)),
+      affirmations: safeData(affirmations).map((row) => rowToAffirmation(row)),
+      businesses: safeData(businesses).map((row) => rowToBusiness(row))
+    } as Database;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Database for the public pages: 12 selects instead of 29, and no member,
+ * visitor, follow-up, attendance-record, communication-log or admin data at
+ * all. Falls back to the full readDb only when Supabase is unavailable, so the
+ * JSON-store path keeps working.
+ */
+export async function readPublicDb(): Promise<Database> {
+  const narrow = await readPublicTables();
+  return narrow || readDb();
+}
+
 export function publicSnapshot(db: Database) {
   const publicDepartments = uniqueRows(
     db.departments.filter((item) => item.status === "published"),
@@ -3102,3 +3207,6 @@ export function publicSnapshot(db: Database) {
     attendanceSessions: activeAttendanceSessions
   };
 }
+
+export { applySavedItem };
+export type { SavedItem };

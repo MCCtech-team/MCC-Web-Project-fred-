@@ -1,11 +1,11 @@
 import { CalendarDays, Clock, MapPin } from "lucide-react";
 import { ContentCard, PageHero, PublicShell } from "@/components/PublicLayout";
-import { publicSnapshot, readDb } from "@/lib/store";
+import { publicSnapshot, readPublicDb } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
 export default async function EventsPage() {
-  const data = publicSnapshot(await readDb());
+  const data = publicSnapshot(await readPublicDb());
   const events = data.events;
   const rhythms = [
     { title: "Sunday Bible Study", date: "Weekly Sunday", time: "11:30 AM", location: data.settings.location },

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { currentAdmin } from "@/lib/auth";
 import { canManageCollection, canViewCollection } from "@/lib/permissions";
-import { readDb, saveRecord } from "@/lib/store";
+import { readDb, saveRecordItem } from "@/lib/store";
 import type { AdminRole, Database } from "@/lib/types";
 import { sanitizeSupabaseError } from "@/lib/supabase";
 
@@ -104,10 +104,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: `You do not have permission to ${verb} this record.` }, { status: 403 });
   }
   try {
-    const db = await saveRecord(collection, action, id, record);
-    // Redacted on the way out too -- saveRecord returns the full snapshot, and
-    // a successful write must not become a read of everything else.
-    return NextResponse.json({ db: redactForRole(db, admin.role) });
+    // Returns the saved row only. This used to run a full readDb() -- 29
+    // selects -- and ship the entire database back so the client could replace
+    // its whole state, which made a one-field edit cost ~31 round trips. It
+    // also meant every successful write doubled as a read of everything else,
+    // so the response had to be redacted; a single record needs no such
+    // treatment because the caller already passed the permission gate above
+    // for exactly this collection.
+    const saved = await saveRecordItem(collection, action, id, record);
+    return NextResponse.json({ saved });
   } catch (error) {
     const prefix = action === "delete" ? "Failed to delete" : "Failed to save";
     return NextResponse.json({ error: `${prefix}: ${sanitizeSupabaseError(error)}` }, { status: 500 });
