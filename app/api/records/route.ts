@@ -35,7 +35,13 @@ const ArrayCollectionSchema = z.enum([
   "customForms",
   "customFormResponses",
   "paymentQrSettings",
-  "communicationLogs"
+  "communicationLogs",
+  // These three joined "announcements" as writable once they got real tables in
+  // 20260818_content_collections.sql. announcements had been in this list all
+  // along with nothing behind it, so its saves were accepted and discarded.
+  "affirmations",
+  "businesses",
+  "messages"
 ]);
 
 const RecordSchema = z.object({

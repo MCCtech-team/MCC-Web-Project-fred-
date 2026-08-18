@@ -8,10 +8,12 @@ import type {
   AdminUser,
   AiChatLog,
   AiKnowledgeItem,
+  Affirmation,
   Announcement,
   AttendanceRecord,
   AttendanceSession,
   BibleReading,
+  Business,
   ChurchTask,
   CommunicationLog,
   ConsolidatedReport,
@@ -31,6 +33,7 @@ import type {
   Member,
   MemberHealthSnapshot,
   MediaAsset,
+  MessageLog,
   MessageTemplate,
   PaymentQrSetting,
   PublishStatus,
@@ -80,7 +83,11 @@ const tenantScopedTables = new Set([
   "custom_form_responses",
   "payment_qr_settings",
   "communication_logs",
-  "role_permissions"
+  "role_permissions",
+  "announcements",
+  "affirmations",
+  "businesses",
+  "messages"
 ]);
 
 function tenantRowForTable(table: string, row: Record<string, unknown>) {
@@ -366,6 +373,48 @@ function rowToGivingItem(row: Record<string, unknown>): GivingItem {
     imageHint: String(row.qr_url || row.image_hint || row.imageHint || ""),
     qrUrl: String(row.qr_url || row.qrUrl || ""),
     status: readStatus(row.status, publicStatus(row.is_public))
+  };
+}
+
+// The four collections that had no table until 20260818_content_collections.sql.
+// Same shape convention as every other mapper here: snake_case column with a
+// camelCase fallback, so a row from either naming style maps cleanly.
+function rowToAffirmation(row: Record<string, unknown>): Affirmation {
+  return {
+    id: String(row.id),
+    week: String(row.week || ""),
+    theme: String(row.theme || ""),
+    scripture: String(row.scripture || ""),
+    affirmation: String(row.affirmation || ""),
+    prayerFocus: String(row.prayer_focus || row.prayerFocus || ""),
+    action: String(row.action || ""),
+    status: readStatus(row.status, "draft")
+  };
+}
+
+function rowToBusiness(row: Record<string, unknown>): Business {
+  return {
+    id: String(row.id),
+    name: String(row.name || ""),
+    owner: String(row.owner || ""),
+    category: String(row.category || ""),
+    contact: String(row.contact || ""),
+    description: String(row.description || ""),
+    status: (String(row.status || "pending") as Business["status"]),
+    // Approval and consent are independent: an approved listing still must not
+    // appear publicly unless its owner agreed.
+    publicConsent: row.public_consent === true || row.publicConsent === true
+  };
+}
+
+function rowToMessageLog(row: Record<string, unknown>): MessageLog {
+  return {
+    id: String(row.id),
+    channel: (String(row.channel || "telegram") as MessageLog["channel"]),
+    title: String(row.title || ""),
+    body: String(row.body || ""),
+    status: (String(row.status || "draft") as MessageLog["status"]),
+    createdAt: String(row.created_at || row.createdAt || "")
   };
 }
 
@@ -955,7 +1004,11 @@ export async function readDb(): Promise<Database> {
       customForms,
       customFormResponses,
       paymentQrSettings,
-      communicationLogs
+      communicationLogs,
+      announcements,
+      affirmations,
+      businesses,
+      messages
     ] = await Promise.all([
       scopedSelect(client, "admin_users", "id,email,display_name,role,is_active,must_change_password,created_at,updated_at").order("created_at", { ascending: false }),
       // site_sections is shared with the S3C app, which writes its own rows
@@ -991,7 +1044,13 @@ export async function readDb(): Promise<Database> {
       scopedSelect(client, "custom_forms").order("created_at", { ascending: false }),
       scopedSelect(client, "custom_form_responses").order("submitted_at", { ascending: false }).limit(300),
       scopedSelect(client, "payment_qr_settings").order("created_at", { ascending: false }),
-      scopedSelect(client, "communication_logs").order("created_at", { ascending: false }).limit(300)
+      scopedSelect(client, "communication_logs").order("created_at", { ascending: false }).limit(300),
+      // Real tables as of 20260818_content_collections.sql. These four were
+      // hardcoded to [] here, so nothing in the app could ever display them.
+      scopedSelect(client, "announcements").order("created_at", { ascending: false }),
+      scopedSelect(client, "affirmations").order("week", { ascending: false }),
+      scopedSelect(client, "businesses").order("name"),
+      scopedSelect(client, "messages").order("created_at", { ascending: false })
     ]);
 
     // A failed core query used to swap the entire database for demo content.
@@ -1018,13 +1077,14 @@ export async function readDb(): Promise<Database> {
       events: safeData(events).map((row) => rowToEvent(row)),
       departments: safeData(departments).map((row) => rowToDepartment(row)),
       resources: safeData(resources).map((row) => rowToResource(row)),
-      businesses: [],
+      businesses: safeData(businesses).map((row) => rowToBusiness(row)),
       givingItems: safeData(givingItems).map((row) => rowToGivingItem(row)),
-      announcements: [],
+      announcements: safeData(announcements).map((row) => rowToAnnouncement(row)),
+      affirmations: safeData(affirmations).map((row) => rowToAffirmation(row)),
       bibleReadings: safeData(biblePlan).map((row) => rowToBibleReading(row)),
       visitors: safeData(visitors).map((row) => rowToVisitor(row)),
       messageTemplates: safeData(templates).map((row) => rowToMessageTemplate(row)),
-      messages: [],
+      messages: safeData(messages).map((row) => rowToMessageLog(row)),
       mediaAssets: safeData(mediaAssets).map((row) => rowToMediaAsset(row)),
       aiChatLogs: safeData(aiChatLogs).map((row) => rowToAiChatLog(row)),
       aiKnowledgeBase: safeData(aiKnowledgeBase).map((row) => rowToAiKnowledgeItem(row)),
@@ -1343,7 +1403,11 @@ const tableByCollection: Record<string, string> = {
   customForms: "custom_forms",
   customFormResponses: "custom_form_responses",
   paymentQrSettings: "payment_qr_settings",
-  communicationLogs: "communication_logs"
+  communicationLogs: "communication_logs",
+  announcements: "announcements",
+  affirmations: "affirmations",
+  businesses: "businesses",
+  messages: "messages"
 };
 
 function truthyPublished(status: unknown) {

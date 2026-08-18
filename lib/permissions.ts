@@ -157,7 +157,15 @@ export const collectionAccess: Record<string, { view: PermissionKey; manage: Per
   messageTemplates: { view: "view_follow_up", manage: "manage_follow_up" },
   visitors: { view: "view_follow_up", manage: "manage_follow_up" },
   aiChatLogs: { view: "view_ai_knowledge", manage: "manage_ai_knowledge" },
-  aiKnowledgeBase: { view: "view_ai_knowledge", manage: "manage_ai_knowledge" }
+  aiKnowledgeBase: { view: "view_ai_knowledge", manage: "manage_ai_knowledge" },
+  // Real tables as of 20260818_content_collections.sql. "announcements" was
+  // already in the /api/records zod schema but missing here, and this map denies
+  // by default -- so every announcement save was rejected with a 403 rather
+  // than ever reaching the database.
+  announcements: { view: "view_public_content", manage: "manage_public_content" },
+  affirmations: { view: "view_public_content", manage: "manage_public_content" },
+  businesses: { view: "view_public_content", manage: "manage_public_content" },
+  messages: { view: "view_follow_up", manage: "manage_follow_up" }
 };
 
 export function hasPermission(role: AdminRole, permission: PermissionKey) {
