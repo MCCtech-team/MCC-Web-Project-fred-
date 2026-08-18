@@ -2,12 +2,13 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { Bot, Copy, ImageIcon, KeyRound, Plus, Save, Send, ShieldCheck, Trash2, Upload, UserPlus } from "lucide-react";
+import { Copy, ImageIcon, KeyRound, Plus, Save, ShieldCheck, Trash2, Upload, UserPlus } from "lucide-react";
 import type { AdminUser, DashboardCounts, Database, MediaAsset, MemberLookups, MessageTemplate } from "@/lib/types";
 import { canManageRole, hasPermission } from "@/lib/permissions";
 import { ChurchOperationsPanel, canSeeChurchOperationsTab, churchOperationsTabs, type ChurchOperationsTab } from "./ChurchOperationsPanel";
 import { MembersPanel } from "./members/MembersPanel";
 import { AdminSidebar } from "./AdminSidebar";
+import { OverviewDashboard } from "./admin/OverviewDashboard";
 import { UploadField } from "./UploadField";
 import { StatusBadge } from "./StatusBadge";
 
@@ -87,35 +88,6 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
   const canManageAdmins = canManageRole(adminRole);
   const canManageMembers = hasPermission(adminRole, "manage_members");
 
-  const stats = useMemo<Array<[string, number | null]>>(
-    () => [
-      ["Events", dashboardCounts.events],
-      ["Departments", dashboardCounts.departments],
-      ["New visitors", dashboardCounts.newVisitors],
-      ["Unread AI", dashboardCounts.unreadAi],
-      ["Admins", dashboardCounts.admins]
-    ],
-    [dashboardCounts]
-  );
-  const operationsStats = useMemo<Array<[string, number | null | undefined]>>(
-    () => [
-      ["Members", dashboardCounts.members],
-      ["Active members", dashboardCounts.activeMembers],
-      ["First-timers this month", dashboardCounts.firstTimersThisMonth],
-      ["Pending follow-ups", dashboardCounts.pendingFollowUps],
-      ["Attendance this week", dashboardCounts.attendanceThisWeek],
-      ["Health green", dashboardCounts.healthGreen],
-      ["Health yellow", dashboardCounts.healthYellow],
-      ["Health red", dashboardCounts.healthRed],
-      ["Reports submitted", dashboardCounts.submittedDepartmentReports],
-      ["Missing reports", dashboardCounts.missingDepartmentReports],
-      ["Open tasks", dashboardCounts.openTasks],
-      ["Overdue tasks", dashboardCounts.overdueTasks],
-      ["Active forms", dashboardCounts.activeForms],
-      ["Attendance sessions", dashboardCounts.attendanceSessions]
-    ],
-    [dashboardCounts]
-  );
   // Department / growth-group names for the members panel, taken from the snapshot
   // already in state rather than fetched again.
   const memberLookups = useMemo<MemberLookups>(
@@ -343,47 +315,18 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
           </div>
         )}
 
-        {notice && <p className="rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-moss shadow-soft">{notice}</p>}
+        {notice && <p role="status" className="glass-panel rounded-2xl px-4 py-3 text-sm font-semibold text-moss">{notice}</p>}
 
         {activeTab === "Overview" && (
-          <>
-            <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-              {stats.map(([label, value]) => (
-                <div key={label} className="min-w-0 glass-panel rounded-3xl p-5">
-                  <p className="text-sm font-semibold text-moss">{label}</p>
-                  <p className="mt-2 font-sans-ui text-3xl font-bold tabular-nums text-ink">{formatMetricValue(value)}</p>
-                </div>
-              ))}
-            </section>
-            <section className="glass-panel rounded-3xl p-5">
-              <h2 className="text-2xl font-bold text-ink">Church operations metrics</h2>
-              <p className="mt-1 text-sm text-ink/65">Live Supabase counts where available. Missing tables show neutral values, never fake numbers.</p>
-              <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {operationsStats.map(([label, value]) => (
-                  <div key={label} className="min-w-0 glass-inset rounded-2xl p-4">
-                    <p className="text-sm font-semibold text-moss">{label}</p>
-                    <p className="mt-2 font-sans-ui text-2xl font-bold tabular-nums text-ink">{formatMetricValue(value ?? null)}</p>
-                  </div>
-                ))}
-              </div>
-            </section>
-            <section className="glass-panel rounded-3xl p-5">
-              <div className="mb-4 flex items-center gap-3">
-                <Bot className="text-moss" aria-hidden="true" />
-                <div>
-                  <h2 className="text-2xl font-bold">Admin AI assistant</h2>
-                  <p className="text-sm text-ink/65">Drafts only. Admin approval still controls publishing and sending.</p>
-                </div>
-              </div>
-              <form onSubmit={adminAi} className="grid gap-3">
-                <textarea className="focus-ring min-h-28 rounded-2xl border border-moss/15 px-4 py-3" value={aiPrompt} onChange={(event) => setAiPrompt(event.target.value)} />
-                <button className="focus-ring inline-flex items-center justify-center gap-2 rounded-2xl bg-ink px-5 py-3 font-semibold text-white">
-                  <Send size={18} aria-hidden="true" /> {loading ? "Drafting..." : "Generate draft"}
-                </button>
-              </form>
-              {aiDraft && <pre className="mt-4 whitespace-pre-wrap glass-inset rounded-2xl p-4 text-sm leading-6 text-ink">{aiDraft}</pre>}
-            </section>
-          </>
+          <OverviewDashboard
+            counts={dashboardCounts}
+            countsConnected={dashboardCounts.connected !== false}
+            aiPrompt={aiPrompt}
+            aiDraft={aiDraft}
+            loading={loading}
+            onAiPromptChange={setAiPrompt}
+            onAiSubmit={adminAi}
+          />
         )}
 
         {activeTab === "Members" && (
@@ -891,10 +834,6 @@ function CopyButton({ onClick, children }: { onClick: () => void; children: Reac
   );
 }
 
-
-function formatMetricValue(value: number | null) {
-  return typeof value === "number" ? String(value) : "—";
-}
 
 function actionLabel(phase: ActionPhase, fallback: string) {
   if (phase === "saving") return "Saving...";
