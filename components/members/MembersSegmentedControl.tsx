@@ -1,13 +1,14 @@
 "use client";
 
-import { LayoutGrid, Table2, Trash2 } from "lucide-react";
+import { ClipboardCheck, LayoutGrid, Table2, Trash2 } from "lucide-react";
 
-export type MembersView = "Overview" | "Spreadsheet" | "Trash";
+export type MembersView = "Overview" | "Approvals" | "Spreadsheet" | "Trash";
 
-export const membersViews: MembersView[] = ["Overview", "Spreadsheet", "Trash"];
+export const membersViews: MembersView[] = ["Overview", "Approvals", "Spreadsheet", "Trash"];
 
 const icons = {
   Overview: LayoutGrid,
+  Approvals: ClipboardCheck,
   Spreadsheet: Table2,
   Trash: Trash2
 } as const;
@@ -20,10 +21,11 @@ export function MembersSegmentedControl({
 }: {
   value: MembersView;
   onChange: (next: MembersView) => void;
-  counts: { members: number | null; trashed: number | null };
+  counts: { members: number | null; trashed: number | null; pending: number | null };
 }) {
   const badgeFor = (view: MembersView) => {
-    const value = view === "Trash" ? counts.trashed : view === "Overview" ? counts.members : null;
+    const value =
+      view === "Trash" ? counts.trashed : view === "Approvals" ? counts.pending : view === "Overview" ? counts.members : null;
     return typeof value === "number" ? String(value) : view === "Spreadsheet" ? "" : "—";
   };
 
@@ -47,7 +49,15 @@ export function MembersSegmentedControl({
             <Icon size={16} aria-hidden="true" />
             {view}
             {badge && (
-              <span className={`font-sans-ui rounded-full px-2 py-0.5 text-xs tabular-nums ${active ? "bg-white/15 text-white" : "bg-white text-ink/60"}`}>
+              <span
+                className={`font-sans-ui rounded-full px-2 py-0.5 text-xs font-bold tabular-nums ${
+                  active
+                    ? "bg-white/15 text-white"
+                    : view === "Approvals" && counts.pending
+                      ? "bg-brass/25 text-[#8a6a26]"
+                      : "bg-white text-ink/60"
+                }`}
+              >
                 {badge}
               </span>
             )}

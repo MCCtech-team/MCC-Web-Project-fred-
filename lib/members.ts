@@ -12,7 +12,7 @@
 import type { Member, MemberBucket, MemberLookups, MemberMetrics, MemberNamedCount, MemberPeriod } from "./types";
 import { supabaseAdmin } from "./supabase";
 import { MOSAIC_WORKSPACE_ID } from "./tenant";
-import { rowToMember, scopedSelect } from "./store";
+import { rowToMember, scopedSelect, updateMemberRow } from "./store";
 
 export const memberPeriods: MemberPeriod[] = ["daily", "weekly", "monthly", "yearly"];
 
@@ -271,6 +271,44 @@ export async function softDeleteMember(id: string): Promise<Member> {
 /** Bring a trashed member back. Their membership_status is untouched throughout. */
 export async function restoreMember(id: string): Promise<Member> {
   return setDeletedAt(id, null, true);
+}
+
+/**
+ * Decide a publicly-submitted member profile.
+ *
+ * Public submissions land as membership_status = 'pending_review' (see
+ * createMemberProfileSubmission in lib/store.ts), but nothing in the admin ever
+ * moved them out of it -- there was no approve action anywhere in the UI, so
+ * every self-registered member sat pending forever.
+ *
+ * approve  -> 'active', and the follow-up team can treat them as a real member.
+ * reject   -> 'archived', which lib/memberHealth.ts already reads as a red
+ *             signal. Deliberately not a delete: rejecting a profile must not
+ *             destroy the person's submission, and Trash remains the separate,
+ *             reversible path for removal.
+ *
+ * Only a pending_review member can be decided. Passing an already-active member
+ * is refused rather than silently re-writing their status, so a double-click or
+ * a stale list cannot downgrade someone.
+ */
+export async function decideMember(id: string, decision: "approve" | "reject"): Promise<Member> {
+  const client = supabaseAdmin();
+  if (!client) throw new Error("Supabase is not configured.");
+
+  const current = await client
+    .from("members")
+    .select("id,membership_status,deleted_at")
+    .eq("id", id)
+    .eq("workspace_id", MOSAIC_WORKSPACE_ID)
+    .maybeSingle<{ id: string; membership_status: string | null; deleted_at: string | null }>();
+  if (current.error) throw current.error;
+  if (!current.data) throw new Error("Member not found.");
+  if (current.data.deleted_at) throw new Error("This member is in Trash. Restore them before deciding the profile.");
+  if (current.data.membership_status !== "pending_review") {
+    throw new Error(`This profile is already ${String(current.data.membership_status || "decided").replaceAll("_", " ")}.`);
+  }
+
+  return updateMemberRow(id, { membershipStatus: decision === "approve" ? "active" : "archived" });
 }
 
 /**

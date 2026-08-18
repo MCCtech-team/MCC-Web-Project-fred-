@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Search, Trash2, Users } from "lucide-react";
 import type { Member, MemberLookups, MemberMetrics, MemberPeriod } from "@/lib/types";
+import { MemberApprovals } from "./MemberApprovals";
 import { MemberCard } from "./MemberCard";
 import { MemberDetailModal } from "./MemberDetailModal";
 import { MemberMetricsBoard } from "./MemberMetricsBoard";
@@ -132,6 +133,13 @@ export function MembersPanel({
 
   const selected = useMemo(() => members.find((member) => member.id === selectedId) || null, [members, selectedId]);
 
+  // Public submissions land as pending_review and had no route out of it until
+  // the Approvals view existed.
+  const pendingMembers = useMemo(
+    () => members.filter((member) => member.membershipStatus === "pending_review"),
+    [members]
+  );
+
   const filteredMembers = useMemo(() => {
     const needle = search.trim().toLowerCase();
     return members.filter((member) => {
@@ -161,6 +169,32 @@ export function MembersPanel({
       setMembers((current) => current.map((member) => (member.id === id ? data.member : member)));
       setNotice("Saved successfully.");
       setPhase(key, "saved");
+      loadMetrics(period);
+    } catch {
+      setNotice("Failed to save: network issue.");
+      setPhase(key, "failed");
+    }
+  }
+
+  async function decideMember(id: string, decision: "approve" | "reject") {
+    const key = `decide:${id}`;
+    setPhase(key, decision === "approve" ? "saving" : "deleting");
+    setNotice(decision === "approve" ? "Approving..." : "Rejecting...");
+    try {
+      const response = await fetch(`/api/admin/members/${id}/decide`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ decision })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setNotice(data.error || "Failed to save.");
+        setPhase(key, "failed");
+        return;
+      }
+      setMembers((current) => current.map((member) => (member.id === id ? data.member : member)));
+      setNotice(decision === "approve" ? "Member approved." : "Profile rejected and archived.");
+      setPhase(key, decision === "approve" ? "saved" : "deleted");
       loadMetrics(period);
     } catch {
       setNotice("Failed to save: network issue.");
@@ -248,7 +282,7 @@ export function MembersPanel({
         <MembersSegmentedControl
           value={view}
           onChange={setView}
-          counts={{ members: members.length, trashed: trashLoadedRef.current ? trashed.length : metrics?.trashed ?? null }}
+          counts={{ members: members.length, trashed: trashLoadedRef.current ? trashed.length : metrics?.trashed ?? null, pending: pendingMembers.length }}
         />
         {view === "Overview" && <MemberPeriodFilter value={period} onChange={setPeriod} disabled={metricsLoading} />}
       </div>
@@ -325,6 +359,17 @@ export function MembersPanel({
             )}
           </div>
         </>
+      )}
+
+      {view === "Approvals" && (
+        <MemberApprovals
+          pending={pendingMembers}
+          lookups={lookups}
+          canManage={canManage}
+          actions={actions}
+          onDecide={decideMember}
+          onOpen={setSelectedId}
+        />
       )}
 
       {view === "Spreadsheet" && (
