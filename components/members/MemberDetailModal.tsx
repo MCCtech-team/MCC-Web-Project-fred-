@@ -5,8 +5,7 @@ import { Save, Trash2 } from "lucide-react";
 import { Modal } from "./Modal";
 import { StatusBadge } from "../StatusBadge";
 import type { Member, MemberLookups } from "@/lib/types";
-
-type ActionPhase = "idle" | "saving" | "saved" | "failed" | "deleting" | "deleted";
+import type { ActionPhase } from "@/lib/adminClient";
 
 const membershipStatuses: Member["membershipStatus"][] = [
   "pending_review",

@@ -3170,6 +3170,51 @@ async function readPublicTables() {
  * all. Falls back to the full readDb only when Supabase is unavailable, so the
  * JSON-store path keeps working.
  */
+/**
+ * Read a single collection.
+ *
+ * The generic admin module endpoint used to call readDb() -- 29 selects -- and
+ * then return exactly one of the results, discarding the other 28. This reads
+ * only the table asked for.
+ *
+ * Returns null when Supabase is unavailable so the caller can fall back to the
+ * whole-database path, which is the only thing the JSON store can do.
+ */
+export async function readCollection(collection: string): Promise<Record<string, unknown>[] | null> {
+  const client = supabaseAdmin();
+  if (!client) return null;
+  const table = tableByCollection[collection];
+  if (!table) return null;
+
+  const orderByTable: Record<string, { column: string; ascending: boolean }> = {
+    members: { column: "full_name", ascending: true },
+    first_timers: { column: "created_at", ascending: false },
+    follow_up_actions: { column: "created_at", ascending: false },
+    attendance_sessions: { column: "event_date", ascending: false },
+    attendance_records: { column: "scan_time", ascending: false },
+    member_health_snapshots: { column: "generated_at", ascending: false },
+    growth_groups: { column: "name", ascending: true },
+    growth_group_attendance: { column: "meeting_date", ascending: false },
+    department_reports: { column: "created_at", ascending: false },
+    secretariat_report_cycles: { column: "created_at", ascending: false },
+    meeting_minutes: { column: "created_at", ascending: false },
+    church_tasks: { column: "created_at", ascending: false },
+    custom_forms: { column: "created_at", ascending: false },
+    custom_form_responses: { column: "submitted_at", ascending: false },
+    payment_qr_settings: { column: "created_at", ascending: false }
+  };
+
+  const order = orderByTable[table];
+  let query = scopedSelect(client, table);
+  // Trashed members are excluded from every read path, same as readDb.
+  if (table === "members") query = query.is("deleted_at", null);
+  if (order) query = query.order(order.column, { ascending: order.ascending });
+
+  const result = await query;
+  if (result.error) throw result.error;
+  return safeData(result);
+}
+
 export async function readPublicDb(): Promise<Database> {
   const narrow = await readPublicTables();
   return narrow || readDb();

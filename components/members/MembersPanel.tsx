@@ -13,8 +13,7 @@ import { MembersSegmentedControl, type MembersView } from "./MembersSegmentedCon
 import { MembersSpreadsheet } from "./MembersSpreadsheet";
 import { MembersTrash } from "./MembersTrash";
 import { Modal } from "./Modal";
-
-type ActionPhase = "idle" | "saving" | "saved" | "failed" | "deleting" | "deleted";
+import type { ActionPhase } from "@/lib/adminClient";
 
 /**
  * recharts is large and browser-only. Loading it eagerly pulls the whole charting

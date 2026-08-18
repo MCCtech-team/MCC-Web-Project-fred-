@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { currentAdmin } from "@/lib/auth";
 import { hasPermission, type PermissionKey } from "@/lib/permissions";
-import { readDb, saveRecord } from "@/lib/store";
+import { readCollection, readDb, saveRecord } from "@/lib/store";
 import { sanitizeSupabaseError } from "@/lib/supabase";
 
 const routeCollections: Record<string, { collection: string; permission: PermissionKey }> = {
@@ -38,6 +38,15 @@ async function resolve(request: Request, params: Promise<{ collection: string }>
 export async function GET(request: Request, context: { params: Promise<{ collection: string }> }) {
   const resolved = await resolve(request, context.params);
   if (resolved.error) return resolved.error;
+  // Reads only this collection. It used to call readDb(), which fans out 29
+  // selects, and then return one of them -- discarding the other 28.
+  try {
+    const rows = await readCollection(resolved.config.collection);
+    if (rows) return NextResponse.json({ ok: true, data: rows });
+  } catch (error) {
+    return NextResponse.json({ ok: false, error: `Failed to load: ${sanitizeSupabaseError(error)}` }, { status: 503 });
+  }
+  // No Supabase configured: the JSON store can only be read whole.
   const db = await readDb();
   return NextResponse.json({ ok: true, data: db[resolved.config.collection as keyof typeof db] });
 }

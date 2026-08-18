@@ -3,8 +3,7 @@
 import { Download, RotateCcw, Trash2 } from "lucide-react";
 import { StatusBadge } from "../StatusBadge";
 import type { Member } from "@/lib/types";
-
-type ActionPhase = "idle" | "saving" | "saved" | "failed" | "deleting" | "deleted";
+import type { ActionPhase } from "@/lib/adminClient";
 
 function actionLabel(phase: ActionPhase | undefined, fallback: string) {
   if (phase === "saving") return "Restoring...";

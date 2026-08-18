@@ -5,14 +5,13 @@ import { Plus, RefreshCw, Trash2 } from "lucide-react";
 import { hasPermission, type PermissionKey, rolePermissions } from "@/lib/permissions";
 import type { AdminRole, Database } from "@/lib/types";
 import { applySavedItem } from "@/lib/savedItem";
+import { formValues, type ActionPhase } from "@/lib/adminClient";
 import { AttendancePanel } from "./attendance/AttendancePanel";
 import { GeneratedQrCode, downloadQrImage } from "./GeneratedQrCode";
 import { StatusBadge } from "./StatusBadge";
 import { UploadField } from "./UploadField";
 import { DataTable, type Column } from "./ui/DataTable";
 import { Badge, type BadgeTone } from "./ui/Badge";
-
-type ActionPhase = "idle" | "saving" | "saved" | "failed" | "deleting" | "deleted";
 
 // "Members" deliberately absent: it has its own panel (components/members/) with
 // metrics, cards, a spreadsheet view and Trash, and it must not offer the generic
@@ -608,13 +607,4 @@ function Metric({ label, value }: { label: string; value: number }) {
       <p className="mt-2 text-3xl font-bold text-ink">{value}</p>
     </div>
   );
-}
-
-function formValues(form: HTMLFormElement) {
-  const values: Record<string, string> = {};
-  const formData = new FormData(form);
-  formData.forEach((value, key) => {
-    values[key] = String(value);
-  });
-  return values;
 }
