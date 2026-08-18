@@ -1,37 +1,48 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, Download, Search } from "lucide-react";
+import { useMemo } from "react";
+import { Download } from "lucide-react";
 import type { Member, MemberLookups } from "@/lib/types";
+import { DataTable, type Column } from "@/components/ui/DataTable";
+import { LinkButton } from "@/components/ui/Button";
+import { Badge, toneForStatus } from "@/components/ui/Badge";
 
-type ColumnKey =
-  | "fullName"
-  | "phone"
-  | "email"
-  | "gender"
-  | "location"
-  | "department"
-  | "growthGroup"
-  | "dateJoined"
-  | "membershipStatus"
-  | "baptismStatus"
-  | "leadershipRole"
-  | "serviceUnit"
-  | "emergencyContact"
-  | "isPublic"
-  | "address"
-  | "notes";
+type Row = {
+  id: string;
+  fullName: string;
+  phone: string;
+  email: string;
+  gender: string;
+  location: string;
+  department: string;
+  growthGroup: string;
+  dateJoined: string;
+  membershipStatus: string;
+  baptismStatus: string;
+  leadershipRole: string;
+  serviceUnit: string;
+  emergencyContact: string;
+  isPublic: string;
+  address: string;
+  notes: string;
+};
 
-const columns: Array<{ key: ColumnKey; label: string; numeric?: boolean }> = [
-  { key: "fullName", label: "Full name" },
+const columns: Array<Column<Row>> = [
+  { key: "fullName", label: "Full name", width: "w-56" },
   { key: "phone", label: "Phone", numeric: true },
   { key: "email", label: "Email" },
+  {
+    key: "membershipStatus",
+    label: "Status",
+    render: (row) => (
+      <Badge tone={toneForStatus(row.membershipStatus)}>{row.membershipStatus.replaceAll("_", " ")}</Badge>
+    )
+  },
   { key: "gender", label: "Gender" },
   { key: "location", label: "Location" },
   { key: "department", label: "Department" },
   { key: "growthGroup", label: "Growth group" },
   { key: "dateJoined", label: "Date joined", numeric: true },
-  { key: "membershipStatus", label: "Membership status" },
   { key: "baptismStatus", label: "Baptism status" },
   { key: "leadershipRole", label: "Leadership role" },
   { key: "serviceUnit", label: "Service unit" },
@@ -41,7 +52,17 @@ const columns: Array<{ key: ColumnKey; label: string; numeric?: boolean }> = [
   { key: "notes", label: "Notes" }
 ];
 
-/** Spreadsheet-style grid. The first real <table> in this codebase. */
+/**
+ * Spreadsheet-style grid over the shared DataTable.
+ *
+ * This used to be the only real table in the codebase and carried its own
+ * sorting, filtering and sticky-header implementation. All of that now lives in
+ * components/ui/DataTable; what remains here is the members-specific part --
+ * resolving department and growth-group ids to names, and the column list.
+ *
+ * Behaviour gained in the move: pagination, an explicit empty state, and a
+ * "showing X of Y" line. Previously every member rendered at once.
+ */
 export function MembersSpreadsheet({
   members,
   lookups,
@@ -53,14 +74,16 @@ export function MembersSpreadsheet({
   onOpen: (id: string) => void;
   exportHref: string;
 }) {
-  const [sortKey, setSortKey] = useState<ColumnKey>("fullName");
-  const [sortAsc, setSortAsc] = useState(true);
-  const [query, setQuery] = useState("");
+  const departmentNames = useMemo(
+    () => new Map(lookups.departments.map((row) => [row.id, row.name])),
+    [lookups.departments]
+  );
+  const growthGroupNames = useMemo(
+    () => new Map(lookups.growthGroups.map((row) => [row.id, row.name])),
+    [lookups.growthGroups]
+  );
 
-  const departmentNames = useMemo(() => new Map(lookups.departments.map((row) => [row.id, row.name])), [lookups.departments]);
-  const growthGroupNames = useMemo(() => new Map(lookups.growthGroups.map((row) => [row.id, row.name])), [lookups.growthGroups]);
-
-  const rows = useMemo(() => {
+  const rows = useMemo<Row[]>(() => {
     const resolve = (names: Map<string, string>, id: string) => (id ? names.get(id) || id : "");
     return members.map((member) => ({
       id: member.id,
@@ -83,121 +106,21 @@ export function MembersSpreadsheet({
     }));
   }, [members, departmentNames, growthGroupNames]);
 
-  const visible = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    const filtered = needle
-      ? rows.filter((row) => columns.some((column) => String(row[column.key] || "").toLowerCase().includes(needle)))
-      : rows;
-
-    return [...filtered].sort((a, b) => {
-      const left = String(a[sortKey] || "");
-      const right = String(b[sortKey] || "");
-      const compared = left.localeCompare(right, undefined, { numeric: true, sensitivity: "base" });
-      return sortAsc ? compared : -compared;
-    });
-  }, [rows, query, sortKey, sortAsc]);
-
-  function toggleSort(key: ColumnKey) {
-    if (key === sortKey) {
-      setSortAsc((current) => !current);
-      return;
-    }
-    setSortKey(key);
-    setSortAsc(true);
-  }
-
   return (
-    <section className="grid gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <label className="relative flex min-w-60 flex-1 items-center">
-          <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-4 text-ink/40" />
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Filter members..."
-            aria-label="Filter members"
-            className="focus-ring min-h-11 w-full rounded-2xl border border-moss/15 bg-white pl-11 pr-4 py-3 text-sm text-ink"
-          />
-        </label>
-        <a
-          href={exportHref}
-          download
-          className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-2xl bg-ink px-5 py-3 text-sm font-semibold text-white transition-[opacity,transform] duration-200 active:scale-[0.96]"
-        >
+    <DataTable
+      columns={columns}
+      rows={rows}
+      getRowId={(row) => row.id}
+      onRowClick={(row) => onOpen(row.id)}
+      caption="Members spreadsheet. Click a column heading to sort, or a row to open the member."
+      searchPlaceholder="Filter members..."
+      noun="members"
+      pageSize={25}
+      toolbar={
+        <LinkButton href={exportHref} download variant="primary">
           <Download size={17} aria-hidden="true" /> Download .xlsx
-        </a>
-      </div>
-
-      <p className="text-sm text-ink/60">
-        Showing <span className="font-sans-ui font-bold tabular-nums text-ink">{visible.length}</span> of{" "}
-        <span className="font-sans-ui font-bold tabular-nums text-ink">{rows.length}</span> members. Click any row to open it.
-      </p>
-
-      <div className="scrollbar-thin overflow-x-auto glass-panel rounded-3xl p-5">
-        <table className="w-full min-w-[1600px] border-collapse text-sm">
-          <caption className="sr-only">Members spreadsheet. Click a column heading to sort, or a row to open the member.</caption>
-          <thead>
-            <tr>
-              {columns.map((column) => {
-                const active = sortKey === column.key;
-                return (
-                  <th key={column.key} scope="col" className="sticky top-0 z-10 border border-cloud bg-smoke p-0 text-left">
-                    <button
-                      type="button"
-                      onClick={() => toggleSort(column.key)}
-                      aria-sort={active ? (sortAsc ? "ascending" : "descending") : "none"}
-                      className="focus-ring flex w-full items-center gap-1.5 whitespace-nowrap px-3 py-2 font-bold text-ink"
-                    >
-                      {column.label}
-                      {active ? (
-                        sortAsc ? (
-                          <ArrowUp size={13} aria-hidden="true" />
-                        ) : (
-                          <ArrowDown size={13} aria-hidden="true" />
-                        )
-                      ) : null}
-                    </button>
-                  </th>
-                );
-              })}
-            </tr>
-          </thead>
-          <tbody>
-            {visible.length === 0 ? (
-              <tr>
-                <td colSpan={columns.length} className="border border-cloud px-3 py-6 text-center font-semibold text-ink/60">
-                  {rows.length === 0 ? "No members yet." : "No members match that filter."}
-                </td>
-              </tr>
-            ) : (
-              visible.map((row) => (
-                <tr
-                  key={row.id}
-                  onClick={() => onOpen(row.id)}
-                  tabIndex={0}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      onOpen(row.id);
-                    }
-                  }}
-                  className="focus-ring cursor-pointer odd:bg-cream hover:bg-moss/[0.07]"
-                >
-                  {columns.map((column) => (
-                    <td
-                      key={column.key}
-                      className={`max-w-80 truncate border border-cloud px-3 py-2 text-ink/80 ${column.numeric ? "font-sans-ui tabular-nums" : ""}`}
-                      title={String(row[column.key] || "")}
-                    >
-                      {String(row[column.key] || "")}
-                    </td>
-                  ))}
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-    </section>
+        </LinkButton>
+      }
+    />
   );
 }

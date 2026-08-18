@@ -8,6 +8,8 @@ import { AttendancePanel } from "./attendance/AttendancePanel";
 import { GeneratedQrCode, downloadQrImage } from "./GeneratedQrCode";
 import { StatusBadge } from "./StatusBadge";
 import { UploadField } from "./UploadField";
+import { DataTable, type Column } from "./ui/DataTable";
+import { Badge, type BadgeTone } from "./ui/Badge";
 
 type ActionPhase = "idle" | "saving" | "saved" | "failed" | "deleting" | "deleted";
 
@@ -335,7 +337,20 @@ export function ChurchOperationsPanel({ module, db, setDb, adminRole }: { module
         </div>
         {/* Snapshots outlive their member when one is moved to Trash, so drop the
             orphans rather than rendering a bare UUID where a name should be. */}
-        <ReadOnlyTable title="Members needing follow-up" rows={db.memberHealthSnapshots.filter((item) => item.healthStatus !== "green" && db.members.some((member) => member.id === item.memberId)).slice(0, 30).map((snapshot) => ({ name: db.members.find((member) => member.id === snapshot.memberId)?.fullName || snapshot.memberId, status: snapshot.healthStatus, meta: `${snapshot.missedCount} missed / ${snapshot.reason}` }))} />
+        <ReadOnlyTable
+          title="Members needing follow-up"
+          noun="members"
+          statusLabel="Health"
+          metaLabel="Reason"
+          tone={(status) => (status === "red" ? "danger" : status === "yellow" ? "warning" : "success")}
+          rows={db.memberHealthSnapshots
+            .filter((item) => item.healthStatus !== "green" && db.members.some((member) => member.id === item.memberId))
+            .map((snapshot) => ({
+              name: db.members.find((member) => member.id === snapshot.memberId)?.fullName || snapshot.memberId,
+              status: snapshot.healthStatus,
+              meta: `${snapshot.missedCount} missed / ${snapshot.reason}`
+            }))}
+        />
       </section>
     );
   }
@@ -362,7 +377,17 @@ export function ChurchOperationsPanel({ module, db, setDb, adminRole }: { module
           getTitle: (row) => String(row.title || "Form"),
           getStatus: (row) => String(row.status || "draft")
         }} db={db} saveRecord={saveRecord} actions={actions} />
-        <ReadOnlyTable title="Recent Form Responses" rows={db.customFormResponses.slice(0, 20).map((response) => ({ name: response.respondentName || "Anonymous", status: response.respondentEmail || response.respondentPhone || "No contact", meta: new Date(response.submittedAt).toLocaleString() }))} />
+        <ReadOnlyTable
+          title="Form Responses"
+          noun="responses"
+          statusLabel="Contact"
+          metaLabel="Submitted"
+          rows={db.customFormResponses.map((response) => ({
+            name: response.respondentName || "Anonymous",
+            status: response.respondentEmail || response.respondentPhone || "No contact",
+            meta: new Date(response.submittedAt).toLocaleString()
+          }))}
+        />
       </section>
     );
   }
@@ -524,19 +549,50 @@ function OperationField({ field, value, collection, recordId, db }: { field: Fie
   );
 }
 
-function ReadOnlyTable({ title, rows }: { title: string; rows: Array<{ name: string; status: string; meta: string }> }) {
+/**
+ * Despite the name this rendered stacked cards, not a table -- and both callers
+ * hard-sliced their input (.slice(0,30) and .slice(0,20)) with nothing on
+ * screen saying so, which is exactly the "records don't reflect the database"
+ * complaint. It is now a real sortable, searchable, paginated table over the
+ * full row set.
+ */
+function ReadOnlyTable({
+  title,
+  rows,
+  noun = "records",
+  statusLabel = "Status",
+  metaLabel = "Detail",
+  tone
+}: {
+  title: string;
+  rows: Array<{ name: string; status: string; meta: string }>;
+  noun?: string;
+  statusLabel?: string;
+  metaLabel?: string;
+  tone?: (status: string) => BadgeTone;
+}) {
+  const columns: Array<Column<{ name: string; status: string; meta: string }>> = [
+    { key: "name", label: "Name", width: "w-64" },
+    {
+      key: "status",
+      label: statusLabel,
+      render: tone ? (row) => <Badge tone={tone(row.status)}>{row.status}</Badge> : undefined
+    },
+    { key: "meta", label: metaLabel }
+  ];
+
   return (
-    <section className="glass-panel rounded-3xl p-5">
+    <section className="grid gap-3">
       <h2 className="text-2xl font-bold text-ink">{title}</h2>
-      <div className="mt-4 grid gap-3">
-        {rows.length === 0 && <p className="text-sm font-semibold text-ink/65">No records yet.</p>}
-        {rows.map((row, index) => (
-          <div key={`${row.name}-${index}`} className="glass-inset rounded-2xl p-4">
-            <p className="font-bold text-ink">{row.name}</p>
-            <p className="mt-1 text-sm text-ink/65">{row.status} / {row.meta}</p>
-          </div>
-        ))}
-      </div>
+      <DataTable
+        columns={columns}
+        rows={rows}
+        getRowId={(row) => `${row.name}-${row.meta}`}
+        caption={`${title}. Click a column heading to sort.`}
+        searchPlaceholder={`Filter ${noun}...`}
+        noun={noun}
+        pageSize={15}
+      />
     </section>
   );
 }

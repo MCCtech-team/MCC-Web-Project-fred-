@@ -2,10 +2,11 @@
 
 import { FormEvent, ReactNode, useCallback, useEffect, useState } from "react";
 import { ChevronDown, ChevronRight, Download, Loader2, Plus, RefreshCw } from "lucide-react";
-import type { RegisterEntry } from "@/lib/attendance";
+import type { RegisterEntry, RegisterPerson } from "@/lib/attendance";
 import type { AdminRole } from "@/lib/types";
 import { hasPermission } from "@/lib/permissions";
 import { GeneratedQrCode, downloadQrImage } from "../GeneratedQrCode";
+import { DataTable, type Column } from "../ui/DataTable";
 
 type SaveRecord = (
   collection: string,
@@ -286,36 +287,64 @@ function GatheringCard({ entry, canManage, onCreate, onAct }: { entry: RegisterE
       )}
 
       <Disclosure open={openDetail} onToggle={() => setOpenDetail((value) => !value)} label={`Who checked in (${entry.present.length})`}>
-        {entry.present.length === 0 ? (
-          <p className="text-sm font-semibold text-ink/60">Nobody yet.</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[520px] text-left text-sm">
-              <thead className="text-xs font-bold uppercase tracking-[0.12em] text-ink/50">
-                <tr><th className="py-2">Name</th><th>Contact</th><th>Type</th><th>Time</th>{canManage && <th />}</tr>
-              </thead>
-              <tbody>
-                {entry.present.map((person) => (
-                  <tr key={person.id} className={`border-t border-moss/10 ${person.status === "voided" ? "text-ink/40 line-through" : "text-ink"}`}>
-                    <td className="py-2 font-semibold">{person.name}</td>
-                    <td className="tabular-nums">{person.phone || "—"}</td>
-                    <td>{person.personType.replaceAll("_", " ")}</td>
-                    <td className="tabular-nums">{formatTime(person.scanTime)}</td>
-                    {canManage && (
-                      <td className="text-right">
-                        {person.status !== "voided" && (
-                          <button type="button" onClick={() => onAct({ action: "void", recordId: person.id })} className="focus-ring rounded-full px-3 py-1 text-xs font-bold text-clay">
-                            Void
-                          </button>
-                        )}
-                      </td>
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        <DataTable
+          columns={[
+            {
+              key: "name",
+              label: "Name",
+              width: "w-56",
+              render: (person) => (
+                <span className={person.status === "voided" ? "text-ink/40 line-through" : "font-semibold text-ink"}>
+                  {person.name}
+                </span>
+              )
+            },
+            { key: "phone", label: "Contact", numeric: true, value: (person) => person.phone || "—" },
+            {
+              key: "personType",
+              label: "Type",
+              value: (person) => person.personType.replaceAll("_", " ")
+            },
+            {
+              key: "scanTime",
+              label: "Time",
+              numeric: true,
+              value: (person) => formatTime(person.scanTime)
+            },
+            ...(canManage
+              ? [
+                  {
+                    key: "actions",
+                    label: "",
+                    sortable: false,
+                    width: "w-24",
+                    render: (person: RegisterPerson) =>
+                      person.status !== "voided" ? (
+                        <button
+                          type="button"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            onAct({ action: "void", recordId: person.id });
+                          }}
+                          className="focus-ring rounded-full px-3 py-1 text-xs font-bold text-clay transition-[background-color,color] duration-200 hover:bg-clay/10"
+                        >
+                          Void
+                        </button>
+                      ) : (
+                        <span className="text-xs text-ink/35">Voided</span>
+                      )
+                  } as Column<RegisterPerson>
+                ]
+              : [])
+          ]}
+          rows={entry.present}
+          getRowId={(person) => person.id}
+          caption={`Who checked in to ${entry.session.title}. Click a column heading to sort.`}
+          searchPlaceholder="Filter attendees..."
+          noun="attendees"
+          pageSize={20}
+          emptyState={<p className="font-sans-ui text-sm font-semibold text-ink/60">Nobody yet.</p>}
+        />
         {canManage && (
           <form onSubmit={addManually} className="mt-4 flex flex-wrap items-end gap-2 border-t border-moss/10 pt-4">
             <label className="grid gap-1 text-xs font-bold uppercase tracking-[0.12em] text-ink/50">
