@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ExternalLink } from "lucide-react";
 import { ScrollHeader } from "./ScrollHeader";
+import { FloatingChat } from "./FloatingChat";
 
 const navLinks = [
   ["Home", "/"],
@@ -12,14 +13,33 @@ const navLinks = [
   ["Visit", "/visit"]
 ] as const;
 
+/**
+ * The congregation's name, as distinct from "Mosaic Live", which is the software.
+ *
+ * A tester reported they could not tell the site belonged to a church. The cause
+ * was that this name existed nowhere as text -- only inside the logo bitmap,
+ * whose three-line wordmark renders at roughly 8px cap height in the header, and
+ * in that image's alt attribute. The visible header text said "MOSAIC LIVE",
+ * which reads as a product.
+ *
+ * Deliberately a constant rather than settings.churchName: that database field
+ * currently holds "Mosaic Live" too, as do settings.mission and settings.vision,
+ * so reading from it would reintroduce the same problem.
+ */
+const CHURCH_NAME = "Mosaic Christian Community";
+
 export function PublicShell({ children, footerText }: { children: ReactNode; footerText?: string }) {
   return (
     <main className="bg-ivory text-ink">
       <ScrollHeader>
         <a href="/" className="focus-ring flex min-h-12 items-center gap-3">
           <LogoPlate small />
-          <span className="hidden border-l border-white/20 pl-3 text-sm font-semibold tracking-[0.18em] text-white/78 sm:inline">
-            MOSAIC LIVE
+          {/* Was `hidden … sm:inline`, so on a phone the header carried no words
+              at all -- only the logo plate, whose wordmark is too small to read.
+              Now it always renders, wrapping to two lines on narrow screens
+              instead of disappearing. */}
+          <span className="border-l border-white/20 pl-3 text-[0.8rem] font-semibold leading-tight tracking-[0.1em] text-white/85 sm:text-sm sm:tracking-[0.14em]">
+            {CHURCH_NAME}
           </span>
         </a>
         <nav className="hidden items-center gap-1 lg:flex">
@@ -32,6 +52,10 @@ export function PublicShell({ children, footerText }: { children: ReactNode; foo
       </ScrollHeader>
       {children}
       <PublicFooter text={footerText} />
+      {/* The assistant is a floating launcher rather than a block inside the
+          homepage hero, so it is reachable from every public page instead of
+          only the one. */}
+      <FloatingChat />
     </main>
   );
 }
@@ -46,19 +70,62 @@ export function LogoPlate({ small = false, footer = false }: { small?: boolean; 
   );
 }
 
+/**
+ * Hero for every public page except the homepage.
+ *
+ * This used to render the building photo at `opacity-45 blur-[3px]` under a
+ * scrim ramping from 46% to 82% black. Composited, the brightest sky pixel came
+ * out around 27% grey at the top and 15% at the bottom, and mid-tone stone
+ * around 10-14% -- so the building, the doves and the windows were crushed to
+ * nothing and the only thing that survived was the saturated red of the crosses
+ * on the gable and steeple. A tester described the page as "too dim (looks
+ * moody)" with "the only visible thing there is the redcross", and separately
+ * could not tell it was a church. Both were this one treatment.
+ *
+ * The layers below are the homepage's, from HeroBackdrop in HeroExperience.tsx,
+ * which has always shown the same photograph legibly: full opacity, a warm gold
+ * bloom, a lighter three-stop scrim that only goes dark at the very bottom to
+ * seat the text, and a top light lift. The homepage affords that because its
+ * title carries `.hero-title`'s text-shadow, so the <h1> here takes that class
+ * too rather than needing the heavy scrim back.
+ */
 export function PageHero({ eyebrow, title, text }: { eyebrow: string; title: string; text: string }) {
   return (
-    <section className="cinematic-grain relative overflow-hidden bg-charcoal px-4 pb-16 pt-32 text-white md:px-6 md:pb-20 md:pt-36">
-      <div className="absolute inset-0 scale-[1.04] bg-[url('/website-bg4.png')] bg-cover bg-center opacity-45 blur-[3px]" aria-hidden="true" />
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(20,20,18,0.46),rgba(20,20,18,0.82))]" aria-hidden="true" />
+    <section className="cinematic-grain relative overflow-hidden bg-black px-4 pb-16 pt-32 text-white md:px-6 md:pb-20 md:pt-36">
+      <div className="absolute inset-0 scale-[1.04] bg-[url('/website-bg4.png')] bg-cover bg-center" aria-hidden="true" />
+      <div className="absolute inset-[-3%] bg-[radial-gradient(circle_at_50%_28%,rgba(214,163,61,0.24),transparent_38%)]" aria-hidden="true" />
+      <div className="absolute inset-0 bg-black/28" aria-hidden="true" />
+      <div
+        className="absolute inset-0 bg-[linear-gradient(180deg,rgba(18,18,17,0.20)_0%,rgba(28,24,18,0.30)_45%,rgba(10,10,9,0.74)_100%),linear-gradient(90deg,rgba(8,10,10,0.32)_0%,rgba(214,163,61,0.08)_48%,rgba(8,10,10,0.32)_100%)]"
+        aria-hidden="true"
+      />
+      <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-white/10 to-transparent" aria-hidden="true" />
       <div className="relative z-10 mx-auto max-w-7xl">
-        <p className="font-sans-ui text-sm font-bold uppercase tracking-[0.22em] text-brass">{eyebrow}</p>
-        <h1 className="mt-4 max-w-4xl text-5xl font-black leading-[0.95] md:text-7xl">{title}</h1>
-        <p className="font-sans-ui mt-5 max-w-2xl text-lg leading-8 text-white/76">{text}</p>
+        {/* Says what this place is, on every page, above the page's own label. */}
+        <p className="font-sans-ui text-xs font-black uppercase tracking-[0.24em] text-white/70 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
+          {CHURCH_NAME}
+        </p>
+        <p className="font-sans-ui mt-3 text-sm font-bold uppercase tracking-[0.22em] text-brass drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
+          {eyebrow}
+        </p>
+        <h1 className="hero-title mt-4 max-w-4xl text-5xl font-black leading-[0.95] md:text-7xl">{title}</h1>
+        <p className="font-sans-ui mt-5 max-w-2xl text-lg leading-8 text-white/85 drop-shadow-[0_2px_12px_rgba(0,0,0,0.75)]">{text}</p>
       </div>
     </section>
   );
 }
+
+/**
+ * Footer column labels.
+ *
+ * These were `font-bold text-brass` -- the same brass used for actual links in
+ * this footer, including the Admin Portal anchor directly beneath one of them.
+ * A tester reported "'Platform', from my side, it's not opening when I click":
+ * nothing was broken, there is no /platform route and never was. It simply
+ * looked like a link. Muted, spaced and small, these now read as labels, which
+ * leaves brass meaning "link" and nothing else.
+ */
+const footerHeading = "text-xs font-black uppercase tracking-[0.18em] text-white/45";
 
 export function PublicFooter({ text }: { text?: string }) {
   return (
@@ -66,18 +133,22 @@ export function PublicFooter({ text }: { text?: string }) {
       <div className="mx-auto grid max-w-7xl gap-8 md:grid-cols-[1.1fr_0.9fr_0.8fr]">
         <div>
           <LogoPlate footer />
-          <p className="font-sans-ui mt-5 max-w-md leading-7 text-white/66">
+          {/* The church first, the software second. This column previously
+              opened with the platform sentence, so the last thing a visitor
+              read on the page was a description of admin tooling. */}
+          <p className="font-sans-ui mt-5 text-lg font-bold text-white">{CHURCH_NAME}</p>
+          <p className="font-sans-ui mt-2 max-w-md leading-7 text-white/66">
             Mosaic Live is the digital layer for church communication, spiritual rhythm, visitor care, and admin operations.
           </p>
         </div>
         <div className="font-sans-ui">
-          <h3 className="font-bold text-brass">Church links</h3>
+          <h3 className={footerHeading}>Church links</h3>
           <div className="mt-4 grid gap-2 text-white/70">
             {navLinks.slice(1).map(([label, href]) => <a key={href} href={href}>{label}</a>)}
           </div>
         </div>
         <div className="font-sans-ui">
-          <h3 className="font-bold text-brass">Platform</h3>
+          <h3 className={footerHeading}>Platform</h3>
           <p className="mt-4 leading-7 text-white/68">{text || "Built and supported by CreaQ Technologies for Mosaic Live."}</p>
           <a className="mt-4 inline-flex items-center gap-2 font-semibold text-brass" href="/admin">
             Admin Portal <ExternalLink size={15} aria-hidden="true" />

@@ -68,8 +68,11 @@ export function HeroBackdrop() {
 
   return (
     <div className="absolute inset-0" onPointerMove={handlePointerMove} aria-hidden="true">
+      {/* Unblurred. The photo carried blur-[3px] here and a further
+          backdrop-blur-[1px] on the scrim below, which together softened the
+          building into a texture. Sharp, it reads as the church it is. */}
       <motion.div
-        className="absolute inset-0 scale-[1.06] bg-cover bg-center blur-[3px] will-change-transform"
+        className="absolute inset-0 scale-[1.06] bg-cover bg-center will-change-transform"
         style={{ backgroundImage: "url('/website-bg4.png')" }}
         animate={prefersReducedMotion ? undefined : { x: -position.x, y: -position.y + scrollOffset }}
         transition={{ type: "spring", stiffness: 44, damping: 32, mass: 0.9 }}
@@ -79,7 +82,7 @@ export function HeroBackdrop() {
         animate={prefersReducedMotion ? undefined : { x: position.x * 0.35, y: position.y * 0.35 }}
         transition={{ type: "spring", stiffness: 42, damping: 30, mass: 0.9 }}
       />
-      <div className="absolute inset-0 bg-black/32 backdrop-blur-[1px]" />
+      <div className="absolute inset-0 bg-black/32" />
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(18,18,17,0.18)_0%,rgba(28,24,18,0.28)_42%,rgba(10,10,9,0.72)_100%),linear-gradient(90deg,rgba(8,10,10,0.34)_0%,rgba(214,163,61,0.08)_48%,rgba(8,10,10,0.34)_100%)]" />
       <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-white/10 to-transparent" />
     </div>

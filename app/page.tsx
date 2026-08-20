@@ -10,9 +10,9 @@ import {
   ScrollText,
   Users
 } from "lucide-react";
-import { PublicChat } from "@/components/PublicChat";
+import { FloatingChat } from "@/components/FloatingChat";
 import { CopyField } from "@/components/CopyField";
-import { HeroBackdrop, HeroMenu, HeroQuickActions } from "@/components/HeroExperience";
+import { HeroBackdrop, HeroMenu } from "@/components/HeroExperience";
 import { GeneratedQrCode } from "@/components/GeneratedQrCode";
 import { StatusBadge } from "@/components/StatusBadge";
 import { LiftCard, Reveal } from "@/components/MotionPrimitives";
@@ -64,19 +64,10 @@ export default async function HomePage() {
   const activeAttendanceSession = [...data.attendanceSessions]
     .sort((a, b) => `${a.eventDate} ${a.startTime}`.localeCompare(`${b.eventDate} ${b.startTime}`))[0];
   const showAttendanceSession = settings.showAttendanceOnHomepage !== false && String(settings.showAttendanceOnHomepage) !== "false" && Boolean(activeAttendanceSession);
-  const metadataText = (key: string, fallback: string) => {
-    const value = heroSection?.metadata?.[key];
-    return typeof value === "string" && value.trim() ? value : fallback;
-  };
-  const routeHref = (value: string, fallback: string) => value.startsWith("#") ? fallback : value;
-  const quickActions = [
-    { label: metadataText("buttonLabel", "Visit Sunday"), href: routeHref(metadataText("buttonHref", "/visit"), "/visit"), icon: "visit" as const },
-    { label: metadataText("secondaryButtonLabel", "Join a ministry"), href: routeHref(metadataText("secondaryButtonHref", "/departments"), "/departments"), icon: "ministry" as const },
-    { label: metadataText("tertiaryButtonLabel", "Ask for prayer"), href: routeHref(metadataText("tertiaryButtonHref", "/visit"), "/visit"), icon: "prayer" as const }
-  ];
 
   return (
     <main id="home" className="bg-ivory text-ink">
+      <FloatingChat prompt={typeof aiSection?.metadata?.aiPrompt === "string" ? aiSection.metadata.aiPrompt : typeof heroSection?.metadata?.aiPrompt === "string" ? heroSection.metadata.aiPrompt : aiSection?.body} />
       <ScrollHeader>
         <a href="#home" className="focus-ring flex min-h-12 items-center gap-3">
           <LogoPlate small />
@@ -103,10 +94,10 @@ export default async function HomePage() {
             <p className="font-sans-ui mt-5 max-w-xl text-lg leading-7 text-white/88 md:mt-6 md:text-2xl md:leading-[1.35]">
               {heroSection?.body || "A TRAINING GROUND FOR CHRISTIAN LEADERS"}
             </p>
-            <div className="mt-7 w-full md:mt-8">
-              <PublicChat prompt={typeof aiSection?.metadata?.aiPrompt === "string" ? aiSection.metadata.aiPrompt : typeof heroSection?.metadata?.aiPrompt === "string" ? heroSection.metadata.aiPrompt : aiSection?.body} />
-            </div>
-            <HeroQuickActions actions={quickActions} />
+            {/* The AI bar and the three quick-action buttons used to sit here.
+                They now live in the floating Q&A launcher at the bottom-left of
+                every page, so the hero is the church's welcome and nothing
+                else. */}
           </Reveal>
 
           <div className="h-8 w-full md:h-10" aria-hidden="true" />
@@ -339,7 +330,7 @@ export default async function HomePage() {
             </p>
           </div>
           <div className="font-sans-ui">
-            <h3 className="font-bold text-brass">Church links</h3>
+            <h3 className="text-xs font-black uppercase tracking-[0.18em] text-white/45">Church links</h3>
             <div className="mt-4 grid gap-2 text-white/70">
               <a href="/events">Events</a>
               <a href="/departments">Departments</a>
@@ -349,7 +340,7 @@ export default async function HomePage() {
             </div>
           </div>
           <div className="font-sans-ui">
-            <h3 className="font-bold text-brass">Platform</h3>
+            <h3 className="text-xs font-black uppercase tracking-[0.18em] text-white/45">Platform</h3>
             <p className="mt-4 leading-7 text-white/68">{footerSection?.body || "Built and supported by CreaQ Technologies for Mosaic Live."}</p>
             <a className="mt-4 inline-flex items-center gap-2 font-semibold text-brass" href="/admin">
               Admin Portal <ExternalLink size={15} aria-hidden="true" />
