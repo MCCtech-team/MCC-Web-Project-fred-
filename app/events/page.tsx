@@ -14,7 +14,7 @@ export default async function EventsPage() {
   ];
   return (
     <PublicShell>
-      <PageHero eyebrow="Events" title="Church calendar and ministry rhythm." text="See approved Mosaic Live events, service rhythms, recurring gatherings, and locations confirmed by the church team." />
+      <PageHero eyebrow="Events" title="What&rsquo;s coming up." text="Services, gatherings and special days &mdash; when they are, where they are, and who they are for. You are welcome at all of them." />
       <section className="px-4 py-16 md:px-6">
         <div className="mx-auto grid max-w-7xl gap-4">
           <div className="grid gap-4 md:grid-cols-3">

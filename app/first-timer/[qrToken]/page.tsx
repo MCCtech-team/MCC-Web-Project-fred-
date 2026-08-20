@@ -18,7 +18,7 @@ export default async function FirstTimerPage({ params }: { params: Promise<{ qrT
         eyebrow="First timer"
         title={form ? form.title || "Welcome to Mosaic Live" : "This welcome code is not open"}
         text={form
-          ? form.description || "Share your details with the church follow-up team so we can help you feel at home."
+          ? form.description || "Tell us a little about yourself&mdash;we&rsquo;d love to welcome you and help you feel at home."
           : "The code you scanned is not currently open. Please use the code shown by the church today, or the welcome link on the homepage."}
       />
       <section className="px-4 py-16 md:px-6">

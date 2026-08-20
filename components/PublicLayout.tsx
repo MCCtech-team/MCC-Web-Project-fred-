@@ -147,7 +147,7 @@ export function PublicFooter({ text }: { text?: string }) {
               read on the page was a description of admin tooling. */}
           <p className="font-sans-ui mt-5 text-lg font-bold text-white">{CHURCH_NAME}</p>
           <p className="font-sans-ui mt-2 max-w-md leading-7 text-white/66">
-            Mosaic Live is the digital layer for church communication, spiritual rhythm, visitor care, and admin operations.
+            A church family in Changchun. Come as you are &mdash; there is a place for you here.
           </p>
         </div>
         <div className="font-sans-ui">

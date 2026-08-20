@@ -40,17 +40,17 @@ export function PublicMemberProfileForm() {
 
     form.reset();
     setStatus("sent");
-    setMessage(data.message || "Your profile has been submitted. The church team will review and follow up if needed.");
+    setMessage(data.message || "Thank you. We have received your details and someone from the church will be in touch to welcome you.");
   }
 
   return (
     <form onSubmit={submit} className="grid gap-4 rounded-3xl bg-white/92 p-5 text-ink shadow-soft backdrop-blur-xl">
       <div className="grid gap-3 md:grid-cols-2">
         <select className="focus-ring rounded-2xl border border-moss/15 px-4 py-3 md:col-span-2" name="profileType" defaultValue="new_member">
-          <option value="existing_member">I am an existing member</option>
-          <option value="first_timer">I am a first-timer</option>
-          <option value="visitor">I am a visitor</option>
-          <option value="new_member">I am a new member / want to join</option>
+          <option value="existing_member">I&rsquo;m already a member</option>
+          <option value="first_timer">I&rsquo;m visiting for the first time</option>
+          <option value="visitor">I&rsquo;ve visited Mosaic before</option>
+          <option value="new_member">I&rsquo;d like to become a member</option>
         </select>
         <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="fullName" placeholder="Full name" required />
         <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="phone" placeholder="Phone or WhatsApp" />
@@ -59,7 +59,7 @@ export function PublicMemberProfileForm() {
           <option value="">Gender</option>
           <option value="female">Female</option>
           <option value="male">Male</option>
-          <option value="prefer_not_to_say">Prefer not to say</option>
+          <option value="prefer_not_to_say">Prefer not to answer</option>
         </select>
       </div>
       <div className="grid gap-3 md:grid-cols-2">
@@ -70,7 +70,7 @@ export function PublicMemberProfileForm() {
       </div>
       <textarea className="focus-ring min-h-28 rounded-2xl border border-moss/15 px-4 py-3" name="notes" placeholder="Anything else the church team should know? (optional)" />
       <button disabled={status === "sending"} className="focus-ring rounded-2xl bg-moss px-5 py-3 font-semibold text-white transition-[opacity,transform] duration-200 active:scale-[0.96] disabled:opacity-70">
-        {status === "sending" ? "Saving..." : "Submit profile"}
+        {status === "sending" ? "Sending..." : "Send My Information"}
       </button>
       {message && <p className={`text-sm font-semibold ${status === "failed" ? "text-clay" : "text-moss"}`}>{message}</p>}
     </form>

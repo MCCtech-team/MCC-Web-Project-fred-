@@ -8,7 +8,7 @@ export default async function BiblePlanPage() {
   const data = publicSnapshot(await readPublicDb());
   return (
     <PublicShell>
-      <PageHero eyebrow="Bible Plan" title="Scripture rhythm for the whole church." text="Follow the approved Mosaic Live Bible plan, weekly affirmation, prayer focus, and action steps." />
+      <PageHero eyebrow="Bible Plan" title="Read together, grow together." text="A daily reading, a word to hold onto, something to pray for, and one step to take &mdash; the whole church, in step." />
       <section className="px-4 py-16 md:px-6">
         <div className="mx-auto grid max-w-7xl gap-4 lg:grid-cols-[0.85fr_1.15fr]">
           <div className="grid gap-4">

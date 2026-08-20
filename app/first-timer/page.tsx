@@ -7,7 +7,7 @@ export default function DefaultFirstTimerPage() {
       <PageHero
         eyebrow="First timer"
         title="Welcome to Mosaic Live"
-        text="Share your details with the church follow-up team so we can help you feel at home."
+        text="Tell us a little about yourself&mdash;we&rsquo;d love to welcome you and help you feel at home."
       />
       <section className="px-4 py-16 md:px-6">
         <div className="mx-auto max-w-3xl">

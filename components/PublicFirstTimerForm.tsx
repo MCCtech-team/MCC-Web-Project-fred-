@@ -37,7 +37,7 @@ export function PublicFirstTimerForm({ qrToken }: { qrToken: string }) {
     }
     form.reset();
     setStatus("sent");
-    setMessage(data.message || "Thank you. Your details have been sent to the Mosaic Live follow-up team.");
+    setMessage(data.message || "Thank you. We have received your details and someone from the church will be in touch to welcome you.");
   }
 
   return (

@@ -117,7 +117,7 @@ export function PublicAttendanceForm({ qrToken }: { qrToken: string }) {
       {showOffering && (
         <section className="rounded-3xl bg-white/92 p-5 text-ink shadow-soft backdrop-blur-xl">
           <h2 className="text-xl font-bold">Would you like to continue to offering?</h2>
-          <p className="mt-2 text-sm text-ink/70">Mosaic Live only displays approved QR instructions. No payment is processed in this platform.</p>
+          <p className="mt-2 text-sm text-ink/70">Please scan the code shown at the service. No payment is processed in this platform.</p>
           <div className="mt-4 flex flex-wrap gap-3">
             {["alipay", "wechat"].map((method) => (
               <button key={method} type="button" onClick={() => setSelectedMethod(method as PaymentQrSetting["paymentMethod"])} className={`focus-ring rounded-full px-4 py-2 font-semibold ${selectedMethod === method ? "bg-ink text-white" : "bg-cloud text-ink"}`}>

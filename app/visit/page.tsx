@@ -15,7 +15,7 @@ export default async function VisitPage() {
       <section className="px-4 py-16 md:px-6">
         <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[0.85fr_1.15fr]">
           <div className="grid gap-4">
-            <ContentCard><CalendarDays className="text-brass" /><h2 className="mt-4 text-2xl font-black">Service rhythm</h2><p className="font-sans-ui mt-2 text-stone">{data.settings.serviceTimes}</p></ContentCard>
+            <ContentCard><CalendarDays className="text-brass" /><h2 className="mt-4 text-2xl font-black">Weekly Gatherings</h2><p className="font-sans-ui mt-2 text-stone">{data.settings.serviceTimes}</p></ContentCard>
             <ContentCard>
               <MapPin className="text-brass" />
               <h2 className="mt-4 text-2xl font-black">Location</h2>

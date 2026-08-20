@@ -8,7 +8,7 @@ export default async function DepartmentsPage() {
   const data = publicSnapshot(await readPublicDb());
   return (
     <PublicShell>
-      <PageHero eyebrow="Departments" title="Find a team, serve with purpose." text="Explore approved Mosaic Live departments, leaders, meeting rhythms, and where you can begin serving." />
+      <PageHero eyebrow="Departments" title="Find your place to serve." text="Every team here is a way to use what God has given you, alongside people who will know you. See when each one meets and who to speak to." />
       <section className="px-4 py-16 md:px-6">
         <div className="mx-auto grid max-w-7xl gap-4 md:grid-cols-2 lg:grid-cols-3">
           {data.departments.map((department) => (

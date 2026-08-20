@@ -8,7 +8,7 @@ export default async function ResourcesPage() {
   const data = publicSnapshot(await readPublicDb());
   return (
     <PublicShell>
-      <PageHero eyebrow="Resources" title="Approved notes, links, and study materials." text="Public resources appear here after admin review and approval." />
+      <PageHero eyebrow="Resources" title="Notes, links, and study materials." text="Study notes, readings, and materials shared by the church." />
       <section className="px-4 py-16 md:px-6">
         <div className="mx-auto grid max-w-7xl gap-4 md:grid-cols-2 lg:grid-cols-3">
           {data.resources.length ? data.resources.map((resource) => (
@@ -19,7 +19,7 @@ export default async function ResourcesPage() {
               <p className="font-sans-ui mt-3 leading-7 text-stone">{resource.description}</p>
               {(resource.fileUrl || resource.url) && <a className="mt-5 inline-flex items-center gap-2 font-sans-ui font-bold text-cedar" href={resource.fileUrl || resource.url}>Open resource <ExternalLink size={15} /></a>}
             </ContentCard>
-          )) : <ContentCard><p className="font-sans-ui text-stone">No approved public resources are available yet.</p></ContentCard>}
+          )) : <ContentCard><p className="font-sans-ui text-stone">Nothing here just yet &mdash; new material is added as the church shares it.</p></ContentCard>}
         </div>
       </section>
     </PublicShell>

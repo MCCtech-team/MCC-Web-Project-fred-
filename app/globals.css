@@ -258,29 +258,38 @@ button {
 }
 
 /**
- * The hero stays put while the page slides over it.
+ * On a phone the hero stays put while the page slides over it.
  *
  * The section is pinned and everything after it is lifted onto its own layer
  * with a solid ground, so scrolling slides the content across the photograph
  * rather than dragging the whole page. Nothing is animated on scroll -- it is
- * position: sticky, which the compositor handles, so it stays smooth on a phone
- * where a scroll-linked transform would judder.
+ * position: sticky, which the compositor handles, so it stays smooth where a
+ * scroll-linked transform would judder.
+ *
+ * Below md only. On a desktop the hero is a full viewport tall, so pinning it
+ * held a whole screen of photograph in place while the page crawled over it --
+ * far heavier than the effect is on a short mobile hero. Desktop keeps ordinary
+ * scrolling.
  */
-.hero-pinned {
-  position: sticky;
-  top: 0;
+@media (max-width: 767px) {
+  .hero-pinned {
+    position: sticky;
+    top: 0;
+  }
+
+  /* Pinning is motion too. Static beats clever for anyone who asked for less. */
+  @media (prefers-reduced-motion: reduce) {
+    .hero-pinned {
+      position: relative;
+    }
+  }
 }
 
+/* Inert without the sticky above it, so this can stay at every width: it only
+   establishes the stacking order the pinned hero needs to sit behind. */
 .scrolls-over-hero {
   position: relative;
   z-index: 10;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  /* Pinning is motion too. Static beats clever for anyone who asked for less. */
-  .hero-pinned {
-    position: relative;
-  }
 }
 
 /**

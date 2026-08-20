@@ -18,7 +18,7 @@ export default async function GivingPage() {
   ];
   return (
     <PublicShell>
-      <PageHero eyebrow="Giving" title="Approved giving and partnership instructions." text="Mosaic Live displays external giving instructions only. No payment is processed inside this platform." />
+      <PageHero eyebrow="Giving" title="Give and partner with us." text="Scan a code below in WeChat or Alipay to give. Thank you for supporting the work of this church." />
       <section className="px-4 py-16 md:px-6">
         <div className="mx-auto grid max-w-7xl gap-4 md:grid-cols-2">
           {qrItems.map((item) => (
@@ -34,7 +34,7 @@ export default async function GivingPage() {
             <ContentCard>
               <QrCode className="text-brass" size={32} />
               <h2 className="mt-4 text-3xl font-black">Giving QR pending</h2>
-              <p className="font-sans-ui mt-4 leading-7 text-stone">Approved WeChat and Alipay instructions will appear here after admin upload.</p>
+              <p className="font-sans-ui mt-4 leading-7 text-stone">Giving codes will appear here soon. In the meantime, please speak to someone on the church team.</p>
             </ContentCard>
           )}
         </div>

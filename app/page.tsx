@@ -118,7 +118,10 @@ export default async function HomePage() {
             address -- and in a 166px column every line broke after two or three
             words, leaving a tall column of empty space beside the short one. */}
         <div className="font-sans-ui mx-auto grid max-w-7xl gap-3 md:grid-cols-2 md:gap-4">
-          <Rhythm icon={<Clock />} label={servicesSection?.title || "Service rhythm"} value={servicesSection?.body || data.settings.serviceTimes} />
+          {/* Fixed label rather than servicesSection.title, which reads "Service
+              rhythm" in the database. Editable copy returns the moment that row
+              says something a visitor would recognise. */}
+          <Rhythm icon={<Clock />} label="Weekly Gatherings" value={servicesSection?.body || data.settings.serviceTimes} />
           <Rhythm icon={<MapPin />} label="Location" value={data.settings.locationAddress || data.settings.location}>
             {(data.settings.locationAddress || data.settings.locationAddressZh) && (
               <CopyField
@@ -164,20 +167,22 @@ export default async function HomePage() {
               center
               eyebrow="Connect"
               title="Connect With Mosaic Live"
-              text="Start the next step from the public site while private member and follow-up details stay inside the admin system."
+              text="Whether you&rsquo;re new, ready to join the family, seeking prayer, or hoping to speak with someone, we&rsquo;re here for you."
             />
           </Reveal>
           <div className="grid-center-orphan mt-8 grid grid-cols-2 gap-3 md:mt-10 md:grid-cols-3 md:gap-4">
             <ConnectAction
               icon={<QrCode />}
-              label="I'm a First-Timer"
-              text={showFirstTimerForm ? "Scan or fill the active first-timer form for today's service." : "Share your details with the follow-up team."}
+              label="I&rsquo;m New Here"
+              text="Tell us a little about yourself&mdash;we&rsquo;d love to welcome you and help you get connected."
+              cta="Get Connected"
               href={showFirstTimerForm && activeFirstTimerForm ? `/first-timer/${activeFirstTimerForm.qrToken}` : "/first-timer"}
             />
             <ConnectAction
               icon={<Users />}
-              label="Create Member Profile"
-              text="Submit your profile privately for admin review and follow-up."
+              label="Join the Mosaic Family"
+              text="Complete a secure membership form so our church team can welcome you, stay connected, and support your growth."
+              cta="Become a Member"
               href="/membership/create"
             />
             {/* "Mark Attendance" used to sit here, pointing at the same link as
@@ -185,8 +190,9 @@ export default async function HomePage() {
                 whole section of its own whose only payload was this link. */}
             <ConnectAction
               icon={<MessageCircle />}
-              label="Plan a Visit or Ask for Prayer"
-              text="Send a note to the follow-up team, with service times and directions."
+              label="Speak With a Church Leader"
+              text="Book a private conversation for prayer, spiritual guidance, or personal support."
+              cta="Book a Conversation"
               href="/visit"
             />
           </div>
@@ -225,7 +231,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-7xl">
           <Reveal>
             <div className="mb-10">
-              <SectionIntro center inverse eyebrow={departmentsSection?.subtitle || "Departments"} title={departmentsSection?.title || "Ministry teams with visible purpose"} text={departmentsSection?.body || "Each department gets a simple public profile while admin-managed details stay protected inside the dashboard."} />
+              <SectionIntro center inverse eyebrow={departmentsSection?.subtitle || "Departments"} title={departmentsSection?.title || "Find your place to serve"} text="Every team here is a way to use what God has given you, alongside people who will know you." />
             </div>
           </Reveal>
           <div className="grid-center-orphan grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
@@ -319,7 +325,7 @@ export default async function HomePage() {
           <div>
             <LogoPlate footer />
             <p className="font-sans-ui mt-5 max-w-md leading-7 text-white/66">
-              Mosaic Live is the digital layer for church communication, spiritual rhythm, visitor care, and admin operations.
+              A church family in Changchun. Come as you are &mdash; there is a place for you here.
             </p>
           </div>
           <div className="font-sans-ui">
@@ -434,7 +440,7 @@ function FeatureBlock({ icon, title, text }: { icon: React.ReactNode; title: str
  * markup this card had before the row layout existed. Without it the extra
  * boxes shifted the desktop Connect section by 3px.
  */
-function ConnectAction({ icon, label, text, href, disabled = false }: { icon: React.ReactNode; label: string; text: string; href: string; disabled?: boolean }) {
+function ConnectAction({ icon, label, text, href, cta, disabled = false }: { icon: React.ReactNode; label: string; text: string; href: string; cta: string; disabled?: boolean }) {
   const content = (
     <div className="card-fixed">
       <div className="mb-3 grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-charcoal text-brass md:mb-4 md:h-12 md:w-12">{icon}</div>
@@ -447,7 +453,7 @@ function ConnectAction({ icon, label, text, href, disabled = false }: { icon: Re
         <p className="font-sans-ui mt-1.5 text-sm leading-6 text-stone md:mt-3">{text}</p>
       </div>
       <span className={`font-sans-ui mt-4 inline-flex min-h-10 w-full max-w-[12rem] items-center justify-center rounded-full px-4 text-sm font-bold ${disabled ? "bg-smoke text-stone" : "bg-moss text-white"}`}>
-        {disabled ? "Not active" : "Open"}
+        {disabled ? "Not available yet" : cta}
       </span>
     </div>
   );
