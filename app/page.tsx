@@ -113,7 +113,11 @@ export default async function HomePage() {
             our own data policy -- written for us, not for someone looking up
             what time service starts, and it took a third of the most valuable
             strip on the page. */}
-        <div className="font-sans-ui mx-auto grid max-w-7xl grid-cols-2 gap-3 md:gap-4">
+        {/* Full width and stacked on a phone, not two-up. These two carry the
+            longest copy on the page -- the service times and a bilingual street
+            address -- and in a 166px column every line broke after two or three
+            words, leaving a tall column of empty space beside the short one. */}
+        <div className="font-sans-ui mx-auto grid max-w-7xl gap-3 md:grid-cols-2 md:gap-4">
           <Rhythm icon={<Clock />} label={servicesSection?.title || "Service rhythm"} value={servicesSection?.body || data.settings.serviceTimes} />
           <Rhythm icon={<MapPin />} label="Location" value={data.settings.locationAddress || data.settings.location}>
             {(data.settings.locationAddress || data.settings.locationAddressZh) && (

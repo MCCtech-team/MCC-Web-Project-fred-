@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ExternalLink } from "lucide-react";
 import { ScrollHeader } from "./ScrollHeader";
 import { FloatingChat } from "./FloatingChat";
+import { BackButton } from "./BackButton";
 
 const navLinks = [
   ["Home", "/"],
@@ -56,6 +57,9 @@ export function PublicShell({ children, footerText }: { children: ReactNode; foo
           homepage hero, so it is reachable from every public page instead of
           only the one. */}
       <FloatingChat />
+      {/* Below lg the header nav is hidden, so without this a phone visitor had
+          nothing to navigate with but the logo. */}
+      <BackButton />
     </main>
   );
 }
