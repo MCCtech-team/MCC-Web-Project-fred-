@@ -13,9 +13,10 @@ import { MessageCircleQuestion, Send, X } from "lucide-react";
  * is available on every page instead of just the homepage, and the hero is left
  * to say what the church is.
  *
- * Bottom-LEFT on purpose: bottom-right is where the ScrollHeader's back-to-top
- * control sits, and two stacked floating controls in one corner fight each other
- * on a phone.
+ * Bottom-right, sitting directly above the ScrollHeader's back-to-top control
+ * rather than on top of it: that button is `fixed right-4 bottom-4` (right-6 /
+ * bottom-6 from md) and 48-56px across, so the offsets below clear it with a
+ * gap. Both controls share the same right edge so they read as one stack.
  *
  * The ask/answer behaviour, the API contract and the copy are unchanged from
  * PublicChat -- only the shell around them is different.
@@ -89,7 +90,7 @@ export function FloatingChat({ prompt = defaultPrompt }: { prompt?: string }) {
   }, []);
 
   return (
-    <div className="font-sans-ui pointer-events-none fixed bottom-5 left-5 z-40 flex flex-col items-start gap-3 md:bottom-6 md:left-6">
+    <div className="font-sans-ui pointer-events-none fixed right-4 z-40 flex flex-col items-end gap-3 bottom-[calc(env(safe-area-inset-bottom)+4.75rem)] md:right-6 md:bottom-[6.25rem]">
       <AnimatePresence>
         {open && (
           <motion.div

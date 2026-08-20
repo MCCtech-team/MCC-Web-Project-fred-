@@ -153,6 +153,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-7xl">
           <Reveal>
             <SectionIntro
+              center
               eyebrow="Connect"
               title="Connect With Mosaic Live"
               text="Start the next step from the public site while private member and follow-up details stay inside the admin system."
@@ -250,18 +251,63 @@ export default async function HomePage() {
           </Reveal>
           {/* Two hardcoded blocks describing the platform ("Church reminders",
               "Community care") lived here. They said nothing about this church
-              and nobody outside the project read them. */}
-          {affirmation && (
-            <Reveal delay={0.08}>
-              <div className="grid h-full gap-4">
+              and nobody outside the project read them.
+
+              Giving now sits in this column, beside the scripture card, rather
+              than in a section of its own two screens further down. */}
+          <div className="grid h-full content-start gap-4">
+            {affirmation && (
+              <Reveal delay={0.08}>
                 <FeatureBlock
                   icon={<HeartHandshake />}
                   title={affirmation.monthlyTheme?.trim() || "This week"}
                   text={affirmation.weeklyAffirmation}
                 />
+              </Reveal>
+            )}
+
+            {givingCards.length > 0 && (
+              <div id="giving" className="grid gap-4">
+                <Reveal delay={0.12}>
+                  <div>
+                    <p className="font-sans-ui text-sm font-bold uppercase tracking-[0.22em] text-cedar">
+                      {givingSection?.subtitle || "Giving"}
+                    </p>
+                    {/* Fixed heading rather than givingSection.title, which holds
+                        "External QR instructions, clearly separated from
+                        payments." -- an explanation of the software's legal
+                        position, written for us, shown to someone who only wants
+                        to know how to give. Editable copy returns the moment
+                        that row says something a giver needs. */}
+                    <h2 className="mt-2 text-3xl font-black leading-tight text-ink">Giving and offering</h2>
+                  </div>
+                </Reveal>
+                <div className={`grid gap-4${givingCards.length > 1 ? " sm:grid-cols-2" : ""}`}>
+                  {givingCards.map((qr, index) => (
+                    <Reveal key={qr.id} delay={0.16 + index * 0.05}>
+                      <LiftCard className="surface-panel h-full p-5">
+                        <QrCode className="text-brass" aria-hidden="true" />
+                        <h3 className="mt-4 text-xl font-black">{qr.label}</h3>
+                        <p className="font-sans-ui mt-1 text-sm font-bold uppercase tracking-[0.14em] text-cedar">{qr.purpose}</p>
+                        {qr.qrUrl && (
+                          <img
+                            src={qr.qrUrl}
+                            alt={`${qr.label} QR`}
+                            className="mt-4 max-h-48 rounded-2xl bg-white object-contain p-2"
+                          />
+                        )}
+                        {/* qr.instructions currently reads "External QR display
+                            only. No payment is processed in Mosaic Live." --
+                            the same platform disclaimer as the heading above.
+                            Hidden until that field carries an instruction for
+                            the giver, e.g. which app to scan in. */}
+                      </LiftCard>
+                    </Reveal>
+                  ))}
+                </div>
               </div>
-            </Reveal>
-          )}
+            )}
+          </div>
         </div>
       </section>
 
@@ -291,31 +337,10 @@ export default async function HomePage() {
         </section>
       )}
 
-      {givingCards.length > 0 && (
-        <section id="giving" className="px-4 py-20 md:px-6">
-          <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[0.88fr_1.12fr]">
-            <Reveal>
-              <SectionIntro eyebrow={givingSection?.subtitle || "Giving"} title={givingSection?.title || "Giving and offering"} text={givingSection?.body || "Scan inside WeChat or Alipay to give. Mosaic Live only displays the codes the church has approved."} />
-            </Reveal>
-            <div className="grid gap-4 md:grid-cols-2">
-              {givingCards.map((qr, index) => (
-                <Reveal key={qr.id} delay={index * 0.05}>
-                  <LiftCard className="surface-panel h-full p-6">
-                    <QrCode className="text-brass" aria-hidden="true" />
-                    <h3 className="mt-5 text-2xl font-black">{qr.label}</h3>
-                    <p className="font-sans-ui mt-2 text-sm font-bold uppercase tracking-[0.14em] text-cedar">{qr.purpose}</p>
-                    {qr.qrUrl && <img src={qr.qrUrl} alt={`${qr.label} QR`} className="mt-4 max-h-56 rounded-2xl bg-white object-contain p-2" />}
-                    <p className="font-sans-ui mt-3 leading-7 text-stone">{qr.instructions}</p>
-                  </LiftCard>
-                </Reveal>
-              ))}
-            </div>
-            <p className="font-sans-ui text-sm leading-6 text-stone lg:col-span-2">
-              Mosaic Live displays approved giving instructions only. The platform does not process, store, or verify payments.
-            </p>
-          </div>
-        </section>
-      )}
+      {/* Giving moved up beside the scripture card. The platform disclaimer that
+          closed this section ("Mosaic Live displays approved giving instructions
+          only…") is gone with it -- it explained the software's role to someone
+          who only wanted to know how to give. */}
 
       {/* The Visit section was a full screen whose entire payload was one link
           to /visit, alongside two cards restating the Events and Departments
@@ -376,9 +401,21 @@ function LogoPlate({ hero = false, small = false, footer = false }: { hero?: boo
   );
 }
 
-function SectionIntro({ eyebrow, title, text, inverse = false }: { eyebrow: string; title: string; text: string; inverse?: boolean }) {
+function SectionIntro({
+  eyebrow,
+  title,
+  text,
+  inverse = false,
+  center = false
+}: {
+  eyebrow: string;
+  title: string;
+  text: string;
+  inverse?: boolean;
+  center?: boolean;
+}) {
   return (
-    <div className="max-w-2xl">
+    <div className={`max-w-2xl${center ? " mx-auto text-center" : ""}`}>
       <p className={`font-sans-ui text-sm font-bold uppercase tracking-[0.22em] ${inverse ? "text-brass" : "text-cedar"}`}>{eyebrow}</p>
       <h2 className={`mt-3 text-4xl font-black leading-tight md:text-5xl ${inverse ? "text-white" : "text-ink"}`}>{title}</h2>
       <p className={`font-sans-ui mt-4 text-lg leading-8 ${inverse ? "text-white/68" : "text-stone"}`}>{text}</p>
