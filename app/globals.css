@@ -15,6 +15,29 @@ html {
   scroll-padding-top: 96px;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  /* No rubber-band chaining into the browser chrome, so a flick that reaches the
+     end of the page stops rather than dragging the whole viewport. */
+  overscroll-behavior-y: none;
+}
+
+body {
+  /* Momentum scrolling in older iOS webviews, WeChat's included. */
+  -webkit-overflow-scrolling: touch;
+}
+
+/**
+ * Every interactive surface eases rather than snapping.
+ *
+ * Hover is only half of it: a phone has no hover, so :active carries the
+ * feedback there and needs the same easing to feel soft rather than abrupt.
+ */
+a,
+button,
+[role="button"],
+summary {
+  transition-duration: 220ms;
+  transition-property: background-color, border-color, box-shadow, color, opacity, transform;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 body {
@@ -194,22 +217,69 @@ button {
 }
 
 /**
- * Centre a lone trailing card in a two-column grid.
+ * Let a lone trailing card fill the row.
  *
  * With an odd number of cards the last one is left hanging in the left column
- * with an empty hole beside it. Spanning it across both columns and capping it
- * at one column's width centres it instead, so the row reads as deliberate.
+ * with a hole beside it. An earlier attempt centred it at one column's width,
+ * which still read as a gap on both sides. Spanning the full row instead gives
+ * it two corners to sit against, and the row reads as finished.
  *
- * Scoped to below md on purpose: above the breakpoint these grids are three
- * columns, where a third and final child is also nth-child(odd) and would be
- * wrongly shrunk to half width.
+ * Scoped below md on purpose: above the breakpoint these grids are three
+ * columns, where a third and final card is also nth-child(odd) and would be
+ * stretched across the whole row.
  */
 @media (max-width: 767px) {
   .grid-center-orphan > *:last-child:nth-child(odd) {
     grid-column: 1 / -1;
-    justify-self: center;
-    /* One column = (100% - gap) / 2, i.e. 50% minus half the gap. gap-3. */
-    width: calc(50% - 0.375rem);
+  }
+}
+
+/**
+ * A card of a settled height.
+ *
+ * Grid items stretch to the tallest in the row, so one long description left
+ * its neighbours with a pool of empty space underneath. A floor height plus
+ * centred, vertically distributed content means short and long cards read as
+ * the same object rather than as one card and one gap.
+ */
+.card-fixed {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 13.5rem;
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .card-fixed {
+    min-height: 17rem;
+  }
+}
+
+/**
+ * The hero stays put while the page slides over it.
+ *
+ * The section is pinned and everything after it is lifted onto its own layer
+ * with a solid ground, so scrolling slides the content across the photograph
+ * rather than dragging the whole page. Nothing is animated on scroll -- it is
+ * position: sticky, which the compositor handles, so it stays smooth on a phone
+ * where a scroll-linked transform would judder.
+ */
+.hero-pinned {
+  position: sticky;
+  top: 0;
+}
+
+.scrolls-over-hero {
+  position: relative;
+  z-index: 10;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Pinning is motion too. Static beats clever for anyone who asked for less. */
+  .hero-pinned {
+    position: relative;
   }
 }
 

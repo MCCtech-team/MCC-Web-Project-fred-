@@ -80,7 +80,7 @@ export default async function HomePage() {
         </a>
       </ScrollHeader>
 
-      <section className="cinematic-grain relative min-h-[30rem] overflow-hidden bg-black px-4 pb-8 pt-20 text-white md:min-h-screen md:px-6 md:pb-9 md:pt-24">
+      <section className="hero-pinned cinematic-grain relative min-h-[30rem] overflow-hidden bg-black px-4 pb-8 pt-20 text-white md:min-h-screen md:px-6 md:pb-9 md:pt-24">
         <HeroBackdrop />
 
         <div className="relative z-10 mx-auto flex min-h-[22rem] max-w-7xl flex-col items-center justify-between text-center md:min-h-[calc(100dvh-6.75rem)]">
@@ -107,6 +107,7 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <div className="scrolls-over-hero bg-ivory">
       <section className="border-y border-black/8 bg-smoke px-4 py-8 md:px-6">
         {/* Two cards, not three. The third was a "Privacy boundary" notice about
             our own data policy -- written for us, not for someone looking up
@@ -226,10 +227,10 @@ export default async function HomePage() {
           <div className="grid-center-orphan grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
             {data.departments.slice(0, 3).map((department, index) => (
               <Reveal key={department.id} delay={index * 0.05}>
-                <LiftCard className="h-full bg-white/[0.055] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_22px_70px_rgba(0,0,0,0.24)] backdrop-blur md:p-6">
-                  <h3 className="text-2xl font-black md:text-3xl">{department.name}</h3>
-                  <p className="font-sans-ui mt-4 leading-7 text-white/70">{department.purpose}</p>
-                  <p className="font-sans-ui mt-6 text-sm font-bold text-brass">{department.meetingSchedule}</p>
+                <LiftCard className="card-fixed h-full bg-white/[0.055] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_22px_70px_rgba(0,0,0,0.24)] backdrop-blur md:p-6">
+                  <h3 className="text-lg font-black leading-tight md:text-2xl md:leading-tight">{department.name}</h3>
+                  <p className="font-sans-ui mt-3 text-sm leading-6 text-white/70 md:mt-4 md:text-base md:leading-7">{department.purpose}</p>
+                  <p className="font-sans-ui mt-4 text-sm font-bold text-brass md:mt-5">{department.meetingSchedule}</p>
                 </LiftCard>
               </Reveal>
             ))}
@@ -276,14 +277,14 @@ export default async function HomePage() {
 
               {givingCards.map((qr, index) => (
                 <Reveal key={qr.id} delay={0.12 + index * 0.05}>
-                  <LiftCard className="surface-panel h-full p-5 md:p-6">
-                    <div className="mb-3 grid h-10 w-10 place-items-center rounded-2xl bg-charcoal text-brass md:mb-5 md:h-12 md:w-12">
+                  <LiftCard className="surface-panel card-fixed h-full p-5 md:p-6">
+                    <div className="mb-3 grid h-10 w-10 place-items-center rounded-2xl bg-charcoal text-brass md:mb-4 md:h-12 md:w-12">
                       <QrCode size={20} aria-hidden="true" />
                     </div>
                     <p className="font-sans-ui text-xs font-bold uppercase tracking-[0.16em] text-cedar">
                       {givingSection?.subtitle || "Giving"}
                     </p>
-                    <h3 className="mt-1 text-lg font-black leading-tight md:text-2xl md:leading-tight">{qr.label}</h3>
+                    <h3 className="mt-1 text-base font-black leading-tight md:text-2xl md:leading-tight">{qr.label}</h3>
                     <p className="font-sans-ui mt-1 text-sm font-bold text-stone">{qr.purpose}</p>
                     {qr.qrUrl && (
                       <img
@@ -338,6 +339,7 @@ export default async function HomePage() {
           </div>
         </div>
       </footer>
+      </div>
     </main>
   );
 }
@@ -390,9 +392,9 @@ function SectionIntro({
 
 function Rhythm({ icon, label, value, children }: { icon: React.ReactNode; label: string; value: string; children?: React.ReactNode }) {
   return (
-    <div className="surface-panel flex gap-4 p-5">
-      <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-charcoal text-brass">{icon}</div>
-      <div className="min-w-0">
+    <div className="surface-panel card-fixed gap-0 p-5">
+      <div className="mb-3 grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-charcoal text-brass">{icon}</div>
+      <div className="min-w-0 w-full">
         <p className="text-xs font-black uppercase tracking-[0.18em] text-cedar">{label}</p>
         <p className="mt-2 leading-7 text-stone">{value}</p>
         {children}
@@ -404,12 +406,12 @@ function Rhythm({ icon, label, value, children }: { icon: React.ReactNode; label
 /** Matches the Giving card beside it: boxed icon, then title and body. */
 function FeatureBlock({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
   return (
-    <LiftCard className="surface-panel h-full p-5 md:p-6">
-      <div className="mb-3 grid h-10 w-10 place-items-center rounded-2xl bg-charcoal text-brass md:mb-5 md:h-12 md:w-12">
+    <LiftCard className="surface-panel card-fixed h-full p-5 md:p-6">
+      <div className="mb-3 grid h-10 w-10 place-items-center rounded-2xl bg-charcoal text-brass md:mb-4 md:h-12 md:w-12">
         {icon}
       </div>
       <p className="font-sans-ui text-xs font-bold uppercase tracking-[0.16em] text-cedar">This week</p>
-      <h3 className="mt-1 text-lg font-black leading-tight md:text-2xl md:leading-tight">{title}</h3>
+      <h3 className="mt-1 text-base font-black leading-tight md:text-2xl md:leading-tight">{title}</h3>
       <p className="font-sans-ui mt-2 text-sm leading-6 text-stone md:mt-3 md:text-base md:leading-7">{text}</p>
     </LiftCard>
   );
@@ -430,17 +432,17 @@ function FeatureBlock({ icon, title, text }: { icon: React.ReactNode; title: str
  */
 function ConnectAction({ icon, label, text, href, disabled = false }: { icon: React.ReactNode; label: string; text: string; href: string; disabled?: boolean }) {
   const content = (
-    <div className="md:contents">
-      <div className="mb-3 grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-charcoal text-brass md:mb-5 md:h-12 md:w-12">{icon}</div>
-      <div className="min-w-0 md:contents">
+    <div className="card-fixed">
+      <div className="mb-3 grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-charcoal text-brass md:mb-4 md:h-12 md:w-12">{icon}</div>
+      <div className="min-w-0">
         {/* md:leading-tight is not redundant: md:text-xl lives in a media query
             that resolves after the base leading-tight, so without it the
             heading's line-height reverts to text-xl's default and the desktop
             card grows 3px. */}
-        <h3 className="text-lg font-black leading-tight md:text-xl md:leading-tight">{label}</h3>
+        <h3 className="text-base font-black leading-tight md:text-xl md:leading-tight">{label}</h3>
         <p className="font-sans-ui mt-1.5 text-sm leading-6 text-stone md:mt-3">{text}</p>
       </div>
-      <span className={`font-sans-ui mt-3 inline-flex min-h-10 w-full items-center justify-center rounded-full px-3 text-sm font-bold md:mt-5 md:w-auto md:px-4 ${disabled ? "bg-smoke text-stone" : "bg-moss text-white"}`}>
+      <span className={`font-sans-ui mt-4 inline-flex min-h-10 w-full max-w-[12rem] items-center justify-center rounded-full px-4 text-sm font-bold ${disabled ? "bg-smoke text-stone" : "bg-moss text-white"}`}>
         {disabled ? "Not active" : "Open"}
       </span>
     </div>
