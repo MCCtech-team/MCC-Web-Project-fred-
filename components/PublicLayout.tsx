@@ -143,14 +143,21 @@ export function PublicFooter({ text }: { text?: string }) {
         </div>
         <div className="font-sans-ui">
           <h3 className={footerHeading}>Church links</h3>
-          <div className="mt-4 grid gap-2 text-white/70">
-            {navLinks.slice(1).map(([label, href]) => <a key={href} href={href}>{label}</a>)}
+          {/* min-h-11 because these were 24px tall -- comfortably under the 44px
+              touch target a thumb needs, and stacked close enough together to
+              mis-tap. */}
+          <div className="mt-3 grid text-white/70">
+            {navLinks.slice(1).map(([label, href]) => (
+              <a key={href} href={href} className="focus-ring flex min-h-11 items-center transition-colors duration-200 hover:text-white">
+                {label}
+              </a>
+            ))}
           </div>
         </div>
         <div className="font-sans-ui">
           <h3 className={footerHeading}>Platform</h3>
           <p className="mt-4 leading-7 text-white/68">{text || "Built and supported by CreaQ Technologies for Mosaic Live."}</p>
-          <a className="mt-4 inline-flex items-center gap-2 font-semibold text-brass" href="/admin">
+          <a className="focus-ring mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-brass transition-colors duration-200 hover:text-white" href="/admin">
             Admin Portal <ExternalLink size={15} aria-hidden="true" />
           </a>
         </div>

@@ -71,8 +71,11 @@ export default async function HomePage() {
       <ScrollHeader>
         <a href="#home" className="focus-ring flex min-h-12 items-center gap-3">
           <LogoPlate small />
-          <span className="hidden border-l border-white/20 pl-3 text-sm font-semibold tracking-[0.18em] text-white/78 sm:inline">
-            MOSAIC LIVE
+          {/* Was `hidden … sm:inline` and read "MOSAIC LIVE" -- so on a phone the
+              header carried no words at all, and on desktop it named the
+              software rather than the church. Matches PublicLayout now. */}
+          <span className="border-l border-white/20 pl-3 text-[0.8rem] font-semibold leading-tight tracking-[0.1em] text-white/85 sm:text-sm sm:tracking-[0.14em]">
+            Mosaic Christian Community
           </span>
         </a>
       </ScrollHeader>
@@ -216,8 +219,8 @@ export default async function HomePage() {
       <section id="departments" className="bg-charcoal px-4 py-20 text-white md:px-6">
         <div className="mx-auto max-w-7xl">
           <Reveal>
-            <div className="mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end">
-              <SectionIntro eyebrow={departmentsSection?.subtitle || "Departments"} title={departmentsSection?.title || "Ministry teams with visible purpose"} text={departmentsSection?.body || "Each department gets a simple public profile while admin-managed details stay protected inside the dashboard."} inverse />
+            <div className="mb-10">
+              <SectionIntro center inverse eyebrow={departmentsSection?.subtitle || "Departments"} title={departmentsSection?.title || "Ministry teams with visible purpose"} text={departmentsSection?.body || "Each department gets a simple public profile while admin-managed details stay protected inside the dashboard."} />
             </div>
           </Reveal>
           <div className="grid gap-4 md:grid-cols-3">
@@ -356,18 +359,20 @@ export default async function HomePage() {
           </div>
           <div className="font-sans-ui">
             <h3 className="text-xs font-black uppercase tracking-[0.18em] text-white/45">Church links</h3>
-            <div className="mt-4 grid gap-2 text-white/70">
-              <a href="/events">Events</a>
-              <a href="/departments">Departments</a>
-              <a href="/bible-plan">Bible Plan</a>
-              <a href="/resources">Resources</a>
-              <a href="/giving">Giving</a>
+            {/* min-h-11: these were 24px tall, under the 44px a thumb needs. */}
+            <div className="mt-3 grid text-white/70">
+              <a href="/events" className="focus-ring flex min-h-11 items-center transition-colors duration-200 hover:text-white">Events</a>
+              <a href="/departments" className="focus-ring flex min-h-11 items-center transition-colors duration-200 hover:text-white">Departments</a>
+              <a href="/bible-plan" className="focus-ring flex min-h-11 items-center transition-colors duration-200 hover:text-white">Bible Plan</a>
+              <a href="/resources" className="focus-ring flex min-h-11 items-center transition-colors duration-200 hover:text-white">Resources</a>
+              <a href="/giving" className="focus-ring flex min-h-11 items-center transition-colors duration-200 hover:text-white">Giving</a>
+              <a href="/visit" className="focus-ring flex min-h-11 items-center transition-colors duration-200 hover:text-white">Visit</a>
             </div>
           </div>
           <div className="font-sans-ui">
             <h3 className="text-xs font-black uppercase tracking-[0.18em] text-white/45">Platform</h3>
             <p className="mt-4 leading-7 text-white/68">{footerSection?.body || "Built and supported by CreaQ Technologies for Mosaic Live."}</p>
-            <a className="mt-4 inline-flex items-center gap-2 font-semibold text-brass" href="/admin">
+            <a className="focus-ring mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-brass transition-colors duration-200 hover:text-white" href="/admin">
               Admin Portal <ExternalLink size={15} aria-hidden="true" />
             </a>
           </div>
