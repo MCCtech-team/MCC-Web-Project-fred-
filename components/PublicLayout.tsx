@@ -89,7 +89,8 @@ export function LogoPlate({ small = false, footer = false }: { small?: boolean; 
  * title carries `.hero-title`'s text-shadow, so the <h1> here takes that class
  * too rather than needing the heavy scrim back.
  */
-export function PageHero({ eyebrow, title, text }: { eyebrow: string; title: string; text: string }) {
+/** `text` is optional: some pages carry their explanation in the body instead. */
+export function PageHero({ eyebrow, title, text }: { eyebrow: string; title: string; text?: string }) {
   return (
     <section className="cinematic-grain relative overflow-hidden bg-black px-4 pb-10 pt-28 text-white md:px-6 md:pb-20 md:pt-36">
       <div className="absolute inset-0 scale-[1.04] bg-[url('/website-bg4.png')] bg-cover bg-center" aria-hidden="true" />
@@ -109,7 +110,11 @@ export function PageHero({ eyebrow, title, text }: { eyebrow: string; title: str
           {eyebrow}
         </p>
         <h1 className="hero-title mt-4 max-w-4xl text-4xl font-black leading-[0.98] md:text-7xl md:leading-[0.95]">{title}</h1>
-        <p className="font-sans-ui mt-4 max-w-2xl leading-7 text-white/85 drop-shadow-[0_2px_12px_rgba(0,0,0,0.75)] md:mt-5 md:text-lg md:leading-8">{text}</p>
+        {text && (
+          <p className="font-sans-ui mt-4 max-w-2xl leading-7 text-white/85 drop-shadow-[0_2px_12px_rgba(0,0,0,0.75)] md:mt-5 md:text-lg md:leading-8">
+            {text}
+          </p>
+        )}
       </div>
     </section>
   );
