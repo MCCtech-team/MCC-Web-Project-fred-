@@ -71,6 +71,12 @@ export function HeroBackdrop() {
       {/* Unblurred. The photo carried blur-[3px] here and a further
           backdrop-blur-[1px] on the scrim below, which together softened the
           building into a texture. Sharp, it reads as the church it is. */}
+      {/* Full bleed at every size. A previous attempt put the photo in a band
+          across the top of the phone hero so the whole building fit; it left a
+          tall black void underneath with the title floating in it, which read
+          as broken. The hero is short on mobile instead (see app/page.tsx), so
+          `cover` keeps far more of the building in frame than it did at full
+          screen height, and the title sits on the church rather than below it. */}
       <motion.div
         className="absolute inset-0 scale-[1.06] bg-cover bg-center will-change-transform"
         style={{ backgroundImage: "url('/website-bg4.png')" }}

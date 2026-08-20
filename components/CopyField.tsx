@@ -77,13 +77,17 @@ export function CopyField({ value, copyValue, label, copyLabel, className }: Cop
   return (
     <div className={className}>
       {label && <p className="font-sans-ui text-xs font-black uppercase tracking-[0.16em] text-cedar">{label}</p>}
-      <div className="mt-1 flex items-start gap-3">
-        <p className="font-sans-ui min-w-0 flex-1 leading-7 text-stone">{value}</p>
+      {/* Stacked below sm. The button is a fixed ~93px and the address column on
+          a phone is about 123px wide once card padding is taken off, so side by
+          side pushed it past the viewport edge and gave the whole page a
+          horizontal scroll. */}
+      <div className="mt-1 flex flex-col items-start gap-2 sm:flex-row sm:gap-3">
+        <p className="font-sans-ui w-full min-w-0 leading-7 text-stone sm:flex-1">{value}</p>
         <button
           type="button"
           onClick={copy}
           aria-label={copyLabel || `Copy ${label || "text"}`}
-          className="focus-ring inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-moss/20 bg-white px-4 text-sm font-bold text-ink transition-colors hover:bg-cloud active:scale-[0.97]"
+          className="focus-ring inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-full border border-moss/20 bg-white px-4 text-sm font-bold text-ink transition-colors hover:bg-cloud active:scale-[0.97] sm:w-auto sm:justify-start"
         >
           {state === "copied" ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
           <span>{state === "copied" ? "Copied" : state === "failed" ? "Select and copy" : "Copy"}</span>

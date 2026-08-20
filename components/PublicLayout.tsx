@@ -91,7 +91,7 @@ export function LogoPlate({ small = false, footer = false }: { small?: boolean; 
  */
 export function PageHero({ eyebrow, title, text }: { eyebrow: string; title: string; text: string }) {
   return (
-    <section className="cinematic-grain relative overflow-hidden bg-black px-4 pb-16 pt-32 text-white md:px-6 md:pb-20 md:pt-36">
+    <section className="cinematic-grain relative overflow-hidden bg-black px-4 pb-10 pt-28 text-white md:px-6 md:pb-20 md:pt-36">
       <div className="absolute inset-0 scale-[1.04] bg-[url('/website-bg4.png')] bg-cover bg-center" aria-hidden="true" />
       <div className="absolute inset-[-3%] bg-[radial-gradient(circle_at_50%_28%,rgba(214,163,61,0.24),transparent_38%)]" aria-hidden="true" />
       <div className="absolute inset-0 bg-black/28" aria-hidden="true" />
@@ -108,8 +108,8 @@ export function PageHero({ eyebrow, title, text }: { eyebrow: string; title: str
         <p className="font-sans-ui mt-3 text-sm font-bold uppercase tracking-[0.22em] text-brass drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
           {eyebrow}
         </p>
-        <h1 className="hero-title mt-4 max-w-4xl text-5xl font-black leading-[0.95] md:text-7xl">{title}</h1>
-        <p className="font-sans-ui mt-5 max-w-2xl text-lg leading-8 text-white/85 drop-shadow-[0_2px_12px_rgba(0,0,0,0.75)]">{text}</p>
+        <h1 className="hero-title mt-4 max-w-4xl text-4xl font-black leading-[0.98] md:text-7xl md:leading-[0.95]">{title}</h1>
+        <p className="font-sans-ui mt-4 max-w-2xl leading-7 text-white/85 drop-shadow-[0_2px_12px_rgba(0,0,0,0.75)] md:mt-5 md:text-lg md:leading-8">{text}</p>
       </div>
     </section>
   );
@@ -146,7 +146,7 @@ export function PublicFooter({ text }: { text?: string }) {
           {/* min-h-11 because these were 24px tall -- comfortably under the 44px
               touch target a thumb needs, and stacked close enough together to
               mis-tap. */}
-          <div className="mt-3 grid text-white/70">
+          <div className="mt-3 grid grid-cols-2 text-white/70 md:grid-cols-1">
             {navLinks.slice(1).map(([label, href]) => (
               <a key={href} href={href} className="focus-ring flex min-h-11 items-center transition-colors duration-200 hover:text-white">
                 {label}
