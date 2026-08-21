@@ -29,7 +29,7 @@ export function ContactForm() {
       const data = await response.json().catch(() => ({}));
       if (response.ok && data.persistence === "stored") {
         setStatus("sent");
-        setNotice("Thank you. Your message has been sent to the Mosaic Live admin team.");
+        setNotice("Thank you. Your message has been sent to the MCC admin team.");
         event.currentTarget.reset();
         setCoolingDown(true);
         window.setTimeout(() => setCoolingDown(false), 3000);

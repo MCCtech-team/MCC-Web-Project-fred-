@@ -13,7 +13,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Mosaic Live",
+  title: "MOSAIC Christian Community (MCC)",
   description: "Church operations and engagement platform by CreaQ Technologies"
 };
 

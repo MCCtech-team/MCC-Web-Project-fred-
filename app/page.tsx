@@ -11,6 +11,8 @@ import {
   Users
 } from "lucide-react";
 import { FloatingChat } from "@/components/FloatingChat";
+import { ChurchSocials } from "@/components/ChurchSocials";
+import { CHURCH_FULL_NAME, CHURCH_NAME } from "@/lib/churchLinks";
 import { CopyField } from "@/components/CopyField";
 import { HeroBackdrop, HeroMenu } from "@/components/HeroExperience";
 import { GeneratedQrCode } from "@/components/GeneratedQrCode";
@@ -75,7 +77,7 @@ export default async function HomePage() {
               header carried no words at all, and on desktop it named the
               software rather than the church. Matches PublicLayout now. */}
           <span className="border-l border-white/20 pl-3 text-[0.8rem] font-semibold leading-tight tracking-[0.1em] text-white/85 sm:text-sm sm:tracking-[0.14em]">
-            Mosaic Christian Community
+            {CHURCH_NAME}
           </span>
         </a>
       </ScrollHeader>
@@ -91,7 +93,8 @@ export default async function HomePage() {
           <Reveal delay={0.18} className="flex w-full flex-col items-center">
             <h1 className="hero-title mt-5 text-center text-[clamp(2.75rem,12vw,10.3rem)] font-black uppercase leading-[0.84] tracking-[-0.04em] text-white md:mt-6">
               <span className="block text-[0.55em] tracking-[-0.02em]">Welcome To</span>
-              <span className="block">Mosaic Live</span>
+              <span className="block">MOSAIC</span>
+              <span className="block text-[0.34em] font-bold tracking-[0.04em]">Christian Community</span>
             </h1>
             <span className="mt-5 h-1 w-20 rounded-full bg-brass shadow-[0_0_24px_rgba(198,161,91,0.76)] md:w-24" />
             <p className="font-sans-ui text-legible mt-4 max-w-xl text-lg leading-7 text-white md:mt-6 md:text-2xl md:leading-[1.35]">
@@ -166,7 +169,7 @@ export default async function HomePage() {
             <SectionIntro
               center
               eyebrow="Connect"
-              title="Connect With Mosaic Live"
+              title="Connect With MCC"
               text="Whether you&rsquo;re new, ready to join the family, seeking prayer, or hoping to speak with someone, we&rsquo;re here for you."
             />
           </Reveal>
@@ -327,6 +330,7 @@ export default async function HomePage() {
             <p className="font-sans-ui mt-5 max-w-md leading-7 text-white/66">
               A church family in Changchun. Come as you are &mdash; there is a place for you here.
             </p>
+            <ChurchSocials className="mt-5" />
           </div>
           <div className="font-sans-ui">
             <h3 className="text-xs font-black uppercase tracking-[0.18em] text-white/45">Church links</h3>

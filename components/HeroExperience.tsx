@@ -152,7 +152,7 @@ export function HeroMenu() {
             >
               <div className="flex items-center justify-between gap-4 px-2 pb-3">
                 <div>
-                  <p className="font-sans-ui text-xs font-black uppercase tracking-[0.2em] text-cedar">Mosaic Live</p>
+                  <p className="font-sans-ui text-xs font-black uppercase tracking-[0.2em] text-cedar">MCC</p>
                   <p className="mt-1 text-2xl font-black">Go where you need.</p>
                 </div>
                 <button

@@ -22,7 +22,7 @@ import { MessageCircleQuestion, Send, X } from "lucide-react";
  * PublicChat -- only the shell around them is different.
  */
 
-const defaultPrompt = "Ask about services, departments, or visiting Mosaic Live.";
+const defaultPrompt = "Ask about services, departments, or visiting MCC.";
 const POSITION_KEY = "mosaic-qa-position";
 // Pointer travel past which a gesture is a drag, not a tap. Below this a touch
 // that wobbles by a pixel or two still opens the panel.
@@ -243,7 +243,7 @@ export function FloatingChat({ prompt = defaultPrompt }: { prompt?: string }) {
 
               {(loading || answer) && (
                 <div className="grid gap-3 px-1 text-sm leading-6 text-[#3a3024]">
-                  <p aria-live="polite">{loading ? "Mosaic Live AI is listening..." : answer}</p>
+                  <p aria-live="polite">{loading ? "MCC AI is listening..." : answer}</p>
                   {!loading && ctas.length > 0 && (
                     <div className="flex flex-wrap gap-2">
                       {ctas.map((cta) => (

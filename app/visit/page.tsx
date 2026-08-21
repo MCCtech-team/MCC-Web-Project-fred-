@@ -11,7 +11,7 @@ export default async function VisitPage() {
   const data = publicSnapshot(await readPublicDb());
   return (
     <PublicShell>
-      <PageHero eyebrow="Visit" title="Plan your first Mosaic Live visit." text="Send a visit note, prayer request, or general question to the church admin team." />
+      <PageHero eyebrow="Visit" title="Plan your first visit to MCC." text="Send a visit note, prayer request, or general question to the church admin team." />
       <section className="px-4 py-16 md:px-6">
         <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[0.85fr_1.15fr]">
           <div className="grid gap-4">
@@ -39,7 +39,7 @@ export default async function VisitPage() {
                 />
               )}
             </ContentCard>
-            <ContentCard><MessageCircle className="text-brass" /><h2 className="mt-4 text-2xl font-black">Ask Mosaic Live AI</h2><div className="mt-5"><PublicChat /></div></ContentCard>
+            <ContentCard><MessageCircle className="text-brass" /><h2 className="mt-4 text-2xl font-black">Ask MCC AI</h2><div className="mt-5"><PublicChat /></div></ContentCard>
           </div>
           <ContactForm />
         </div>

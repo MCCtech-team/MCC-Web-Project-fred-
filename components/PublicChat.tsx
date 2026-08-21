@@ -4,7 +4,7 @@ import { FormEvent, memo, useCallback, useEffect, useRef, useState } from "react
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Send } from "lucide-react";
 
-const defaultPrompt = "Ask about services, departments, or visiting Mosaic Live.";
+const defaultPrompt = "Ask about services, departments, or visiting MCC.";
 type ChatCta = { label: string; href: string };
 
 export function PublicChat({ prompt = defaultPrompt }: { prompt?: string }) {
@@ -158,7 +158,7 @@ export function PublicChat({ prompt = defaultPrompt }: { prompt?: string }) {
               />
               {(loading || answer) && (
                 <div className="grid gap-3 px-3 text-sm leading-6 text-[#3a3024]">
-                  <p>{loading ? "Mosaic Live AI is listening..." : answer}</p>
+                  <p>{loading ? "MCC AI is listening..." : answer}</p>
                   {!loading && ctas.length > 0 && (
                     <div className="flex flex-wrap gap-2">
                       {ctas.map((cta) => (

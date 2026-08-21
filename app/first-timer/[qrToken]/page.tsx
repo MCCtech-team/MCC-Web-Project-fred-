@@ -16,7 +16,7 @@ export default async function FirstTimerPage({ params }: { params: Promise<{ qrT
     <PublicShell>
       <PageHero
         eyebrow="First timer"
-        title={form ? form.title || "Welcome to Mosaic Live" : "This welcome code is not open"}
+        title={form ? form.title || "Welcome to MCC" : "This welcome code is not open"}
         text={form
           ? form.description || "Tell us a little about yourself&mdash;we&rsquo;d love to welcome you and help you feel at home."
           : "The code you scanned is not currently open. Please use the code shown by the church today, or the welcome link on the homepage."}

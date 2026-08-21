@@ -6,7 +6,7 @@ export default function DefaultFirstTimerPage() {
     <PublicShell>
       <PageHero
         eyebrow="First timer"
-        title="Welcome to Mosaic Live"
+        title="Welcome to MCC"
         text="Tell us a little about yourself&mdash;we&rsquo;d love to welcome you and help you feel at home."
       />
       <section className="px-4 py-16 md:px-6">

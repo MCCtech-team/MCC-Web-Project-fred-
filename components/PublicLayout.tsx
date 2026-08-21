@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { ExternalLink } from "lucide-react";
 import { ScrollHeader } from "./ScrollHeader";
 import { FloatingChat } from "./FloatingChat";
+import { ChurchSocials } from "./ChurchSocials";
+import { CHURCH_FULL_NAME, CHURCH_NAME } from "@/lib/churchLinks";
 import { BackButton } from "./BackButton";
 
 const navLinks = [
@@ -14,20 +16,7 @@ const navLinks = [
   ["Visit", "/visit"]
 ] as const;
 
-/**
- * The congregation's name, as distinct from "Mosaic Live", which is the software.
- *
- * A tester reported they could not tell the site belonged to a church. The cause
- * was that this name existed nowhere as text -- only inside the logo bitmap,
- * whose three-line wordmark renders at roughly 8px cap height in the header, and
- * in that image's alt attribute. The visible header text said "MOSAIC LIVE",
- * which reads as a product.
- *
- * Deliberately a constant rather than settings.churchName: that database field
- * currently holds "Mosaic Live" too, as do settings.mission and settings.vision,
- * so reading from it would reintroduce the same problem.
- */
-const CHURCH_NAME = "Mosaic Christian Community";
+
 
 export function PublicShell({ children, footerText }: { children: ReactNode; footerText?: string }) {
   return (
@@ -145,10 +134,11 @@ export function PublicFooter({ text }: { text?: string }) {
           {/* The church first, the software second. This column previously
               opened with the platform sentence, so the last thing a visitor
               read on the page was a description of admin tooling. */}
-          <p className="font-sans-ui mt-5 text-lg font-bold text-white">{CHURCH_NAME}</p>
+          <p className="font-sans-ui mt-5 text-lg font-bold text-white">{CHURCH_FULL_NAME}</p>
           <p className="font-sans-ui mt-2 max-w-md leading-7 text-white/66">
             A church family in Changchun. Come as you are &mdash; there is a place for you here.
           </p>
+          <ChurchSocials className="mt-5" />
         </div>
         <div className="font-sans-ui">
           <h3 className={footerHeading}>Church links</h3>
