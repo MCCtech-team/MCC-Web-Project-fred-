@@ -2560,7 +2560,7 @@ export async function createFirstTimerSubmission(input: {
       targetType: "first_timer",
       targetId: id,
       channel: firstTimer.preferredContactMethod === "email" ? "email" : "whatsapp_manual",
-      message: `Hi ${firstTimer.fullName}, thank you for visiting Mosaic Live. The church follow-up team will reach out soon.`,
+      message: `Hi ${firstTimer.fullName}, thank you for visiting MCC. The church follow-up team will reach out soon.`,
       status: "draft",
       createdAt
     }, randomUUID())));
@@ -2970,7 +2970,7 @@ export async function createMemberProfileSubmission(input: {
     targetType: "member",
     targetId: id,
     channel: "whatsapp_manual",
-    message: `Hello ${input.fullName}, thank you for creating your Mosaic Live member profile. The church team will review it and follow up if needed.`,
+    message: `Hello ${input.fullName}, thank you for creating your MCC member profile. The church team will review it and follow up if needed.`,
     status: "draft",
     sentBy: "",
     sentAt: "",

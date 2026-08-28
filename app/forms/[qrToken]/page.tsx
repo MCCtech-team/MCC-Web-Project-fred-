@@ -11,7 +11,7 @@ export default async function CustomFormPage({ params }: { params: Promise<{ qrT
 
   return (
     <PublicShell>
-      <PageHero eyebrow="Church form" title={form.title} text={form.description || "Submit this Mosaic Live church form securely."} />
+      <PageHero eyebrow="Church form" title={form.title} text={form.description || "Submit this church form securely."} />
       <section className="px-4 py-16 md:px-6">
         <div className="mx-auto max-w-3xl">
           <PublicCustomForm form={form} />

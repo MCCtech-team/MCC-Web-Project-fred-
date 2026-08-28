@@ -7,7 +7,7 @@ import type { AdminRole, AdminUser } from "./types";
 
 const cookieName = "mosaic_admin";
 const bootstrapEmail = "creaqtech@gmail.com";
-const bootstrapDisplayName = "Mosaic Live Super Admin";
+const bootstrapDisplayName = "MCC Super Admin";
 
 // Creating the first super admin requires an explicit password from the
 // environment. There is deliberately no default: a hardcoded one is a valid

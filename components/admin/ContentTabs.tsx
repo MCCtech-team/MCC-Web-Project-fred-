@@ -181,9 +181,9 @@ export function ResourcesTab() {
 export function GivingTab() {
   const { db, saveRecord, saveForm, getActionPhase } = useAdminTab();
   return (
-        <EditableList title="Giving" onCreate={() => saveRecord("givingItems", undefined, { label: "New Giving Item", purpose: "", instructions: "External payment instruction only. No payment is processed inside Mosaic Live.", imageHint: "", qrUrl: "", status: "draft" })} phase={getActionPhase("create", "givingItems")}>
+        <EditableList title="Giving" onCreate={() => saveRecord("givingItems", undefined, { label: "New Giving Item", purpose: "", instructions: "External payment instruction only. No payment is processed on this website.", imageHint: "", qrUrl: "", status: "draft" })} phase={getActionPhase("create", "givingItems")}>
           <p className="rounded-2xl bg-white p-4 text-sm font-semibold leading-6 text-ink/70 shadow-soft">
-            Disclaimer: Mosaic Live displays giving instructions only. No payment is processed inside the platform.
+            Disclaimer: this website displays giving instructions only. No payment is processed here.
           </p>
           {db.givingItems.map((item) => (
             <form key={item.id} onSubmit={(event) => saveForm(event, "givingItems", item.id)} className="glass-panel rounded-3xl p-5">

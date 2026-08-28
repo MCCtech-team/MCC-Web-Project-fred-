@@ -10,7 +10,7 @@ export default function LoginPage() {
             <Church aria-hidden="true" />
           </div>
           <div>
-            <p className="text-sm font-bold uppercase tracking-[0.16em] text-clay">Mosaic Live</p>
+            <p className="text-sm font-bold uppercase tracking-[0.16em] text-clay">MCC</p>
             <h1 className="text-2xl font-black text-ink">Admin login</h1>
           </div>
         </div>

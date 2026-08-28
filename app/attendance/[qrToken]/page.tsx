@@ -8,7 +8,7 @@ export default async function AttendancePage({ params }: { params: Promise<{ qrT
       <PageHero
         eyebrow="Attendance"
         title="Record attendance"
-        text="Confirm your presence for this Mosaic Live session. Offering QR flow appears only when enabled by church admin."
+        text="Confirm your presence for this gathering. Offering QR flow appears only when enabled by church admin."
       />
       <section className="px-4 py-16 md:px-6">
         <div className="mx-auto max-w-3xl">

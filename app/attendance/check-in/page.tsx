@@ -22,7 +22,7 @@ export default async function AttendanceCheckInPage({ searchParams }: { searchPa
         eyebrow="Attendance"
         title={session ? `Check in: ${session.title}` : "Attendance check-in"}
         text={session
-          ? `${session.eventDate} ${session.startTime || ""} | ${session.location || "Mosaic Live"}`
+          ? `${session.eventDate} ${session.startTime || ""} | ${session.location || "MCC"}`
           : reason === "finished"
             ? "Check-in for this gathering has closed."
             : reason === "not-yet-open"

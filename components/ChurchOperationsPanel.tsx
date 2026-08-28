@@ -229,7 +229,7 @@ const moduleConfigs: Record<Exclude<ChurchOperationsTab, "Attendance" | "Member 
     description: "Display approved Alipay/WeChat QR instructions only. No payment is processed or verified.",
     collection: "paymentQrSettings",
     permission: "manage_payment_qr",
-    createRecord: () => ({ label: "New Payment QR", paymentMethod: "alipay", qrImageUrl: "", storagePath: "", instructions: "External QR display only. No payment is processed in Mosaic Live.", isActive: false, displayOnHomepage: false, status: "inactive", createdAt: now() }),
+    createRecord: () => ({ label: "New Payment QR", paymentMethod: "alipay", qrImageUrl: "", storagePath: "", instructions: "External QR display only. No payment is processed on this website.", isActive: false, displayOnHomepage: false, status: "inactive", createdAt: now() }),
     fields: [
       { name: "label", label: "Label" },
       { name: "paymentMethod", label: "Payment method", options: ["alipay", "wechat", "other"] },

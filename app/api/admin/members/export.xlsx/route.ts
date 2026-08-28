@@ -67,7 +67,7 @@ export async function GET(request: Request) {
     const columns = isTrash ? [...baseColumns, trashColumn] : baseColumns;
 
     const workbook = new ExcelJS.Workbook();
-    workbook.creator = "Mosaic Live Admin";
+    workbook.creator = "MCC Admin";
     workbook.created = new Date();
 
     const sheet = workbook.addWorksheet(isTrash ? "Trash" : "Members", {

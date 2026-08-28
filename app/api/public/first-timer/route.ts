@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       ok: true,
       data: firstTimer,
-      message: "Thank you. Your details have been sent to the Mosaic Live follow-up team."
+      message: "Thank you. Your details have been sent to the MCC follow-up team."
     });
   } catch (error) {
     return NextResponse.json({ ok: false, error: `Failed to save first-timer details: ${sanitizeSupabaseError(error)}` }, { status: 503 });

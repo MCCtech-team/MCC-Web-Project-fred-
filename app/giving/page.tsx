@@ -27,7 +27,7 @@ export default async function GivingPage() {
               <h2 className="mt-4 text-3xl font-black">{item.label}</h2>
               <p className="font-sans-ui mt-2 text-sm font-bold text-cedar">{item.purpose}</p>
               <p className="font-sans-ui mt-4 leading-7 text-stone">{item.instructions}</p>
-              <p className="font-sans-ui mt-5 rounded-2xl bg-cloud p-3 text-sm font-semibold text-ink/70">No payment is processed inside Mosaic Live.</p>
+              <p className="font-sans-ui mt-5 rounded-2xl bg-cloud p-3 text-sm font-semibold text-ink/70">No payment is processed on this website.</p>
             </ContentCard>
           ))}
           {qrItems.length === 0 && (

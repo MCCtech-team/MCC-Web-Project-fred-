@@ -306,7 +306,7 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
       <header className="sticky top-0 z-30 border-b border-white/50 bg-white/70 backdrop-blur-glass">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-5 md:flex-row md:items-center md:justify-between">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-clay">Mosaic Live Admin</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-clay">MCC Admin</p>
             <h1 className="text-3xl font-bold text-ink">Operations center</h1>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -628,6 +628,6 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
 }
 
 function responseTemplate(template: MessageTemplate, name: string) {
-  return `Hi ${name},\n\n${template.body}\n\n- Mosaic Live Admin`;
+  return `Hi ${name},\n\n${template.body}\n\n- MCC Admin`;
 }
 

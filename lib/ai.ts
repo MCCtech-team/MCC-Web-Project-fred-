@@ -1,7 +1,7 @@
 import { generateAiText } from "./ai/aiRouter";
 import type { Database } from "./types";
 
-const unconfirmedAnswer = "I do not have approved Mosaic Live information on that yet. Please contact church admin for confirmation.";
+const unconfirmedAnswer = "I do not have confirmed information on that yet. Please contact the church team for confirmation.";
 const privateDataAnswer = "I cannot share private member, prayer, follow-up, attendance, health, or admin-only information. Please contact church admin for approved help.";
 
 type Cta = {
@@ -42,7 +42,7 @@ const categorySynonyms: Record<string, string[]> = {
   events: ["event", "calendar", "program", "upcoming", "saturday", "sunday"],
   bible_plan: ["bible", "bible plan", "reading", "affirmation", "devotion", "scripture"],
   contact: ["contact", "admin", "speak to someone", "call me", "message leadership"],
-  general: ["church", "mosaic", "mosaic live", "help"]
+  general: ["church", "mosaic", "mcc", "help"]
 };
 
 const stopWords = new Set(["the", "a", "an", "and", "or", "to", "of", "for", "in", "on", "at", "is", "are", "be", "i", "we", "you", "me", "my", "our", "your", "with", "about", "want"]);
@@ -186,7 +186,7 @@ function workflowAnswer(db: Database, question: string): PublicAnswerResult | nu
 
   if (/\b(service|services|worship|church time|meeting time|sunday)\b/i.test(question) && db.settings.serviceTimes) {
     return {
-      answer: `Mosaic Live service rhythm is: ${db.settings.serviceTimes}. Would you also like directions, visitor information, or details about upcoming programs?`,
+      answer: `Our service times are: ${db.settings.serviceTimes}. Would you also like directions, visitor information, or details about upcoming programs?`,
       confidence: "high",
       source: "mosaic_workflow:service_times",
       routed: false,
@@ -300,14 +300,14 @@ export async function adminDraft(db: Database, prompt: string) {
     "",
     prompt.includes("birthday")
       ? "Happy birthday to our beloved member. We pray this new year brings grace, strength, wisdom, and deeper joy in Christ."
-      : "Dear Mosaic Live family, please take note of this update and prepare to participate fully. More details will be confirmed by the admin team.",
+      : "Dear MCC family, please take note of this update and prepare to participate fully. More details will be confirmed by the admin team.",
     "",
     "Suggested channels: Telegram announcement, WhatsApp copy, and homepage announcement after approval."
   ].join("\n");
 
   const response = await generateAiText({
     system:
-      "You are Mosaic Live's protected admin assistant. Draft church announcements, event descriptions, affirmations, Bible reminders, and Telegram/WhatsApp copy using only the supplied Mosaic Live platform context. Never claim something was published or sent. Always mark drafts as requiring admin approval.",
+      "You are MCC's protected admin assistant. Draft church announcements, event descriptions, affirmations, Bible reminders, and Telegram/WhatsApp copy using only the supplied church context. Never claim something was published or sent. Always mark drafts as requiring admin approval.",
     prompt: `Current platform context:\n${churchContext(db)}\n\nAdmin request: ${prompt}`,
     maxTokens: 800,
     temperature: 0.35
@@ -319,7 +319,7 @@ export async function adminDraft(db: Database, prompt: string) {
 export async function adminAiText(db: Database, task: string, prompt: string) {
   const response = await generateAiText({
     system:
-      "You are Mosaic Live's protected leadership assistant. Use only the supplied church operations data. Do not expose private data outside this admin workflow. Mark every output as draft for admin review before use.",
+      "You are MCC's protected leadership assistant. Use only the supplied church operations data. Do not expose private data outside this admin workflow. Mark every output as draft for admin review before use.",
     prompt: `Task: ${task}\n\nChurch operations data:\n${churchContext(db)}\n\nInput:\n${prompt}`,
     maxTokens: 1000,
     temperature: 0.25

@@ -155,7 +155,7 @@ export function PublicFooter({ text }: { text?: string }) {
         </div>
         <div className="font-sans-ui">
           <h3 className={footerHeading}>Platform</h3>
-          <p className="mt-4 leading-7 text-white/68">{text || "Built and supported by CreaQ Technologies for Mosaic Live."}</p>
+          <p className="mt-4 leading-7 text-white/68">{text || "Built and supported by CreaQ Technologies."}</p>
           <a className="focus-ring mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-brass transition-colors duration-200 hover:text-white" href="/admin">
             Admin Portal <ExternalLink size={15} aria-hidden="true" />
           </a>
