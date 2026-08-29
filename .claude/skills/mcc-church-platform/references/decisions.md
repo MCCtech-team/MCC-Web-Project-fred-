@@ -1,0 +1,137 @@
+# Decisions — what was tried, and why it is the way it is
+
+Read this before "improving" anything. Several entries are reversals: something
+reasonable was built, shipped, and taken back out for a concrete reason.
+
+## Reverted — do not reintroduce
+
+**Photo band across the top of the mobile hero.** Built so the whole 1.60-ratio
+building fit a portrait phone. It left a tall black void underneath with the title
+floating in it and read as broken. Reverted to full-bleed `cover` with a *short*
+mobile hero instead.
+
+**Drawn text outline on the hero title.** `-webkit-text-stroke` with
+`paint-order: stroke fill`. It thickened the letterforms and read as an outline
+rather than depth. Shadow only now (`.text-legible`).
+
+**Centring a lone trailing card at one column's width.** Still read as a gap on
+both sides. It now spans the full row, so it has two corners to sit against.
+
+**Rearranging the membership page** (hero → intro → "Share your details" → form).
+Rejected. It is hero → form, with a centred "Why Membership Matters" block above.
+
+**Pinned hero on desktop.** The desktop hero is a full viewport tall, so pinning
+held a whole screen of photograph while the page crawled over it — far heavier
+than the same effect on a short mobile hero. Now `max-width: 767px` only.
+
+**Q&A launcher on the left.** Moved to the right on request. The back `<` took
+the left, and all three floating controls were re-verified for overlap.
+
+**Scope creep during the MCC rename.** A pass also rewrote the meta description,
+replaced "Ask Mosaic Live AI" with "Ask a question", shortened the loading line,
+rewrote the contact confirmation, and dropped the Q&A prompt's `ai_chat_intro`
+binding. None was asked for; all reverted to name-swap-only. **When asked to
+change two things, change two things.**
+
+## Bugs whose cause was not the obvious one
+
+**"Platform isn't clickable."** Not broken. It is an `<h3>` styled in the *same
+brass as the links beneath it*. There is no `/platform` route and never was. Fixed
+by restyling the headings, not by adding a link.
+
+**Announcement saves failing.** Looked like `writeDb` silently discarding them.
+Actually `collectionAccess` had no `announcements` entry and denies by default, so
+every save 403'd before reaching the database.
+
+**Desktop drifting 3px after a mobile-only change.** `md:text-xl` sits in a media
+query that resolves *after* the base `leading-tight`, silently overriding the
+line-height. Pair every `md:text-*` with `md:leading-*`.
+
+**`/giving` alternating 0 and 2 stale-name hits.** A scan had requested named
+columns from `payment_qr_settings`, got a 400, logged "skipped", and moved on — so
+one row kept old text and surfaced intermittently. **A skipped check is not a
+passed check.** Re-scan with `select=*`.
+
+**Only the red cross visible in the hero.** Not an icon — the crosses are in the
+photograph. At `opacity-45` under an 82% scrim, saturated red was the only hue with
+enough chroma to survive. Fixing the exposure fixed both that and "it doesn't look
+like a church".
+
+## Performance
+
+- **`/api/records` returned the whole database on every save** — ~31 round trips
+  per field edit. Now returns one row.
+- **Public pages called `readDb()`** — 29 selects, ~17 discarded, including the
+  full members table on every visitor page load. Now `readPublicDb()`, 12 selects.
+- **`/api/admin/[collection]` called `readDb()`** and returned one of 29 results.
+  Now `readCollection()`, one select.
+- **recharts eagerly imported** exhausted the V8 heap during Turbopack dev
+  compilation. Now `next/dynamic({ ssr: false })`.
+- Hero pinning is CSS sticky, never a scroll-linked transform — the compositor
+  handles sticky, so it does not judder on a phone.
+
+## Data honesty
+
+- The app once fell back to a **fictional demo dataset** when the database could
+  not be read, showing staff fake members. Hence `connected: false` meaning
+  unknown, and the rule against inventing data.
+- `safeData()` turns a failed non-core query into `[]`, so a broken table looked
+  like an empty one. Hence `failedCollections` and the admin banner.
+- Dashboard tiles say **"count unavailable — query failed"**, never a dash that
+  reads as zero, and each names its source table.
+- Two `ReadOnlyTable` callers hard-sliced to 20 and 30 rows with nothing on screen
+  saying so. Never render a truncated view without saying so.
+
+## Copy
+
+The public site read like an administrative system — "admin review", "approved",
+"digital layer", "public profile", "follow-up details". Rewritten in the church's
+voice: "I'm New Here", "Join the Mosaic Family", "Speak With a Church Leader",
+each with its own CTA (Get Connected / Become a Member / Book a Conversation)
+where all three previously said "Open".
+
+**"Mosaic Live" is gone from the product.** The church is MOSAIC Christian
+Community (MCC); Mosaic Live was the software's name. Removing it needed **both**
+code (25 edits) and **65 database rows** — the hero title, `settings.churchName`,
+and 38 knowledge-base answers the assistant reads aloud. Code alone was not enough.
+
+Some copy still lives in `site_sections` and is authored by the church. Where the
+database held platform-speak, the code hardcodes correct copy and a comment says
+to restore the binding once the row is fixed.
+
+## Security
+
+- **The Zoom host key must never appear anywhere.** It grants meeting host control
+  and the site is public and indexed. The join link, meeting ID and passcode are
+  fine — Zoom embeds the passcode in the `?pwd=` of the link.
+- Tracking parameters (`?si=`, `?igsh=`, `?mibextid=`) were stripped from social
+  URLs. They identify the account that shared the link, not the destination.
+- External links: `target="_blank" rel="noreferrer"`.
+- `PATCH /api/admin/members/[id]` is `.strict()` so the form cannot smuggle
+  `deleted_at` / `id` / `workspace_id` into an update.
+
+## Accessibility
+
+- Touch targets `min-h-11`. Footer links were 24px tall and stacked close enough
+  to mis-tap.
+- The header wordmark was `hidden … sm:inline`, so **a phone showed no header text
+  at all**.
+- Icon-only controls carry `aria-label` **and** `title`.
+- The back button never fades while it holds keyboard focus — vanishing from under
+  someone tabbing to it would be a trap.
+- `aria-sort` on sortable headers; rows are keyboard-activatable.
+- `prefers-reduced-motion` unpins the hero and drops hover transforms.
+
+## Known outstanding
+
+- `20260818_content_collections.sql` may not be applied — verify the four tables.
+- `/visit` has two chat entry points: its inline card and the floating launcher.
+- `site_sections` rows `church_rhythm.body` and `resources.title` still contain
+  "approved …" phrasing; they surface when the first event/resource is published.
+- `settings.mission` / `settings.vision` describe the software, not the church.
+- The Vercel project and `*.vercel.app` hostnames still read `mosaic-live`.
+- `HeroNav` is exported and imported nowhere.
+- The Q&A drag→save round trip is verified only by inspection; synthetic pointer
+  events never triggered framer's `onDragEnd`.
+- The back button's no-history fallback (QR arrival → `/`) is likewise unverified
+  end-to-end.
