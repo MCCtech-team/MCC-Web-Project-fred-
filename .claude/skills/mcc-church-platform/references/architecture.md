@@ -46,6 +46,7 @@ components/
   HeroExperience.tsx      HeroBackdrop, HeroMenu, HeroNav (HeroNav is dead)
   FloatingChat.tsx        draggable Q&A launcher
   ChurchSocials.tsx       brand-coloured social icon row
+  MapLink.tsx             opens the address in the device's own map app
   BackButton.tsx          floating "<", auto-hides after 2s idle
   ScrollHeader.tsx        sticky nav + back-to-top
   MotionPrimitives.tsx    Reveal, LiftCard, GlassCard, Stagger

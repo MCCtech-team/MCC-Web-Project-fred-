@@ -116,10 +116,43 @@ export function HeroMenu() {
   const prefersReducedMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(menuItems[1]);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+
+  /**
+   * Lock the page while the menu is open.
+   *
+   * Without this the overlay had no scroll of its own and no lock beneath it, so
+   * a drag inside the menu scrolled the page behind instead. Same treatment as
+   * AdminSidebar's drawer and members/Modal: remember the previous overflow
+   * rather than assuming "visible", since something else may already have set it.
+   */
+  useEffect(() => {
+    if (!open) return;
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        setOpen(false);
+      }
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKeyDown);
+    panelRef.current?.querySelector<HTMLElement>("a, button")?.focus();
+
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      triggerRef.current?.focus();
+    };
+  }, [open]);
 
   return (
     <div className="relative z-20 mt-6 flex flex-col items-center gap-1.5 md:mt-8">
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen(true)}
         className="focus-ring group flex min-h-12 min-w-16 flex-col items-center justify-center gap-1.5 text-white/88"
@@ -137,14 +170,24 @@ export function HeroMenu() {
       <AnimatePresence initial={false}>
         {open && (
           <motion.div
-            className="fixed inset-0 z-50 grid place-items-center bg-charcoal/70 px-4 backdrop-blur-xl"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation"
+            onClick={() => setOpen(false)}
+            // overscroll-contain is the part that stops a scroll reaching the end
+            // of the panel from chaining into the page behind it. items-start
+            // rather than centred so a panel taller than the phone can scroll
+            // instead of being clipped at both ends.
+            className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain bg-charcoal/70 px-4 py-6 backdrop-blur-xl"
             initial={prefersReducedMotion ? false : { opacity: 0 }}
             animate={prefersReducedMotion ? undefined : { opacity: 1 }}
             exit={prefersReducedMotion ? undefined : { opacity: 0 }}
             transition={{ duration: 0.2 }}
           >
             <motion.div
-              className="w-full max-w-lg rounded-[2rem] bg-[linear-gradient(145deg,rgba(255,250,239,0.94),rgba(227,209,171,0.9))] p-4 text-ink shadow-[0_26px_90px_rgba(0,0,0,0.38)]"
+              ref={panelRef}
+              onClick={(event) => event.stopPropagation()}
+              className="my-auto w-full max-w-lg rounded-[2rem] bg-[linear-gradient(145deg,rgba(255,250,239,0.94),rgba(227,209,171,0.9))] p-4 text-ink shadow-[0_26px_90px_rgba(0,0,0,0.38)]"
               initial={prefersReducedMotion ? false : { opacity: 0, y: 18, scale: 0.98 }}
               animate={prefersReducedMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
               exit={prefersReducedMotion ? undefined : { opacity: 0, y: 10, scale: 0.98 }}

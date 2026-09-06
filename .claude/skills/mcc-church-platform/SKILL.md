@@ -114,7 +114,9 @@ Two things live outside the repository and cannot be rebuilt from it:
 
 ---
 
-**Last verified:** 2026-08-22, against commit `19045cc` ("Remove Mosaic Live from
-the product"). Verified: 17 pages, 30 API routes, 42 components, 22 lib modules,
+**Last verified:** 2026-09-07, against the menu/map/first-timer fix. Adds
+`components/MapLink.tsx`; `HeroMenu` gained the standard overlay scroll lock;
+the first-timer form now derives `preferredContactMethod` instead of asking.
+Prior baseline: commit `19045cc` ("Remove Mosaic Live from the product"). Verified: 17 pages, 30 API routes, 42 components, 22 lib modules,
 10 migrations, 34 collections, 11 roles, 30 permission keys, 33 tenant-scoped
 tables.

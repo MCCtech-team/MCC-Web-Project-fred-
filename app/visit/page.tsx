@@ -2,6 +2,7 @@ import { CalendarDays, MapPin, MessageCircle } from "lucide-react";
 import { ContactForm } from "@/components/ContactForm";
 import { ContentCard, PageHero, PublicShell } from "@/components/PublicLayout";
 import { CopyField } from "@/components/CopyField";
+import { MapLink } from "@/components/MapLink";
 import { PublicChat } from "@/components/PublicChat";
 import { publicSnapshot, readPublicDb } from "@/lib/store";
 
@@ -36,6 +37,13 @@ export default async function VisitPage() {
                   label="地址"
                   copyLabel="Copy the address in Chinese"
                   value={data.settings.locationAddressZh}
+                />
+              )}
+              {(data.settings.locationAddress || data.settings.locationAddressZh) && (
+                <MapLink
+                  className="mt-5"
+                  address={data.settings.locationAddress}
+                  addressZh={data.settings.locationAddressZh}
                 />
               )}
             </ContentCard>

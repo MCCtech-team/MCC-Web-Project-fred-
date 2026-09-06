@@ -105,6 +105,13 @@ spend seconds fading in).
 | Back `<` | bottom-left | Fades after 2s idle; wakes on scroll/pointer/touch/key; never fades while focused |
 | Back to top | bottom-right | Appears after scrolling |
 
+**Any overlay must lock the page beneath it.** Save `document.body.style.overflow`,
+set `hidden`, restore the saved value on cleanup, and give the overlay
+`overflow-y-auto overscroll-contain` with `items-start` (not centred) so a panel
+taller than the phone can scroll rather than being clipped. `AdminSidebar`,
+`members/Modal` and `HeroMenu` all do this. Without it a drag inside the overlay
+scrolls the page behind instead.
+
 Drag details: the shell carries the drag with `dragListener={false}` and a
 `useDragControls` started from the launcher (the shell is `pointer-events-none`).
 Displacement lives in motion values, so dragging does not re-render. A gesture past

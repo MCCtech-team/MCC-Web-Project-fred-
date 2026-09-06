@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { FloatingChat } from "@/components/FloatingChat";
 import { ChurchSocials } from "@/components/ChurchSocials";
+import { MapLink } from "@/components/MapLink";
 import { CHURCH_FULL_NAME, CHURCH_NAME } from "@/lib/churchLinks";
 import { CopyField } from "@/components/CopyField";
 import { HeroBackdrop, HeroMenu } from "@/components/HeroExperience";
@@ -127,12 +128,21 @@ export default async function HomePage() {
           <Rhythm icon={<Clock />} label="Weekly Gatherings" value={servicesSection?.body || data.settings.serviceTimes} />
           <Rhythm icon={<MapPin />} label="Location" value={data.settings.locationAddress || data.settings.location}>
             {(data.settings.locationAddress || data.settings.locationAddressZh) && (
-              <CopyField
-                className="mt-3"
-                value={data.settings.locationAddressZh || ""}
-                copyValue={[data.settings.locationAddress, data.settings.locationAddressZh].filter(Boolean).join("\n")}
-                copyLabel="Copy the church address in English and Chinese"
-              />
+              <>
+                <CopyField
+                  className="mt-3"
+                  value={data.settings.locationAddressZh || ""}
+                  copyValue={[data.settings.locationAddress, data.settings.locationAddressZh].filter(Boolean).join("\n")}
+                  copyLabel="Copy the church address in English and Chinese"
+                />
+                {/* Copy stays alongside it: inside WeChat's webview a map handoff
+                    may not fire, and pasting is the reliable path there. */}
+                <MapLink
+                  className="mt-3"
+                  address={data.settings.locationAddress}
+                  addressZh={data.settings.locationAddressZh}
+                />
+              </>
             )}
           </Rhythm>
         </div>

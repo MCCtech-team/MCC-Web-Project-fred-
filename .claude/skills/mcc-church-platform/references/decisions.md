@@ -57,6 +57,29 @@ photograph. At `opacity-45` under an 82% scrim, saturated red was the only hue w
 enough chroma to survive. Fixing the exposure fixed both that and "it doesn't look
 like a church".
 
+**The homepage menu could not be scrolled.** Its overlay had no `overflow-y`,
+no `overscroll-contain` and no body scroll lock, so every touch fell through to
+the document. Two components already solved it correctly — `AdminSidebar` and
+`members/Modal` — and the fix was to reuse that, not invent one. It also had no
+Escape handler, so a keyboard user could not dismiss it.
+
+**Google Maps is the wrong map default here.** The church is in Changchun and
+Google Maps does not work in mainland China. `MapLink` sends iOS to `maps://`
+(Apple Maps works there, on Amap data), Android to `geo:` so the phone offers
+whatever is installed (Amap, Baidu, Google), and desktop to Google Maps. It
+queries `locationAddressZh` — `types.ts` already describes it as "the string that
+resolves in local map apps". There are no stored coordinates, so every link is an
+address search, and `CopyField` stays beside it because a scheme handoff can be
+blocked inside WeChat's webview.
+
+**Removing a form control can silently corrupt downstream data.** The first-timer
+form asked for WhatsApp twice — a phone input and a `preferredContactMethod`
+dropdown. Deleting the dropdown alone would have defaulted every submission to
+`whatsapp`, including people who left only an email, and that value drives the
+follow-up action's `actionType` and the communication log's `channel`. It is now
+derived (`email ? "email" : phone ? "whatsapp" : "none"`), the same rule
+`createMemberProfileSubmission` already used.
+
 ## Performance
 
 - **`/api/records` returned the whole database on every save** — ~31 round trips

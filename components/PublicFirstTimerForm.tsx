@@ -12,11 +12,16 @@ export function PublicFirstTimerForm({ qrToken }: { qrToken: string }) {
     const formData = new FormData(form);
     setStatus("sending");
     setMessage("Saving...");
+    const phone = String(formData.get("phone") || "");
+    const email = String(formData.get("email") || "");
     const payload = {
       fullName: String(formData.get("fullName") || ""),
-      phone: String(formData.get("phone") || ""),
-      email: String(formData.get("email") || ""),
-      preferredContactMethod: String(formData.get("preferredContactMethod") || "whatsapp"),
+      phone,
+      email,
+      // Derived, not asked. preferredContactMethod still drives the follow-up
+      // action's actionType and the communication log's channel, so it has to
+      // reflect what the visitor actually left.
+      preferredContactMethod: email ? "email" : phone ? "whatsapp" : "none",
       prayerRequest: String(formData.get("prayerRequest") || ""),
       departmentInterest: String(formData.get("departmentInterest") || ""),
       location: String(formData.get("location") || ""),
@@ -46,12 +51,6 @@ export function PublicFirstTimerForm({ qrToken }: { qrToken: string }) {
         <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="fullName" placeholder="Full name" required />
         <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="phone" placeholder="Phone or WhatsApp" />
         <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="email" type="email" placeholder="Email" />
-        <select className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="preferredContactMethod" defaultValue="whatsapp">
-          <option value="whatsapp">WhatsApp</option>
-          <option value="email">Email</option>
-          <option value="phone">Phone</option>
-          <option value="none">No follow-up</option>
-        </select>
       </div>
       <div className="grid gap-3 md:grid-cols-2">
         <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="departmentInterest" placeholder="Department interest" />
