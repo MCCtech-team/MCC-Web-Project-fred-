@@ -63,6 +63,15 @@ the document. Two components already solved it correctly — `AdminSidebar` and
 `members/Modal` — and the fix was to reuse that, not invent one. It also had no
 Escape handler, so a keyboard user could not dismiss it.
 
+**The page painted on top of the open menu.** Not leftover content — a
+stacking-context trap. The hero is `position: sticky` on mobile, and sticky
+*always* creates a stacking context, so `HeroMenu`'s `fixed … z-50` overlay was
+scoped inside the hero. `.scrolls-over-hero` is a sibling at `z-index: 10`,
+which beat the hero's own `auto`, so every section below showed through the
+menu. Raising the z-index cannot fix this; the overlay has to leave the context.
+It is now portalled to `document.body`. **Any overlay rendered inside the hero,
+or inside anything sticky/transformed/filtered, needs the same treatment.**
+
 **Google Maps is the wrong map default here.** The church is in Changchun and
 Google Maps does not work in mainland China. `MapLink` sends iOS to `maps://`
 (Apple Maps works there, on Amap data), Android to `geo:` so the phone offers

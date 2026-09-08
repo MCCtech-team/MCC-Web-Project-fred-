@@ -43,7 +43,8 @@ components/
   attendance/             AttendancePanel
   PublicLayout.tsx        PublicShell, PageHero, LogoPlate, PublicFooter,
                           SectionIntro, ContentCard
-  HeroExperience.tsx      HeroBackdrop, HeroMenu, HeroNav (HeroNav is dead)
+  HeroExperience.tsx      HeroBackdrop, HeroMenu (portalled to body), HeroNav
+                          (HeroNav is dead code)
   FloatingChat.tsx        draggable Q&A launcher
   ChurchSocials.tsx       brand-coloured social icon row
   MapLink.tsx             opens the address in the device's own map app

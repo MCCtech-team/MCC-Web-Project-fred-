@@ -1,8 +1,9 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, HeartHandshake, MapPin, MessageCircle, X } from "lucide-react";
+import { HeartHandshake, MapPin, MessageCircle, X } from "lucide-react";
 import { PointerEvent, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 const menuItems = [
   { label: "Home", href: "/", detail: "Return to the cinematic welcome." },
@@ -115,9 +116,13 @@ export function HeroNav() {
 export function HeroMenu() {
   const prefersReducedMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(menuItems[1]);
+  const [mounted, setMounted] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
+
+  // document does not exist while rendering on the server, so the portal can
+  // only be created after mount.
+  useEffect(() => setMounted(true), []);
 
   /**
    * Lock the page while the menu is open.
@@ -167,83 +172,78 @@ export function HeroMenu() {
         <span className="font-sans-ui text-xs uppercase tracking-[0.14em] md:text-sm">Menu</span>
       </button>
 
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Navigation"
-            onClick={() => setOpen(false)}
-            // overscroll-contain is the part that stops a scroll reaching the end
-            // of the panel from chaining into the page behind it. items-start
-            // rather than centred so a panel taller than the phone can scroll
-            // instead of being clipped at both ends.
-            className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain bg-charcoal/70 px-4 py-6 backdrop-blur-xl"
-            initial={prefersReducedMotion ? false : { opacity: 0 }}
-            animate={prefersReducedMotion ? undefined : { opacity: 1 }}
-            exit={prefersReducedMotion ? undefined : { opacity: 0 }}
-            transition={{ duration: 0.2 }}
-          >
+      {/* Portalled to <body>.
+          The hero section is position: sticky on mobile, and a sticky element
+          creates a stacking context -- so this overlay's z-50 was scoped inside
+          it. The .scrolls-over-hero wrapper is a sibling of the hero at
+          z-index: 10, which beat the hero's own auto, and the page painted on
+          top of the open menu. A portal lifts the overlay out of that context
+          entirely. */}
+      {mounted &&
+        createPortal(
+        <AnimatePresence initial={false}>
+          {open && (
             <motion.div
-              ref={panelRef}
-              onClick={(event) => event.stopPropagation()}
-              className="my-auto w-full max-w-lg rounded-[2rem] bg-[linear-gradient(145deg,rgba(255,250,239,0.94),rgba(227,209,171,0.9))] p-4 text-ink shadow-[0_26px_90px_rgba(0,0,0,0.38)]"
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 18, scale: 0.98 }}
-              animate={prefersReducedMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
-              exit={prefersReducedMotion ? undefined : { opacity: 0, y: 10, scale: 0.98 }}
-              transition={{ type: "spring", duration: 0.3, bounce: 0 }}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Navigation"
+              onClick={() => setOpen(false)}
+              // overscroll-contain is the part that stops a scroll reaching the end
+              // of the panel from chaining into the page behind it. items-start
+              // rather than centred so a panel taller than the phone can scroll
+              // instead of being clipped at both ends.
+              className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain bg-charcoal/70 px-4 py-6 backdrop-blur-xl"
+              initial={prefersReducedMotion ? false : { opacity: 0 }}
+              animate={prefersReducedMotion ? undefined : { opacity: 1 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+              transition={{ duration: 0.2 }}
             >
-              <div className="flex items-center justify-between gap-4 px-2 pb-3">
-                <div>
-                  <p className="font-sans-ui text-xs font-black uppercase tracking-[0.2em] text-cedar">MCC</p>
-                  <p className="mt-1 text-2xl font-black">Go where you need.</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  className="focus-ring grid h-11 w-11 place-items-center rounded-full bg-charcoal text-white transition-transform duration-200 hover:scale-105 active:scale-[0.96]"
-                  aria-label="Close navigation menu"
-                >
-                  <X size={18} aria-hidden="true" />
-                </button>
-              </div>
-              <div className="grid gap-3 md:grid-cols-[1fr_0.85fr]">
-                <div className="grid gap-2">
-                {menuItems.map((item, index) => (
-                  <motion.a
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setOpen(false)}
-                    onMouseEnter={() => setActive(item)}
-                    onFocus={() => setActive(item)}
-                    className="focus-ring flex min-h-12 items-center justify-between rounded-[1.35rem] bg-white/56 px-4 text-left font-sans-ui font-bold text-charcoal shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] transition-[background-color,transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.82),0_10px_28px_rgba(33,29,22,0.11)] active:scale-[0.96]"
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-                    animate={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
-                    transition={{ duration: 0.24, delay: index * 0.035 }}
-                  >
-                    <span>{item.label}</span>
-                    <span className="tabular-nums text-sm text-brass">{String(index + 1).padStart(2, "0")}</span>
-                  </motion.a>
-                ))}
-                </div>
-                <motion.div
-                  className="hidden min-h-full rounded-[1.45rem] bg-charcoal p-5 text-left text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] md:block"
-                  initial={false}
-                  animate={prefersReducedMotion ? undefined : { opacity: 1, x: 0 }}
-                  transition={{ type: "spring", duration: 0.28, bounce: 0 }}
-                >
-                  <p className="text-xs font-black uppercase tracking-[0.2em] text-brass">Preview</p>
-                  <h3 className="mt-3 text-3xl font-black">{active.label}</h3>
-                  <p className="mt-3 font-sans-ui text-sm leading-6 text-white/70">{active.detail}</p>
-                  <div className="mt-6 flex items-center gap-2 font-sans-ui text-sm font-bold text-brass">
-                    Open section <ArrowUpRight size={16} aria-hidden="true" />
+              <motion.div
+                ref={panelRef}
+                onClick={(event) => event.stopPropagation()}
+                className="my-auto w-full max-w-lg rounded-[2rem] bg-[linear-gradient(145deg,rgba(255,250,239,0.94),rgba(227,209,171,0.9))] p-4 text-ink shadow-[0_26px_90px_rgba(0,0,0,0.38)]"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 18, scale: 0.98 }}
+                animate={prefersReducedMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, y: 10, scale: 0.98 }}
+                transition={{ type: "spring", duration: 0.3, bounce: 0 }}
+              >
+                <div className="flex items-center justify-between gap-4 px-2 pb-3">
+                  <div>
+                    <p className="font-sans-ui text-xs font-black uppercase tracking-[0.2em] text-cedar">MCC</p>
+                    <p className="mt-1 text-2xl font-black">Go where you need.</p>
                   </div>
-                </motion.div>
-              </div>
+                  <button
+                    type="button"
+                    onClick={() => setOpen(false)}
+                    className="focus-ring grid h-11 w-11 place-items-center rounded-full bg-charcoal text-white transition-transform duration-200 hover:scale-105 active:scale-[0.96]"
+                    aria-label="Close navigation menu"
+                  >
+                    <X size={18} aria-hidden="true" />
+                  </button>
+                </div>
+                <div className="grid gap-2">
+                  {menuItems.map((item, index) => (
+                    <motion.a
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setOpen(false)}
+                      className="focus-ring flex min-h-12 items-center justify-between rounded-[1.35rem] bg-white/56 px-4 text-left font-sans-ui font-bold text-charcoal shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] transition-[background-color,transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.82),0_10px_28px_rgba(33,29,22,0.11)] active:scale-[0.96]"
+                      initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                      animate={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
+                      transition={{ duration: 0.24, delay: index * 0.035 }}
+                    >
+                      <span>{item.label}</span>
+                      <span className="tabular-nums text-sm text-brass">{String(index + 1).padStart(2, "0")}</span>
+                    </motion.a>
+                  ))}
+                </div>
+              </motion.div>
             </motion.div>
-          </motion.div>
+          )}
+        </AnimatePresence>
+,
+          document.body
         )}
-      </AnimatePresence>
     </div>
   );
 }

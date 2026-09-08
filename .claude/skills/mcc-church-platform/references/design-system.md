@@ -105,6 +105,11 @@ spend seconds fading in).
 | Back `<` | bottom-left | Fades after 2s idle; wakes on scroll/pointer/touch/key; never fades while focused |
 | Back to top | bottom-right | Appears after scrolling |
 
+**Portal any overlay to `document.body`.** `position: sticky`, `transform`,
+`filter` and `backdrop-filter` all create stacking contexts, so a `fixed z-50`
+overlay rendered inside one is trapped in it and can be painted over by an
+ordinary sibling with a lower z-index. `HeroMenu` hit exactly this.
+
 **Any overlay must lock the page beneath it.** Save `document.body.style.overflow`,
 set `hidden`, restore the saved value on cleanup, and give the overlay
 `overflow-y-auto overscroll-contain` with `items-start` (not centred) so a panel

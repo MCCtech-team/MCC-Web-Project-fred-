@@ -114,7 +114,9 @@ Two things live outside the repository and cannot be rebuilt from it:
 
 ---
 
-**Last verified:** 2026-09-07, against the menu/map/first-timer fix. Adds
+**Last verified:** 2026-09-09. The nav menu now shows only its links (the
+hover-preview column is gone) and is portalled to `document.body`.
+Prior entry: 2026-09-07, the menu/map/first-timer fix. Adds
 `components/MapLink.tsx`; `HeroMenu` gained the standard overlay scroll lock;
 the first-timer form now derives `preferredContactMethod` instead of asking.
 Prior baseline: commit `19045cc` ("Remove Mosaic Live from the product"). Verified: 17 pages, 30 API routes, 42 components, 22 lib modules,
