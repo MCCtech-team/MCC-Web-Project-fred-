@@ -36,21 +36,26 @@ export type PaymentAction = {
 };
 
 /**
- * WeChat's own scanner.
+ * Open WeChat. Nothing more, because nothing more works.
  *
- * `weixin://` is a scheme WeChat registers; `wxp://` is NOT. That distinction is
- * the entire bug in the first version of this: the QR's payload is a
- * `wxp://f2f0...` face-to-face code, which is the string WeChat's scanner
- * expects to READ. It is not a URL any phone knows how to open, so tapping it
- * did nothing at all while Alipay -- whose payload happens to be a genuine
- * `https://qr.alipay.com/...` URL -- worked first time.
+ * Three things were tried here, in order, and the first two failed on a real
+ * phone:
+ *
+ * 1. `wxp://f2f0...`, the QR's own payload. Inert -- that string is what
+ *    WeChat's scanner expects to READ, not a URL any phone registers a handler
+ *    for. Alipay worked first time only because its payload happens to be a
+ *    genuine `https://qr.alipay.com/...` link.
+ * 2. `weixin://dl/scan`, widely cited as opening the scanner. WeChat opens and
+ *    then shows its own "Sorry, this page is not available" error, which reads
+ *    to the giver as the church's code being broken -- worse than no button.
+ * 3. Bare `weixin://`. No path to fail to resolve, so the app simply opens.
  *
  * There is no external deep link to a personal WeChat receive code. Tencent
- * does not offer one; payment links that originate outside WeChat are
- * restricted on purpose. `dl/scan` opens the scanner, which is one tap from the
- * album, and that is the shortest honest route from this page to paying.
+ * restricts payment links originating outside WeChat on purpose, and no scheme
+ * gets around it. The long press on the code is what actually completes a
+ * payment; this button only saves the giver from finding WeChat themselves.
  */
-const WECHAT_SCANNER = "weixin://dl/scan";
+const WECHAT_APP = "weixin://";
 
 /**
  * How to hand one code off to its app.
@@ -82,14 +87,13 @@ export function paymentAction(
       return { href: stored, cta: "Tap to open WeChat", note: "" };
     }
     return {
-      href: WECHAT_SCANNER,
+      href: WECHAT_APP,
       cta: "Open WeChat",
-      // Deliberately short. The full instruction ("choose Extract QR code, or
-      // save it and pick it from Album in the scanner") is accurate but ran to
-      // five lines in a card 166px wide and buried the button under it. "Extract
-      // or save" covers both cases -- inside WeChat's browser a long press
-      // offers the first, everywhere else the second.
-      note: "Press and hold the code to extract or save it."
+      // Ordered the way it has to be done: save the code FIRST, because the
+      // album is where WeChat's scanner will look for it. Kept short -- the
+      // fully spelled-out version ran to five lines in a card 166px wide and
+      // buried the button underneath it.
+      note: "Press and hold the code to save it, then use Scan › Album in WeChat."
     };
   }
 

@@ -109,8 +109,16 @@ test.describe("kiosk check-in", () => {
     await page.getByRole("dialog").getByRole("button", { name: "Yes, check me in" }).click();
     await expect(page.getByRole("heading", { name: "You're checked in" })).toBeVisible();
 
-    const [first] = await recordsForMember(client, frederick.id);
-    const [second] = await recordsForMember(client, frederica.id);
+    // Asserted before they are dereferenced. Without this a missing row throws
+    // "Cannot read properties of undefined (reading 'session_id')", which says
+    // nothing about which of the two people failed to check in.
+    const firstRows = await recordsForMember(client, frederick.id);
+    const secondRows = await recordsForMember(client, frederica.id);
+    expect(firstRows, "the first member has no attendance row").toHaveLength(1);
+    expect(secondRows, "the second member has no attendance row").toHaveLength(1);
+
+    const [first] = firstRows;
+    const [second] = secondRows;
     expect(String(second.session_id)).toBe(String(first.session_id));
 
     // Both fixtures are in the same gathering, and neither displaced the other.

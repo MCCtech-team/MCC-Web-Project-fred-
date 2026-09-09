@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BackToHome } from "@/components/BackToHome";
 import { KioskCheckIn } from "@/components/attendance/KioskCheckIn";
 import { getCheckInToken, getOfferingPaymentLinks } from "@/lib/attendance";
 import { CHURCH_SHORT_NAME } from "@/lib/churchLinks";
@@ -61,6 +62,10 @@ export default async function CheckInPage() {
         ) : (
           <KioskCheckIn token={token} payment={payment} />
         )}
+
+        {/* This page has no header and no nav, and the tab was usually opened by
+            a camera, so there is no history to go back to either. */}
+        <BackToHome className="pb-2" />
       </div>
     </main>
   );
