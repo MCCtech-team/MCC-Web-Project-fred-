@@ -262,43 +262,8 @@ export default async function HomePage() {
                 (affirmation || showAttendance ? 1 : 0) + givingCards.length >= 3 ? "md:grid-cols-3" : "md:grid-cols-2"
               }`}
             >
-              {(affirmation || showAttendance) && (
-                <Reveal delay={0.08}>
-                  <FeatureBlock
-                    icon={<HeartHandshake size={20} />}
-                    title={affirmation?.monthlyTheme?.trim() || "This week"}
-                    text={affirmation?.weeklyAffirmation || ""}
-                  >
-                    {/* The check-in code lives here rather than in a band of its
-                        own, which the church could not find. Laid out like the
-                        offering cards beside it: words first, code underneath.
-
-                        Wrapped in a link because roughly nine in ten visitors
-                        are reading this ON a phone and cannot scan their own
-                        screen -- a code with no tappable path would be useless
-                        to almost everyone who sees it. */}
-                    {showAttendance && (
-                      <a
-                        href="/checkin"
-                        className="focus-ring mt-4 block w-full max-w-[13rem] transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
-                      >
-                        <GeneratedQrCode
-                          value="/checkin"
-                          label={`${CHURCH_SHORT_NAME} attendance check-in QR`}
-                          size={208}
-                          className="w-full rounded-2xl bg-white object-contain p-2"
-                        />
-                        <span className="font-sans-ui mt-3 block text-sm font-bold text-cedar">
-                          Scan or tap to check in
-                        </span>
-                      </a>
-                    )}
-                  </FeatureBlock>
-                </Reveal>
-              )}
-
               {givingCards.map((qr, index) => (
-                <Reveal key={qr.id} delay={0.12 + index * 0.05}>
+                <Reveal key={qr.id} delay={0.08 + index * 0.05}>
                   <LiftCard className="surface-panel card-fixed h-full p-5 md:p-6">
                     <div className="mb-3 grid h-10 w-10 place-items-center rounded-2xl bg-charcoal text-brass md:mb-4 md:h-12 md:w-12">
                       <QrCode size={20} aria-hidden="true" />
@@ -324,6 +289,49 @@ export default async function HomePage() {
                   </LiftCard>
                 </Reveal>
               ))}
+
+              {/* Last in the DOM so that on a phone the two offering codes pair
+                  off in the first row and this drops beneath them, full width --
+                  .grid-center-orphan keys off :last-child:nth-child(odd), which
+                  is DOM order, not visual order.
+
+                  md:order-first puts it back at the head of the desktop row, so
+                  the three-across arrangement above the breakpoint is exactly
+                  what it was. */}
+              {(affirmation || showAttendance) && (
+                <Reveal delay={0.18} className="md:order-first">
+                  <FeatureBlock
+                    icon={<HeartHandshake size={20} />}
+                    title={affirmation?.monthlyTheme?.trim() || "This week"}
+                    text={affirmation?.weeklyAffirmation || ""}
+                  >
+                    {/* The check-in code lives here rather than in a band of its
+                        own, which the church could not find. Laid out like the
+                        offering cards: words first, code underneath.
+
+                        Wrapped in a link because roughly nine in ten visitors
+                        are reading this ON a phone and cannot scan their own
+                        screen -- a code with no tappable path would be useless
+                        to almost everyone who sees it. */}
+                    {showAttendance && (
+                      <a
+                        href="/checkin"
+                        className="focus-ring mt-4 block w-full max-w-[13rem] transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
+                      >
+                        <GeneratedQrCode
+                          value="/checkin"
+                          label={`${CHURCH_SHORT_NAME} attendance check-in QR`}
+                          size={208}
+                          className="w-full rounded-2xl bg-white object-contain p-2"
+                        />
+                        <span className="font-sans-ui mt-3 block text-sm font-bold text-cedar">
+                          Scan or tap to check in
+                        </span>
+                      </a>
+                    )}
+                  </FeatureBlock>
+                </Reveal>
+              )}
             </div>
           )}
         </div>

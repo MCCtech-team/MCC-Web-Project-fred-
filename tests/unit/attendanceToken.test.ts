@@ -51,16 +51,37 @@ describe("member handles", () => {
     expect(verifyMemberHandle(signMemberHandle(MEMBER, SESSION, tenMinutesAgo), SESSION)).toBe(MEMBER);
   });
 
+  /**
+   * Tamper with the BYTES, not with the base64 text.
+   *
+   * These used to flip the last base64url character. That is not reliably a
+   * change at all: a 16-byte auth tag encodes to 22 characters and the final
+   * one carries only two significant bits, so several different characters
+   * decode to the identical buffer. Measured at 24% -- roughly one run in four
+   * "tampered" with nothing, verification correctly succeeded, and the test
+   * failed for a reason that had nothing to do with the code under test.
+   */
+  function flipByte(part: string, index = 0) {
+    const bytes = Buffer.from(part, "base64url");
+    bytes[index] ^= 0xff;
+    return bytes.toString("base64url");
+  }
+
   it("refuses a tampered auth tag", () => {
     const [iv, tag, payload] = signMemberHandle(MEMBER, SESSION).split(".");
-    const flipped = tag.slice(0, -1) + (tag.endsWith("A") ? "B" : "A");
-    expect(verifyMemberHandle(`${iv}.${flipped}.${payload}`, SESSION)).toBeNull();
+    expect(verifyMemberHandle(`${iv}.${flipByte(tag)}.${payload}`, SESSION)).toBeNull();
   });
 
   it("refuses a tampered ciphertext", () => {
     const [iv, tag, payload] = signMemberHandle(MEMBER, SESSION).split(".");
-    const flipped = payload.slice(0, -1) + (payload.endsWith("A") ? "B" : "A");
-    expect(verifyMemberHandle(`${iv}.${tag}.${flipped}`, SESSION)).toBeNull();
+    expect(verifyMemberHandle(`${iv}.${tag}.${flipByte(payload)}`, SESSION)).toBeNull();
+  });
+
+  it("tampering actually changes the bytes", () => {
+    // Guards the guard: if flipByte ever became a no-op the two tests above
+    // would pass while asserting nothing.
+    const [, tag] = signMemberHandle(MEMBER, SESSION).split(".");
+    expect(Buffer.from(flipByte(tag), "base64url").equals(Buffer.from(tag, "base64url"))).toBe(false);
   });
 
   it("refuses a swapped nonce", () => {

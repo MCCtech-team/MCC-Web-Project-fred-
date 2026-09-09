@@ -38,7 +38,14 @@ full-width white section between Departments and Connect — present in the HTML
 verified in production, and still invisible to the church, because it read as
 page furniture rather than content. It now sits on the weekly-affirmation card
 in the same three-across row as the offering codes, with the same shape: words
-first, code underneath. It is a link as well as a code: roughly nine in ten
+first, code underneath.
+
+On a phone that card is **last in the DOM**, so the two offering codes pair off
+in the first row and the check-in card drops beneath them at full width --
+`.grid-center-orphan` keys off `:last-child:nth-child(odd)`, which is DOM order,
+not visual order. `md:order-first` puts it back at the head of the desktop row,
+so the three-across arrangement above the breakpoint is unchanged. Reordering
+the DOM alone would have silently reordered desktop too. It is a link as well as a code: roughly nine in ten
 visitors are reading the page ON a phone and cannot scan their own screen.
 
 ## Bugs whose cause was not the obvious one
