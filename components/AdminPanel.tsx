@@ -15,6 +15,7 @@ import { AdminTabProvider } from "./admin/AdminTabContext";
 import { BiblePlanTab, DepartmentsTab, EventsTab, GivingTab, ResourcesTab, SiteContentTab } from "./admin/ContentTabs";
 import {
   actionLabel,
+  Checkbox,
   CopyButton,
   EditableList,
   Field,
@@ -597,7 +598,12 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
           <form onSubmit={(event) => saveForm(event, "settings", undefined, (values) => ({
             ...values,
             showFirstTimerOnHomepage: values.showFirstTimerOnHomepage === "true",
-            showAttendanceOnHomepage: values.showAttendanceOnHomepage === "true"
+            // Set unconditionally, and NOT by spreading `...values`. An
+            // unchecked box is absent from FormData, and the settings writer
+            // merges over the stored blob -- so an absent key would leave the
+            // old `true` in place and unticking the box would report success
+            // while changing nothing.
+            showAttendanceOnHomepage: values.showAttendanceOnHomepage === "on"
           }))} className="glass-panel rounded-3xl p-5">
             <Field name="churchName" label="Church name" defaultValue={db.settings.churchName} />
             <Field name="tagline" label="Tagline" defaultValue={db.settings.tagline} />
@@ -612,7 +618,12 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
             <Field name="homepageFirstTimerFormId" label="Homepage first-timer form ID" defaultValue={db.settings.homepageFirstTimerFormId || ""} />
             <SelectField name="showFirstTimerOnHomepage" label="Show first-timer form on homepage" defaultValue={String(db.settings.showFirstTimerOnHomepage ?? true)} options={["true", "false"]} />
             <Field name="homepageAttendanceSessionId" label="Homepage attendance session ID" defaultValue={db.settings.homepageAttendanceSessionId || ""} />
-            <SelectField name="showAttendanceOnHomepage" label="Show attendance on homepage" defaultValue={String(db.settings.showAttendanceOnHomepage ?? true)} options={["true", "false"]} />
+            <Checkbox
+              name="showAttendanceOnHomepage"
+              label="Attendance Tracking QR code"
+              hint="Shows the check-in QR under the weekly affirmation on the homepage. Unticked, that card reads as text only."
+              defaultChecked={db.settings.showAttendanceOnHomepage !== false}
+            />
             <SaveButton phase={getActionPhase("save", "settings")} />
           </form>
         )}

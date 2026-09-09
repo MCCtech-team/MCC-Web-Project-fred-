@@ -1,5 +1,22 @@
 # Design system
 
+## Admin form primitives — `components/admin/fields.tsx`
+
+`Field`, `TextArea`, `Select`/`SelectField`, `StatusSelect`, `Checkbox`,
+`SaveButton`, `CopyButton`, `EditableList`, `FormHeader`.
+
+All uncontrolled: `name` + `defaultValue` (or `defaultChecked`), read back with
+`formValues()` on submit. Labels stack above their control, **except `Checkbox`**,
+whose label sits beside the box — a full-width tick under a caption reads as a
+stray mark.
+
+> **A checkbox needs help to save an "off".** `formValues()` builds from
+> `FormData`, and an unchecked box is absent from it entirely. The settings
+> writer merges over the stored blob, so an absent key leaves the old `true`
+> in place: ticking would save, unticking would report success and change
+> nothing. The form's submit transform must set the key unconditionally
+> (`values.thing === "on"`), never rely on `...values`.
+
 ## Tokens — `tailwind.config.ts`
 
 ```

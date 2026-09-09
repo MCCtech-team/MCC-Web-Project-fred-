@@ -171,7 +171,14 @@ Not reproducible from the repo. A rebuild needs these rows created by hand:
   `serviceTimes`, `location`, `locationAddress`, `locationAddressZh`, `mission`,
   `vision`, `telegramChannel`, `whatsappGroup`, homepage toggles, and
   `attendanceCheckInToken` (minted on first use; rotating it invalidates the
-  printed poster's API access).
+  printed poster's API access), and `showAttendanceOnHomepage` — the
+  **Attendance Tracking QR code** checkbox, which shows or hides the check-in QR
+  beneath the weekly affirmation on the homepage. Absent means shown; only an
+  explicit `false` hides it.
+
+> `homepageAttendanceSessionId` is dead. Sessions open themselves now and
+> nothing reads that id. Still rendered in the Settings form; left deliberately
+> rather than removed unasked.
 - **`departments`**, **`bible_plan`**, **`payment_qr_settings`** — church data.
 
 > **`payment_qr_settings` is narrower than its TypeScript type.** `PaymentQrSetting`

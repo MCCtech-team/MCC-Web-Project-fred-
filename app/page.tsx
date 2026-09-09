@@ -147,30 +147,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {showAttendance && (
-        <section id="attendance" className="bg-ivory px-4 py-16 md:px-6">
-          <div className="mx-auto grid max-w-7xl gap-8 rounded-[2rem] bg-white p-6 shadow-soft md:grid-cols-[220px_1fr_auto] md:items-center md:p-8">
-            <div className="grid place-items-center">
-              {/* A path, not a URL. This used to be a literal *.vercel.app
-                  address, so every code scanned in the building opened whatever
-                  was deployed there rather than the site the person was on. */}
-              <GeneratedQrCode value="/checkin" label={`${CHURCH_SHORT_NAME} attendance check-in QR`} size={200} />
-            </div>
-            <div>
-              <p className="font-sans-ui text-sm font-black uppercase tracking-[0.18em] text-cedar">Attendance Check-In</p>
-              <h2 className="mt-3 text-4xl font-black text-ink">Let us know you&rsquo;re here</h2>
-              <p className="font-sans-ui mt-3 leading-7 text-stone">
-                Scan the code, type two letters of your name, and tap it. No account, no password, nothing to install.
-              </p>
-              <p className="font-sans-ui mt-2 text-sm font-semibold text-ink/60">This is the same code displayed at the service.</p>
-            </div>
-            <a href="/checkin" className="focus-ring inline-flex min-h-11 items-center justify-center rounded-full bg-moss px-5 font-sans-ui font-bold text-white transition-[transform,background-color] duration-200 hover:bg-cedar active:scale-[0.96]">
-              Open Check-In
-            </a>
-          </div>
-        </section>
-      )}
-
       <section id="connect" className="bg-ivory px-4 py-12 md:py-20 md:px-6">
         <div className="mx-auto max-w-7xl">
           <Reveal>
@@ -279,20 +255,45 @@ export default async function HomePage() {
             </div>
           </Reveal>
 
-          {(affirmation || givingCards.length > 0) && (
+          {(affirmation || showAttendance || givingCards.length > 0) && (
             <div
               id="giving"
               className={`grid-center-orphan grid grid-cols-2 gap-3 md:gap-4 ${
-                (affirmation ? 1 : 0) + givingCards.length >= 3 ? "md:grid-cols-3" : "md:grid-cols-2"
+                (affirmation || showAttendance ? 1 : 0) + givingCards.length >= 3 ? "md:grid-cols-3" : "md:grid-cols-2"
               }`}
             >
-              {affirmation && (
+              {(affirmation || showAttendance) && (
                 <Reveal delay={0.08}>
                   <FeatureBlock
                     icon={<HeartHandshake size={20} />}
-                    title={affirmation.monthlyTheme?.trim() || "This week"}
-                    text={affirmation.weeklyAffirmation}
-                  />
+                    title={affirmation?.monthlyTheme?.trim() || "This week"}
+                    text={affirmation?.weeklyAffirmation || ""}
+                  >
+                    {/* The check-in code lives here rather than in a band of its
+                        own, which the church could not find. Laid out like the
+                        offering cards beside it: words first, code underneath.
+
+                        Wrapped in a link because roughly nine in ten visitors
+                        are reading this ON a phone and cannot scan their own
+                        screen -- a code with no tappable path would be useless
+                        to almost everyone who sees it. */}
+                    {showAttendance && (
+                      <a
+                        href="/checkin"
+                        className="focus-ring mt-4 block w-full max-w-[13rem] transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
+                      >
+                        <GeneratedQrCode
+                          value="/checkin"
+                          label={`${CHURCH_SHORT_NAME} attendance check-in QR`}
+                          size={208}
+                          className="w-full rounded-2xl bg-white object-contain p-2"
+                        />
+                        <span className="font-sans-ui mt-3 block text-sm font-bold text-cedar">
+                          Scan or tap to check in
+                        </span>
+                      </a>
+                    )}
+                  </FeatureBlock>
                 </Reveal>
               )}
 
@@ -432,7 +433,11 @@ function Rhythm({ icon, label, value, children }: { icon: React.ReactNode; label
 }
 
 /** Matches the Giving card beside it: boxed icon, then title and body. */
-function FeatureBlock({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
+/**
+ * `children` render below the text, the way the offering cards put their QR
+ * under their instructions. Omit them and the card is exactly what it was.
+ */
+function FeatureBlock({ icon, title, text, children }: { icon: React.ReactNode; title: string; text: string; children?: React.ReactNode }) {
   return (
     <LiftCard className="surface-panel card-fixed h-full p-5 md:p-6">
       <div className="mb-3 grid h-10 w-10 place-items-center rounded-2xl bg-charcoal text-brass md:mb-4 md:h-12 md:w-12">
@@ -440,7 +445,8 @@ function FeatureBlock({ icon, title, text }: { icon: React.ReactNode; title: str
       </div>
       <p className="font-sans-ui text-xs font-bold uppercase tracking-[0.16em] text-cedar">This week</p>
       <h3 className="mt-1 text-base font-black leading-tight md:text-2xl md:leading-tight">{title}</h3>
-      <p className="font-sans-ui mt-2 text-sm leading-6 text-stone md:mt-3 md:text-base md:leading-7">{text}</p>
+      {text && <p className="font-sans-ui mt-2 text-sm leading-6 text-stone md:mt-3 md:text-base md:leading-7">{text}</p>}
+      {children}
     </LiftCard>
   );
 }

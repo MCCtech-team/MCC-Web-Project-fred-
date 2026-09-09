@@ -33,6 +33,14 @@ rewrote the contact confirmation, and dropped the Q&A prompt's `ai_chat_intro`
 binding. None was asked for; all reverted to name-swap-only. **When asked to
 change two things, change two things.**
 
+**The check-in QR in a band of its own could not be found.** It shipped as a
+full-width white section between Departments and Connect — present in the HTML,
+verified in production, and still invisible to the church, because it read as
+page furniture rather than content. It now sits on the weekly-affirmation card
+in the same three-across row as the offering codes, with the same shape: words
+first, code underneath. It is a link as well as a code: roughly nine in ten
+visitors are reading the page ON a phone and cannot scan their own screen.
+
 ## Bugs whose cause was not the obvious one
 
 **"Platform isn't clickable."** Not broken. It is an `<h3>` styled in the *same

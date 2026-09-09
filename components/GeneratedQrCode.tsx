@@ -3,7 +3,23 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 
-export function GeneratedQrCode({ value, label, size = 180 }: { value: string; label: string; size?: number }) {
+/**
+ * `className` overrides the default box so a caller can make the code fluid --
+ * the offering cards render their QR as `w-full max-w-[13rem]`, and the
+ * attendance code sits beside them and has to match. `size` still drives the
+ * rendered resolution; the class controls the displayed size.
+ */
+export function GeneratedQrCode({
+  value,
+  label,
+  size = 180,
+  className = "rounded-xl bg-white p-2"
+}: {
+  value: string;
+  label: string;
+  size?: number;
+  className?: string;
+}) {
   const [dataUrl, setDataUrl] = useState("");
 
   useEffect(() => {
@@ -34,7 +50,7 @@ export function GeneratedQrCode({ value, label, size = 180 }: { value: string; l
     return <div className="grid place-items-center rounded-xl bg-white p-3 text-xs font-bold text-ink/55" style={{ width: size, height: size }}>Generating QR...</div>;
   }
 
-  return <img src={dataUrl} alt={label} width={size} height={size} className="rounded-xl bg-white p-2" />;
+  return <img src={dataUrl} alt={label} width={size} height={size} className={className} />;
 }
 
 export function downloadQrImage(value: string, filename: string) {

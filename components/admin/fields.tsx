@@ -110,6 +110,50 @@ export function Field({
   );
 }
 
+/**
+ * A boolean the admin actually ticks.
+ *
+ * Every other boolean in this panel is a select of "true"/"false", which reads
+ * as a setting you configure rather than one you switch. This is for the ones
+ * that are plainly on or off.
+ *
+ * The label sits BESIDE the box, not above it -- the other primitives stack
+ * because their controls are full width, and a checkbox that did the same would
+ * read as a stray tick floating under a caption.
+ *
+ * Uncontrolled, like the rest, and read back by formValues() on submit. Note
+ * what that means: an unchecked box is ABSENT from FormData entirely, so the
+ * form's submit transform has to set the key unconditionally
+ * (`values.thing === "on"`). A transform that only spreads `...values` would
+ * save a tick and silently ignore an untick.
+ */
+export function Checkbox({
+  name,
+  label,
+  defaultChecked,
+  hint
+}: {
+  name: string;
+  label: string;
+  defaultChecked: boolean;
+  hint?: string;
+}) {
+  return (
+    <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold text-ink/70">
+      <input
+        type="checkbox"
+        name={name}
+        defaultChecked={defaultChecked}
+        className="focus-ring h-5 w-5 shrink-0 cursor-pointer rounded-md border border-moss/30 accent-moss"
+      />
+      <span>
+        {label}
+        {hint && <span className="mt-0.5 block text-xs font-normal text-ink/50">{hint}</span>}
+      </span>
+    </label>
+  );
+}
+
 export function TextArea({ name, label, defaultValue }: { name: string; label: string; defaultValue: string }) {
   return (
     <label className={labelText}>

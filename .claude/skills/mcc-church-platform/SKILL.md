@@ -121,7 +121,11 @@ Two things live outside the repository and cannot be rebuilt from it:
 
 ---
 
-**Last verified:** 2026-09-09 (attendance kiosk). Adds the permanent check-in QR
+**Last verified:** 2026-09-10. The homepage check-in QR moved out of its own
+full-width band and onto the weekly-affirmation card, laid out like the offering
+cards (words, then code), behind an **Attendance Tracking QR code** checkbox in
+Settings. Adds the admin `Checkbox` primitive.
+Prior entry: 2026-09-09 (attendance kiosk). Adds the permanent check-in QR
 (`/checkin`), rolling four-hour sessions that open and close themselves, masked
 fuzzy search, admin rename/split/merge, a server-side CSV export, and the first
 test suite in this repo. `lib/attendanceToken.ts` now encrypts rather than
