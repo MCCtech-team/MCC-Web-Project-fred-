@@ -3,7 +3,11 @@
 import { FormEvent, KeyboardEvent, useCallback, useEffect, useId, useRef, useState } from "react";
 import { CheckCircle2, Loader2, Search, X } from "lucide-react";
 import type { MaskedPerson } from "@/lib/mask";
+import { paymentAppLink, paymentLinkIsBestEffort, paymentMethodLabel } from "@/lib/paymentLinks";
 import type { PaymentQrSetting } from "@/lib/types";
+
+/** Just the two links the offering codes need, not the whole settings blob. */
+export type PaymentSettings = { alipayPaymentUrl?: string; wechatPaymentUrl?: string };
 
 /**
  * The check-in kiosk.
@@ -20,7 +24,7 @@ import type { PaymentQrSetting } from "@/lib/types";
 
 type Phase = "search" | "confirming" | "saving" | "done";
 
-export function KioskCheckIn({ token }: { token: string }) {
+export function KioskCheckIn({ token, payment }: { token: string; payment: PaymentSettings }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<MaskedPerson[]>([]);
   const [searching, setSearching] = useState(false);
@@ -97,8 +101,14 @@ export function KioskCheckIn({ token }: { token: string }) {
   // house pattern for an overlay here (AdminSidebar, members/Modal, HeroMenu):
   // without the lock a touch that misses the dialog scrolls the document
   // underneath, which reads as the dialog having drifted.
+  //
+  // ONLY while the dialog is actually on screen. This used to run for every
+  // phase except "search", which included "done" -- so the moment someone
+  // checked in, the page froze with the offering codes below it unreachable and
+  // no dialog left to explain why. A scroll lock has to be tied to the thing
+  // being locked behind, not to "not the first screen".
   useEffect(() => {
-    if (phase === "search") return;
+    if (phase !== "confirming" && phase !== "saving") return;
     const onKey = (event: globalThis.KeyboardEvent) => {
       if (event.key === "Escape") cancel();
     };
@@ -153,6 +163,9 @@ export function KioskCheckIn({ token }: { token: string }) {
     }
   }
 
+  /** Resets to a blank search. Currently only reachable by restoring the
+   *  parked "Check someone else in" button on the done screen. */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   function startOver() {
     setChosen(null);
     setQuery("");
@@ -188,15 +201,20 @@ export function KioskCheckIn({ token }: { token: string }) {
           <CheckCircle2 className="mx-auto h-14 w-14 text-moss" aria-hidden />
           <h2 className="text-2xl font-black text-ink">{duplicate ? "Already checked in" : "You're checked in"}</h2>
           <p className="font-sans-ui text-sm font-semibold text-ink/70" role="status">{message}</p>
-          <button
-            type="button"
-            onClick={startOver}
-            className="focus-ring mx-auto mt-2 inline-flex min-h-12 items-center justify-center rounded-full bg-ink px-6 font-sans-ui text-sm font-black text-white transition-[background-color,transform] duration-200 hover:bg-moss active:scale-[0.97]"
-          >
-            Check someone else in
-          </button>
+          {/* "Check someone else in" is parked, not deleted -- the church asked
+              for it off the screen for now. startOver() below is what it called;
+              restore this block to bring it back.
+
+              <button
+                type="button"
+                onClick={startOver}
+                className="focus-ring mx-auto mt-2 inline-flex min-h-12 items-center justify-center rounded-full bg-ink px-6 font-sans-ui text-sm font-black text-white transition-[background-color,transform] duration-200 hover:bg-moss active:scale-[0.97]"
+              >
+                Check someone else in
+              </button>
+          */}
         </div>
-        {offering.length > 0 && <OfferingCodes settings={offering} />}
+        {offering.length > 0 && <OfferingCodes settings={offering} payment={payment} />}
       </div>
     );
   }
@@ -436,29 +454,62 @@ function FirstTimerFallback({ token, onDone }: { token: string; onDone: (message
   );
 }
 
-function OfferingCodes({ settings }: { settings: PaymentQrSetting[] }) {
+function OfferingCodes({ settings, payment }: { settings: PaymentQrSetting[]; payment: PaymentSettings }) {
   const [method, setMethod] = useState(settings[0]?.paymentMethod || "alipay");
   const selected = settings.find((item) => item.paymentMethod === method) || settings[0];
+  const link = selected ? paymentAppLink(selected.paymentMethod, payment) : "";
+  const bestEffort = selected ? paymentLinkIsBestEffort(selected.paymentMethod) : false;
+  const name = selected ? paymentMethodLabel(selected.paymentMethod) : "";
+
   return (
     <section className="glass-panel rounded-3xl p-5">
       <h2 className="text-lg font-black text-ink">Would you like to give?</h2>
-      <p className="mt-1 font-sans-ui text-sm font-semibold text-ink/65">No payment is processed here — these are the church&rsquo;s own codes.</p>
+      <p className="mt-1 font-sans-ui text-sm font-semibold text-ink/65">No payment is processed here &mdash; these are the church&rsquo;s own codes.</p>
       <div className="mt-4 flex flex-wrap gap-2">
         {settings.map((item) => (
           <button
             key={item.id}
             type="button"
             onClick={() => setMethod(item.paymentMethod)}
+            aria-pressed={item.paymentMethod === method}
             className={`focus-ring min-h-11 rounded-full px-4 font-sans-ui text-sm font-bold ${item.paymentMethod === method ? "bg-ink text-white" : "bg-cloud text-ink"}`}
           >
-            {item.label}
+            {/* Both rows are labelled "Offering" in the database, so using
+                `label` here produced two identical buttons. */}
+            {paymentMethodLabel(item.paymentMethod)}
           </button>
         ))}
       </div>
+
       {selected?.qrImageUrl && (
         <div className="mt-4 grid place-items-center rounded-2xl bg-cloud p-4">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={selected.qrImageUrl} alt={selected.label} className="max-h-64 rounded-2xl" />
+          {link ? (
+            /* The code doubles as a link: nobody can scan the screen they are
+               holding. rel="noreferrer" and no target -- a scheme handoff must
+               replace the page, not open a tab the person is left staring at. */
+            <a href={link} rel="noreferrer" className="focus-ring block rounded-2xl">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={selected.qrImageUrl} alt={`${name} offering code`} className="max-h-64 rounded-2xl" />
+              <span className="font-sans-ui mt-3 block text-center text-sm font-black text-cedar">
+                Tap to open {name}
+              </span>
+            </a>
+          ) : (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={selected.qrImageUrl} alt={`${name} offering code`} className="max-h-64 rounded-2xl" />
+            </>
+          )}
+
+          {/* WeChat restricts payment links that start outside WeChat, so the
+              tap above may simply do nothing there. Saying so beats letting
+              someone tap twice and conclude the church's code is broken. */}
+          {link && bestEffort && (
+            <p className="font-sans-ui mt-3 text-center text-xs font-semibold text-ink/55">
+              If nothing happens, press and hold the code and choose &ldquo;Extract QR code&rdquo;, or open WeChat &rsaquo; Scan &rsaquo; Album.
+            </p>
+          )}
+
           {selected.instructions && <p className="mt-3 text-center font-sans-ui text-sm text-ink/70">{selected.instructions}</p>}
         </div>
       )}

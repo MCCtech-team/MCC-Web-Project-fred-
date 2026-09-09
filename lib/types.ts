@@ -515,6 +515,14 @@ export type Settings = {
    * be, without a redeploy.
    */
   attendanceCheckInToken?: string;
+  /**
+   * What each offering QR encodes, so the code can be tapped as well as
+   * scanned -- the person holding the phone cannot scan their own screen.
+   * Read out of the uploaded image once; see lib/paymentLinks.ts for why
+   * Alipay's link is reliable and WeChat's is best-effort.
+   */
+  alipayPaymentUrl?: string;
+  wechatPaymentUrl?: string;
 };
 
 export type DashboardCounts = {

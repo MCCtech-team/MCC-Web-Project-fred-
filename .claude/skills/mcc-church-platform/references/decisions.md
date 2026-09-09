@@ -48,7 +48,32 @@ so the three-across arrangement above the breakpoint is unchanged. Reordering
 the DOM alone would have silently reordered desktop too. It is a link as well as a code: roughly nine in ten
 visitors are reading the page ON a phone and cannot scan their own screen.
 
+**An offering code you can tap.** Nobody can scan the screen they are holding,
+and ~90% of visitors are on a phone. Each code now carries the payload it
+encodes (`settings.alipayPaymentUrl`, `settings.wechatPaymentUrl`, read out of
+the uploaded images once) and links to it. **The two are not equally reliable
+and the UI says so:** Alipay's payload is an ordinary
+`https://qr.alipay.com/...` URL and hands off to the app properly; WeChat's is a
+`wxp://` face-to-face code, and Tencent deliberately restricts payment links
+originating outside WeChat, so that tap may do nothing. The WeChat card keeps a
+visible fallback ("press and hold › Extract QR code"). Never present the WeChat
+tap as a guarantee.
+
+**Both offering buttons read "Offering".** `payment_qr_settings.label` is
+"Offering" for the Alipay row and the WeChat row alike, so a picker built from
+`label` produced two identical buttons. The name comes from `payment_method`
+now (`paymentMethodLabel` in `lib/paymentLinks.ts`), which is what the homepage
+cards already did.
+
 ## Bugs whose cause was not the obvious one
+
+**The check-in page stopped scrolling once you checked in.** The confirmation
+dialog locks body scrolling behind it, and the lock ran for every phase except
+the search screen -- which included the success screen. The dialog was gone, the
+page was frozen, and the offering codes below it were unreachable with nothing
+on screen to explain why. A scroll lock has to be tied to the thing being locked
+behind, not to "not the first screen". Shipped to production before anyone
+caught it; there is now an e2e assertion, verified to fail against the old code.
 
 **"Platform isn't clickable."** Not broken. It is an `<h3>` styled in the *same
 brass as the links beneath it*. There is no `/platform` route and never was. Fixed

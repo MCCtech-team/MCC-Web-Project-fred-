@@ -214,6 +214,29 @@ export async function voidAttendanceRecord(id: string) {
 let cachedToken: { value: string; readAt: number } | null = null;
 const TOKEN_CACHE_MS = 5 * 60 * 1000;
 
+/**
+ * The settings blob, cached alongside the token.
+ *
+ * The check-in page needs the token AND the two offering payment links. They
+ * live in the same row, so reading it once and keeping both is one round trip
+ * on the page a hundred phones open at the same moment, rather than two.
+ */
+let cachedSettings: { value: Record<string, unknown>; readAt: number } | null = null;
+
+/** The offering links, for the kiosk's give-after-check-in panel. */
+export async function getOfferingPaymentLinks(): Promise<{ alipayPaymentUrl?: string; wechatPaymentUrl?: string }> {
+  if (!cachedSettings || Date.now() - cachedSettings.readAt >= TOKEN_CACHE_MS) {
+    // getCheckInToken populates the same cache; calling it is how the read
+    // happens, and it is already memoised.
+    await getCheckInToken().catch(() => "");
+  }
+  const metadata = cachedSettings?.value || {};
+  return {
+    alipayPaymentUrl: String(metadata.alipayPaymentUrl || "") || undefined,
+    wechatPaymentUrl: String(metadata.wechatPaymentUrl || "") || undefined
+  };
+}
+
 export async function getCheckInToken(): Promise<string> {
   if (cachedToken && Date.now() - cachedToken.readAt < TOKEN_CACHE_MS) return cachedToken.value;
 
@@ -230,6 +253,7 @@ export async function getCheckInToken(): Promise<string> {
   if (existing.error && existing.error.code !== "PGRST116") throw existing.error;
 
   const metadata = existing.data?.metadata || {};
+  cachedSettings = { value: metadata, readAt: Date.now() };
   const stored = String(metadata.attendanceCheckInToken || "");
   if (stored) {
     cachedToken = { value: stored, readAt: Date.now() };

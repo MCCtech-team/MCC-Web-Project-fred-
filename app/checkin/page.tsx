@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { KioskCheckIn } from "@/components/attendance/KioskCheckIn";
-import { getCheckInToken } from "@/lib/attendance";
+import { getCheckInToken, getOfferingPaymentLinks } from "@/lib/attendance";
 import { CHURCH_SHORT_NAME } from "@/lib/churchLinks";
 
 /**
@@ -28,9 +28,12 @@ export const metadata: Metadata = {
 
 export default async function CheckInPage() {
   let token = "";
+  let payment: { alipayPaymentUrl?: string; wechatPaymentUrl?: string } = {};
   let failed = false;
   try {
     token = await getCheckInToken();
+    // Same settings row, already cached by the call above -- no second trip.
+    payment = await getOfferingPaymentLinks();
   } catch {
     // Honest failure. An empty search box that silently finds nobody would look
     // like "your name is not on the roster", which is a different problem and
@@ -56,7 +59,7 @@ export default async function CheckInPage() {
             </p>
           </div>
         ) : (
-          <KioskCheckIn token={token} />
+          <KioskCheckIn token={token} payment={payment} />
         )}
       </div>
     </main>

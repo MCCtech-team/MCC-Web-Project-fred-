@@ -69,6 +69,19 @@ test.describe("kiosk check-in", () => {
     const rows = await recordsForMember(client, frederick.id);
     expect(rows).toHaveLength(1);
     expect(String(rows[0].attendance_status)).toBe("present");
+
+    // The page must scroll again afterwards. The confirmation dialog locks body
+    // scrolling behind it, and that lock once ran for every phase except the
+    // search screen -- which included this one. The dialog was gone, the page
+    // was frozen, and the offering codes below were unreachable with nothing on
+    // screen to explain why. It shipped to production before anyone caught it.
+    await expect(page.locator("body")).toHaveCSS("overflow", /^(visible|auto)$/);
+    const scrolled = await page.evaluate(async () => {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      return { y: window.scrollY, height: document.documentElement.scrollHeight, viewport: window.innerHeight };
+    });
+    if (scrolled.height > scrolled.viewport) expect(scrolled.y).toBeGreaterThan(0);
   });
 
   test("a second scan by the same person does not add a second row", async ({ page }) => {

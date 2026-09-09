@@ -615,6 +615,11 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
             <TextArea name="vision" label="Vision" defaultValue={db.settings.vision} />
             <Field name="telegramChannel" label="Telegram channel" defaultValue={db.settings.telegramChannel} />
             <Field name="whatsappGroup" label="WhatsApp group" defaultValue={db.settings.whatsappGroup} />
+            {/* What each offering QR encodes, so the code can be tapped as well
+                as scanned. Replace an offering image and replace the link here
+                too, or the tap will send people to the old account. */}
+            <Field name="alipayPaymentUrl" label="Alipay payment link — what the Alipay offering QR encodes (https://qr.alipay.com/...)" defaultValue={db.settings.alipayPaymentUrl || ""} />
+            <Field name="wechatPaymentUrl" label="WeChat payment link — what the WeChat offering QR encodes (wxp://...). WeChat may ignore it outside its own browser." defaultValue={db.settings.wechatPaymentUrl || ""} />
             <Field name="homepageFirstTimerFormId" label="Homepage first-timer form ID" defaultValue={db.settings.homepageFirstTimerFormId || ""} />
             <SelectField name="showFirstTimerOnHomepage" label="Show first-timer form on homepage" defaultValue={String(db.settings.showFirstTimerOnHomepage ?? true)} options={["true", "false"]} />
             <Field name="homepageAttendanceSessionId" label="Homepage attendance session ID" defaultValue={db.settings.homepageAttendanceSessionId || ""} />
