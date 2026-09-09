@@ -15,7 +15,7 @@ import { ChurchSocials } from "@/components/ChurchSocials";
 import { MapLink } from "@/components/MapLink";
 import { CHURCH_FULL_NAME, CHURCH_NAME, CHURCH_SHORT_NAME } from "@/lib/churchLinks";
 import { CopyField } from "@/components/CopyField";
-import { paymentAppLink, paymentLinkIsBestEffort, paymentMethodLabel } from "@/lib/paymentLinks";
+import { paymentAction, paymentMethodLabel } from "@/lib/paymentLinks";
 import { HeroBackdrop, HeroMenu } from "@/components/HeroExperience";
 import { GeneratedQrCode } from "@/components/GeneratedQrCode";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -39,20 +39,18 @@ export default async function HomePage() {
     purpose: paymentMethodLabel(item.paymentMethod),
     instructions: item.instructions,
     qrUrl: item.qrImageUrl,
-    // The code doubles as a link -- nobody can scan the screen they are holding.
-    // data.settings, not the `settings` alias below -- that const is declared
+    // A way into the app -- nobody can scan the screen they are holding.
+    // data.settings, not the `settings` alias below: that const is declared
     // after this block, so referencing it here is a temporal dead zone and the
     // whole page 500s.
-    payLink: paymentAppLink(item.paymentMethod, data.settings),
-    payBestEffort: paymentLinkIsBestEffort(item.paymentMethod)
+    pay: paymentAction(item.paymentMethod, data.settings)
   })), ...data.givingItems.map((item) => ({
     id: item.id,
     label: item.label,
     purpose: item.purpose,
     instructions: item.instructions,
     qrUrl: item.qrUrl,
-    payLink: "",
-    payBestEffort: false
+    pay: { href: "", cta: "", note: "" }
   }))].slice(0, 2);
   const section = (key: string) => data.siteSections.find((item) => item.key === key);
   const heroSection = section("home_hero");
@@ -282,22 +280,28 @@ export default async function HomePage() {
                     </p>
                     <h3 className="mt-1 text-base font-black leading-tight md:text-2xl md:leading-tight">{qr.label}</h3>
                     <p className="font-sans-ui mt-1 text-sm font-bold text-stone">{qr.purpose}</p>
-                    {qr.qrUrl && (qr.payLink ? (
-                      <a href={qr.payLink} rel="noreferrer" className="focus-ring mt-4 block w-full max-w-[13rem] transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.98]">
-                        <img
-                          src={qr.qrUrl}
-                          alt={`${qr.purpose} offering code`}
-                          className="w-full rounded-2xl bg-white object-contain p-2"
-                        />
-                        <span className="font-sans-ui mt-3 block text-sm font-bold text-cedar">Tap to open {qr.purpose}</span>
-                      </a>
-                    ) : (
+                    {/* A plain image on purpose: a long press has to keep
+                        offering "Save" / "Extract QR code", which on WeChat is
+                        the only route that actually completes a payment. */}
+                    {qr.qrUrl && (
                       <img
                         src={qr.qrUrl}
-                        alt={`${qr.label} QR code for ${qr.purpose}`}
+                        alt={`${qr.purpose} offering code`}
                         className="mt-4 w-full max-w-[13rem] rounded-2xl bg-white object-contain p-2"
                       />
-                    ))}
+                    )}
+                    {qr.pay.note && (
+                      <p className="font-sans-ui mt-3 text-xs font-semibold text-stone/80">{qr.pay.note}</p>
+                    )}
+                    {qr.pay.href && (
+                      <a
+                        href={qr.pay.href}
+                        rel="noreferrer"
+                        className="focus-ring mt-3 inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-4 font-sans-ui text-sm font-black text-white transition-[background-color,transform] duration-200 hover:bg-moss active:scale-[0.97]"
+                      >
+                        {qr.pay.cta}
+                      </a>
+                    )}
                     {/* Shown again now the field carries an instruction for the
                         giver ("Scan with Alipay to give."). It was hidden while
                         it held the platform's own disclaimer instead. */}

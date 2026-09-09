@@ -5,13 +5,10 @@ import type { PaymentQrSetting } from "./types";
  *
  * A code on a screen is useless to the person holding that screen -- they
  * cannot scan it -- and roughly nine in ten of our visitors are on a phone. So
- * each code also carries the payload it encodes, and the payload is a link.
+ * each code also offers a way into the app.
  *
- * The payloads are read out of the uploaded images once and stored in settings
- * (`alipayPaymentUrl`, `wechatPaymentUrl`) rather than decoded at render time:
- * decoding a PNG on every page view, to recover a string that changes about
- * once a year, is a lot of work to avoid one settings field. Replace the image
- * and you replace the link, in the same admin form.
+ * The two apps do NOT work the same way, and pretending otherwise is what broke
+ * the first version of this file.
  */
 
 /** What the church calls each method. `label` is "Offering" for both, which told nobody anything. */
@@ -26,35 +23,75 @@ type PaymentSettings = {
   wechatPaymentUrl?: string;
 };
 
+export type PaymentAction = {
+  /** Where the tap goes. "" means do not render a link at all. */
+  href: string;
+  /** The words on the tap target. */
+  cta: string;
+  /**
+   * The manual path, shown when the tap cannot be relied on to finish the job.
+   * "" means the tap is the whole story.
+   */
+  note: string;
+};
+
 /**
- * The link behind a code, or "" when the church has not supplied one.
+ * WeChat's own scanner.
  *
- * **These two are not equally reliable, and the UI has to say so.**
+ * `weixin://` is a scheme WeChat registers; `wxp://` is NOT. That distinction is
+ * the entire bug in the first version of this: the QR's payload is a
+ * `wxp://f2f0...` face-to-face code, which is the string WeChat's scanner
+ * expects to READ. It is not a URL any phone knows how to open, so tapping it
+ * did nothing at all while Alipay -- whose payload happens to be a genuine
+ * `https://qr.alipay.com/...` URL -- worked first time.
  *
- * Alipay's payload is an ordinary `https://qr.alipay.com/…` URL. Tapping it on
- * a phone with Alipay installed hands off to the app and lands on the payment
- * screen, exactly as scanning would. On a desktop it opens Alipay's own page,
- * which shows the code. Either way it behaves.
- *
- * WeChat's payload is a `wxp://` face-to-face code, and Tencent deliberately
- * restricts payment deep links that originate outside WeChat -- it is an
- * anti-fraud measure, not an oversight. It may open the app; it may do nothing
- * at all, depending on the phone and on whether the page was opened inside
- * WeChat's own browser. So the WeChat card keeps a visible fallback: long-press
- * the image and use "Extract QR code", or WeChat › Scan › Album. Never present
- * that tap as though it were guaranteed.
+ * There is no external deep link to a personal WeChat receive code. Tencent
+ * does not offer one; payment links that originate outside WeChat are
+ * restricted on purpose. `dl/scan` opens the scanner, which is one tap from the
+ * album, and that is the shortest honest route from this page to paying.
  */
-export function paymentAppLink(
+const WECHAT_SCANNER = "weixin://dl/scan";
+
+/**
+ * How to hand one code off to its app.
+ *
+ * Alipay: the stored payload is an ordinary https URL, so the tap lands on the
+ * payment screen exactly as scanning would, and there is nothing to explain.
+ *
+ * WeChat: the tap opens WeChat's scanner. Getting from there to paying needs
+ * the code itself, which is why the note tells the giver to press and hold it
+ * first -- inside WeChat's own browser that offers "Extract QR code" and
+ * finishes the job outright; anywhere else it saves the image, and the album
+ * button in the scanner picks it up.
+ */
+export function paymentAction(
   method: PaymentQrSetting["paymentMethod"],
   settings: PaymentSettings | undefined
-): string {
-  if (!settings) return "";
-  if (method === "alipay") return String(settings.alipayPaymentUrl || "");
-  if (method === "wechat") return String(settings.wechatPaymentUrl || "");
-  return "";
-}
+): PaymentAction {
+  if (method === "alipay") {
+    const href = String(settings?.alipayPaymentUrl || "");
+    return href ? { href, cta: "Tap to open Alipay", note: "" } : { href: "", cta: "", note: "" };
+  }
 
-/** True where tapping is a best effort rather than a promise. See above. */
-export function paymentLinkIsBestEffort(method: PaymentQrSetting["paymentMethod"]): boolean {
-  return method === "wechat";
+  if (method === "wechat") {
+    const stored = String(settings?.wechatPaymentUrl || "");
+    // If the church ever swaps in a merchant code whose payload is a real URL,
+    // link straight to it -- that WOULD hand off properly. A wxp:// payload
+    // cannot, so it falls through to the scanner.
+    if (/^https?:\/\//i.test(stored)) {
+      return { href: stored, cta: "Tap to open WeChat", note: "" };
+    }
+    return {
+      href: WECHAT_SCANNER,
+      cta: "Open WeChat",
+      // Deliberately short. The full instruction ("choose Extract QR code, or
+      // save it and pick it from Album in the scanner") is accurate but ran to
+      // five lines in a card 166px wide and buried the button under it. "Extract
+      // or save" covers both cases -- inside WeChat's browser a long press
+      // offers the first, everywhere else the second.
+      note: "Press and hold the code to extract or save it."
+    };
+  }
+
+  return { href: "", cta: "", note: "" };
 }

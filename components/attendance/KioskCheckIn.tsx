@@ -3,7 +3,7 @@
 import { FormEvent, KeyboardEvent, useCallback, useEffect, useId, useRef, useState } from "react";
 import { CheckCircle2, Loader2, Search, X } from "lucide-react";
 import type { MaskedPerson } from "@/lib/mask";
-import { paymentAppLink, paymentLinkIsBestEffort, paymentMethodLabel } from "@/lib/paymentLinks";
+import { paymentAction, paymentMethodLabel } from "@/lib/paymentLinks";
 import type { PaymentQrSetting } from "@/lib/types";
 
 /** Just the two links the offering codes need, not the whole settings blob. */
@@ -457,8 +457,7 @@ function FirstTimerFallback({ token, onDone }: { token: string; onDone: (message
 function OfferingCodes({ settings, payment }: { settings: PaymentQrSetting[]; payment: PaymentSettings }) {
   const [method, setMethod] = useState(settings[0]?.paymentMethod || "alipay");
   const selected = settings.find((item) => item.paymentMethod === method) || settings[0];
-  const link = selected ? paymentAppLink(selected.paymentMethod, payment) : "";
-  const bestEffort = selected ? paymentLinkIsBestEffort(selected.paymentMethod) : false;
+  const action = selected ? paymentAction(selected.paymentMethod, payment) : { href: "", cta: "", note: "" };
   const name = selected ? paymentMethodLabel(selected.paymentMethod) : "";
 
   return (
@@ -483,31 +482,26 @@ function OfferingCodes({ settings, payment }: { settings: PaymentQrSetting[]; pa
 
       {selected?.qrImageUrl && (
         <div className="mt-4 grid place-items-center rounded-2xl bg-cloud p-4">
-          {link ? (
-            /* The code doubles as a link: nobody can scan the screen they are
-               holding. rel="noreferrer" and no target -- a scheme handoff must
-               replace the page, not open a tab the person is left staring at. */
-            <a href={link} rel="noreferrer" className="focus-ring block rounded-2xl">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={selected.qrImageUrl} alt={`${name} offering code`} className="max-h-64 rounded-2xl" />
-              <span className="font-sans-ui mt-3 block text-center text-sm font-black text-cedar">
-                Tap to open {name}
-              </span>
-            </a>
-          ) : (
-            <>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={selected.qrImageUrl} alt={`${name} offering code`} className="max-h-64 rounded-2xl" />
-            </>
+          {/* The image stays a plain image so a long press offers "Save" or
+              "Extract QR code". Wrapping it in a link stole that gesture, which
+              on WeChat is the only route that actually completes a payment. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={selected.qrImageUrl} alt={`${name} offering code`} className="max-h-64 rounded-2xl" />
+
+          {action.note && (
+            <p className="font-sans-ui mt-3 text-center text-xs font-semibold text-ink/60">{action.note}</p>
           )}
 
-          {/* WeChat restricts payment links that start outside WeChat, so the
-              tap above may simply do nothing there. Saying so beats letting
-              someone tap twice and conclude the church's code is broken. */}
-          {link && bestEffort && (
-            <p className="font-sans-ui mt-3 text-center text-xs font-semibold text-ink/55">
-              If nothing happens, press and hold the code and choose &ldquo;Extract QR code&rdquo;, or open WeChat &rsaquo; Scan &rsaquo; Album.
-            </p>
+          {action.href && (
+            /* rel="noreferrer" and no target -- a scheme handoff should replace
+               the page, not open a tab the person is left staring at. */
+            <a
+              href={action.href}
+              rel="noreferrer"
+              className="focus-ring mt-3 inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-5 font-sans-ui text-sm font-black text-white transition-[background-color,transform] duration-200 hover:bg-moss active:scale-[0.97]"
+            >
+              {action.cta}
+            </a>
           )}
 
           {selected.instructions && <p className="mt-3 text-center font-sans-ui text-sm text-ink/70">{selected.instructions}</p>}

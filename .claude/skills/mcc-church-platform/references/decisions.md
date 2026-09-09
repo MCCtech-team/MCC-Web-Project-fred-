@@ -48,6 +48,20 @@ so the three-across arrangement above the breakpoint is unchanged. Reordering
 the DOM alone would have silently reordered desktop too. It is a link as well as a code: roughly nine in ten
 visitors are reading the page ON a phone and cannot scan their own screen.
 
+**`wxp://` is not a URL.** The first attempt at a tappable WeChat code linked
+to the QR's own payload, `wxp://f2f0...`. That is the string WeChat's scanner
+expects to READ; no phone registers `wxp` as a scheme, so the tap did nothing
+while Alipay -- whose payload happens to be a real `https://qr.alipay.com/...`
+URL -- worked first time. **There is no external deep link to a personal WeChat
+receive code**; Tencent restricts payment links originating outside WeChat on
+purpose. The WeChat card now opens `weixin://dl/scan` (a scheme WeChat DOES
+register) and tells the giver to press and hold the code first -- inside
+WeChat's browser that offers "Extract QR code" and finishes outright, elsewhere
+it saves the image for the scanner's Album button. The code images are plain
+`<img>` on both surfaces for exactly this reason: wrapping one in a link steals
+the long-press gesture, which on WeChat is the only route that completes a
+payment.
+
 **An offering code you can tap.** Nobody can scan the screen they are holding,
 and ~90% of visitors are on a phone. Each code now carries the payload it
 encodes (`settings.alipayPaymentUrl`, `settings.wechatPaymentUrl`, read out of
