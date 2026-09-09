@@ -54,11 +54,7 @@ expects to READ; no phone registers `wxp` as a scheme, so the tap did nothing
 while Alipay -- whose payload happens to be a real `https://qr.alipay.com/...`
 URL -- worked first time. **There is no external deep link to a personal WeChat
 receive code**; Tencent restricts payment links originating outside WeChat on
-purpose. `weixin://dl/scan` was tried next and is also wrong: WeChat opens and then
-shows its own "Sorry, this page is not available", which reads as the church's
-code being broken -- worse than no button. The card now opens bare `weixin://`,
-which has no path to fail to resolve, and tells the giver to press and hold the
-code first -- inside
+purpose. **Three schemes were tried against a real phone and all three failed** -- do not spend another afternoon on this. `weixin://dl/scan`: WeChat opens, then shows its own "Sorry, this page is not available". Bare `weixin://`: WeChat opens on the Chats tab, no error but no closer to paying. So **the WeChat card has no button at all** -- one that dumps someone in their message list looks broken. The long press on the code is the whole route, and the note says so. The one thing that would change this is a WeChat Pay MERCHANT account, whose code carries a real URL; `paymentAction` already links straight to that if `wechatPaymentUrl` is ever an http(s) address -- inside
 WeChat's browser that offers "Extract QR code" and finishes outright, elsewhere
 it saves the image for the scanner's Album button. The code images are plain
 `<img>` on both surfaces for exactly this reason: wrapping one in a link steals
