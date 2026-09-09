@@ -114,7 +114,7 @@ Two things live outside the repository and cannot be rebuilt from it:
 
 ---
 
-**Last verified:** 2026-09-09. The nav menu now shows only its links (the
+**Last verified:** 2026-09-09 (storage/QR pass same day). The nav menu now shows only its links (the
 hover-preview column is gone) and is portalled to `document.body`.
 Prior entry: 2026-09-07, the menu/map/first-timer fix. Adds
 `components/MapLink.tsx`; `HeroMenu` gained the standard overlay scroll lock;

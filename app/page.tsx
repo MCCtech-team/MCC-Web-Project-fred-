@@ -312,9 +312,15 @@ export default async function HomePage() {
                     {qr.qrUrl && (
                       <img
                         src={qr.qrUrl}
-                        alt={`${qr.label} QR`}
+                        alt={`${qr.label} QR code for ${qr.purpose}`}
                         className="mt-4 w-full max-w-[13rem] rounded-2xl bg-white object-contain p-2"
                       />
+                    )}
+                    {/* Shown again now the field carries an instruction for the
+                        giver ("Scan with Alipay to give."). It was hidden while
+                        it held the platform's own disclaimer instead. */}
+                    {qr.instructions && (
+                      <p className="font-sans-ui mt-3 text-sm leading-6 text-stone">{qr.instructions}</p>
                     )}
                   </LiftCard>
                 </Reveal>

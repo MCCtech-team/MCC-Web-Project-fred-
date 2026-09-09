@@ -138,5 +138,19 @@ BOOTSTRAP_ADMIN_PASSWORD                  optional; enables first-admin creation
 AI_PROVIDER, ANTHROPIC_API_KEY, ANTHROPIC_MODEL, GEMINI_API_KEY, GEMINI_MODEL
 ```
 
+## Storage
+
+One public Supabase bucket, **`mosaic-uploads`**, created `public: true` by
+`app/api/media/route.ts` if missing. Path convention:
+
+```
+mosaic-live/{MOSAIC_WORKSPACE_ID}/{table}/{recordId}/{uuid}-{filename}
+```
+
+Images render through a plain `<img>`, not `next/image`, so the Supabase host
+needs no `next.config` entry.
+
+## Environment note
+
 `data/mosaic-live-db.json` is the no-Supabase fallback. Gitignored, contains a
 seeded admin with **no password hash**, so it cannot be logged into.

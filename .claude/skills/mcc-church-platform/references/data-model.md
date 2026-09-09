@@ -127,5 +127,13 @@ Not reproducible from the repo. A rebuild needs these rows created by hand:
   `vision`, `telegramChannel`, `whatsappGroup`, homepage toggles.
 - **`departments`**, **`bible_plan`**, **`payment_qr_settings`** — church data.
 
+> **`payment_qr_settings` is narrower than its TypeScript type.** `PaymentQrSetting`
+> declares `storagePath`, `displayOnHomepage` and `status`; the live table has only
+> `id, label, payment_method, qr_image_url, instructions, is_active, created_at,
+> updated_at, organization_id, workspace_id, app_context, environment`. No migration
+> is needed — `rowToPaymentQrSetting` derives `status` from `is_active`, and
+> `publicSnapshot`'s filter passes on `isActive` alone. Writing one of the missing
+> fields silently does nothing.
+
 > `settings.mission` and `settings.vision` currently describe the *software*, not
 > the church. Anything reading them shows platform copy where church copy belongs.
