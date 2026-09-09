@@ -1,4 +1,4 @@
-# API contracts — 30 routes
+# API contracts — 32 routes
 
 Every route validates with zod. Every admin route gates: `currentAdmin()` → 401,
 `mustChangePassword` → 403, permission → 403. Public writes are rate-limited via
@@ -26,8 +26,22 @@ and a draft CommunicationLog. Dedupes on email/phone → `{ ok, duplicate: true 
 > only the public ask was dropped. `departmentInterest`/`growthGroupInterest` are
 > appended to `notes`, not stored as columns.
 
-**`POST /api/public/first-timer`** · **`POST /api/public/attendance`** ·
-`POST /api/public/attendance/lookup` · `GET /api/public/forms/[qrToken]`
+**`GET /api/public/attendance/search?k={kioskToken}&q={query}`** — the kiosk
+type-ahead. zod-validated, rate-limited `limits.lookup`, minimum two characters.
+Returns `{ handle, maskedName, phoneTail }` and nothing else. **Every failure —
+a wrong token, no match, a database outage — returns the identical
+`{ ok: true, suggestions: [] }`**, so the response cannot be used to learn
+whether a code is valid or whether a person attends this church.
+
+**`POST /api/public/attendance`** — `mode: "kiosk" | "session"` (default
+`session`). `kiosk` verifies the permanent token and resolves the gathering with
+`openOrCreateSession()`; `session` resolves the older per-gathering QR. A repeat
+check-in returns `200 { duplicate: true }`, not an error. Duplicates are keyed on
+the person, never the phone.
+
+**`POST /api/public/first-timer`** ·
+`GET /api/public/attendance/lookup` (older, gathering-scoped; also masked) ·
+`GET /api/public/forms/[qrToken]`
 **`POST /api/chat`** → `{ answer, ctas: [{label, href}] }` (max 3).
 **`POST /api/contact`** — visit notes / prayer requests.
 
@@ -64,6 +78,24 @@ its own permission. `GET` uses `readCollection()` (one select).
 `.strict()` and requires the whole member, so approving from a list would mean
 round-tripping every field and blanking any the list did not hold.
 
+## Attendance (admin)
+
+| Route | Notes |
+|---|---|
+| `GET /api/admin/attendance` | the register: every gathering, headcount, absentees, rows |
+| `POST /api/admin/attendance` | `publish` · `close` · `void` · `rename` · `split` · `merge` — a `z.discriminatedUnion`, all gated `manage_attendance` |
+| `GET /api/admin/attendance/export.csv?sessionId=&includeVoided=0\|1` | server-side CSV, BOM-prefixed, CRLF, excludes voided by default |
+
+`split` takes `{ sessionId, cutOffIso, newTitle }` and refuses a cut-off that
+would leave either side empty. `merge` takes `{ sourceId, targetId }`, repoints
+every row, closes the source (never deletes it) and voids anyone now counted
+twice — **a merge must not inflate the headcount.** Rejections raise
+`AttendanceEditError` → 400 with the reason, not a 500.
+
+> The export replaced one the browser built from the rows it happened to be
+> holding: it shipped voided rows as though they counted and could not see past
+> the page already loaded.
+
 ## Auth and admin users
 
 `POST /api/auth/login` (rate-limited) · `POST /api/auth/logout` ·
@@ -98,3 +130,5 @@ published or sent, and require marking output as needing admin approval.
 6. `sanitizeSupabaseError()` on the way out.
 7. Rate-limit if public.
 8. Update this file.
+9. If it is public and returns anything about a person, mask it (`lib/mask.ts`)
+   and make every failure mode return the same shape.

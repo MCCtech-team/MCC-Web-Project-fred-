@@ -16,3 +16,12 @@ docs/migration/
 data/mosaic-live-db.json
 *.log
 tsconfig.tsbuildinfo
+
+# Tests. They never run on Vercel, they pull in Playwright and Vitest types the
+# production build has no use for, and the e2e fixtures read .env.local -- which
+# is not uploaded, so shipping them would be shipping something that cannot run.
+tests/
+playwright.config.ts
+vitest.config.ts
+test-results/
+playwright-report/

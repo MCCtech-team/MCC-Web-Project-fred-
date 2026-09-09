@@ -13,7 +13,7 @@ import {
 import { FloatingChat } from "@/components/FloatingChat";
 import { ChurchSocials } from "@/components/ChurchSocials";
 import { MapLink } from "@/components/MapLink";
-import { CHURCH_FULL_NAME, CHURCH_NAME } from "@/lib/churchLinks";
+import { CHURCH_FULL_NAME, CHURCH_NAME, CHURCH_SHORT_NAME } from "@/lib/churchLinks";
 import { CopyField } from "@/components/CopyField";
 import { HeroBackdrop, HeroMenu } from "@/components/HeroExperience";
 import { GeneratedQrCode } from "@/components/GeneratedQrCode";
@@ -61,12 +61,11 @@ export default async function HomePage() {
     (!settings.homepageFirstTimerFormId || form.id === settings.homepageFirstTimerFormId)
   ) || data.customForms.find((form) => form.formType === "first_timer");
   const showFirstTimerForm = settings.showFirstTimerOnHomepage !== false && String(settings.showFirstTimerOnHomepage) !== "false" && Boolean(activeFirstTimerForm);
-  // publicSnapshot only returns gatherings that are published and unexpired,
-  // so publishing one in the admin is what puts its QR on the homepage. If
-  // several are open at once the soonest-starting wins.
-  const activeAttendanceSession = [...data.attendanceSessions]
-    .sort((a, b) => `${a.eventDate} ${a.startTime}`.localeCompare(`${b.eventDate} ${b.startTime}`))[0];
-  const showAttendanceSession = settings.showAttendanceOnHomepage !== false && String(settings.showAttendanceOnHomepage) !== "false" && Boolean(activeAttendanceSession);
+  // The check-in code is permanent, so this no longer waits for a gathering to
+  // be published. It used to: the QR vanished from the homepage unless an admin
+  // had remembered to open a session that morning, which is exactly the step
+  // the church asked to stop having to remember.
+  const showAttendance = settings.showAttendanceOnHomepage !== false && String(settings.showAttendanceOnHomepage) !== "false";
 
   return (
     <main id="home" className="bg-ivory text-ink">
@@ -148,25 +147,24 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {showAttendanceSession && activeAttendanceSession && (
+      {showAttendance && (
         <section id="attendance" className="bg-ivory px-4 py-16 md:px-6">
           <div className="mx-auto grid max-w-7xl gap-8 rounded-[2rem] bg-white p-6 shadow-soft md:grid-cols-[220px_1fr_auto] md:items-center md:p-8">
             <div className="grid place-items-center">
-              <GeneratedQrCode
-                value={`https://mosaic-live-creaqtech.vercel.app/attendance/check-in?token=${encodeURIComponent(activeAttendanceSession.qrToken)}`}
-                label={`${activeAttendanceSession.title} attendance QR`}
-                size={200}
-              />
+              {/* A path, not a URL. This used to be a literal *.vercel.app
+                  address, so every code scanned in the building opened whatever
+                  was deployed there rather than the site the person was on. */}
+              <GeneratedQrCode value="/checkin" label={`${CHURCH_SHORT_NAME} attendance check-in QR`} size={200} />
             </div>
             <div>
-              <p className="font-sans-ui text-sm font-black uppercase tracking-[0.18em] text-cedar">Service Attendance Check-In</p>
-              <h2 className="mt-3 text-4xl font-black text-ink">{activeAttendanceSession.title}</h2>
+              <p className="font-sans-ui text-sm font-black uppercase tracking-[0.18em] text-cedar">Attendance Check-In</p>
+              <h2 className="mt-3 text-4xl font-black text-ink">Let us know you&rsquo;re here</h2>
               <p className="font-sans-ui mt-3 leading-7 text-stone">
-                {activeAttendanceSession.sessionType.replaceAll("_", " ")} | {activeAttendanceSession.eventDate} {activeAttendanceSession.startTime || ""} | {activeAttendanceSession.location || data.settings.location}
+                Scan the code, type two letters of your name, and tap it. No account, no password, nothing to install.
               </p>
-              <p className="font-sans-ui mt-2 text-sm font-semibold text-ink/60">Scan this QR code during service to check in.</p>
+              <p className="font-sans-ui mt-2 text-sm font-semibold text-ink/60">This is the same code displayed at the service.</p>
             </div>
-            <a href={`/attendance/check-in?token=${encodeURIComponent(activeAttendanceSession.qrToken)}`} className="focus-ring inline-flex min-h-11 items-center justify-center rounded-full bg-moss px-5 font-sans-ui font-bold text-white transition-[transform,background-color] duration-200 hover:bg-cedar active:scale-[0.96]">
+            <a href="/checkin" className="focus-ring inline-flex min-h-11 items-center justify-center rounded-full bg-moss px-5 font-sans-ui font-bold text-white transition-[transform,background-color] duration-200 hover:bg-cedar active:scale-[0.96]">
               Open Check-In
             </a>
           </div>

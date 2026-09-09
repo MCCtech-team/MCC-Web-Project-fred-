@@ -89,8 +89,49 @@ follow-up action's `actionType` and the communication log's `channel`. It is now
 derived (`email ? "email" : phone ? "whatsapp" : "none"`), the same rule
 `createMemberProfileSubmission` already used.
 
+**The attendance handle was readable.** `lib/attendanceToken.ts` was
+`base64url(payload) + "." + hmac(payload)`. Unforgeable, but base64url is an
+encoding, not a secret — so the member's UUID could be read by anyone who pasted
+a handle into a decoder, while the module's own comment claimed no id crossed
+the boundary. Now AES-256-GCM with the scope as additional authenticated data:
+the ciphertext reveals nothing, the tag still rejects tampering, and a fresh
+nonce means the same member gets a different handle every time (a deterministic
+one is itself a stable identifier).
+
+**Kiosk handles cannot be session-scoped.** The permanent QR never changes and
+the gathering it lands in does not exist until somebody checks in, so there is no
+session id at search time. `KIOSK_SCOPE` is the binding instead. What is given up
+is only replay of one's OWN handle against another gathering inside fifteen
+minutes — reachable anyway by typing your name again.
+
+**Masking is not free, and the limit is stated.** `maskName` keeps the first four
+characters of each part, so any part of four characters or fewer shows in full:
+"Wei" and "Ming" are not hidden. That is why the four-digit phone tail is on
+every row rather than only ambiguous ones, and why tapping a row opens a
+confirmation dialog instead of checking in immediately. Under masking
+"Fred**** John***" collides far more easily than a full name did, and marking the
+wrong person present is a mistake neither of them will ever notice.
+
+**The check-in QR is no longer per-gathering.** The homepage QR only appeared if
+an admin had remembered to publish a session that morning — the exact step the
+church asked to stop having to remember. `/checkin` is permanent, and the first
+scan opens the window.
+
+**A skipped check is not a passed check, again.** The attendance columns in
+`lib/types.ts` were taken at face value, and the duplicate check filtered on
+`member_id`. That column does not exist in this database; a PostgREST filter
+naming a missing column fails the whole query, so every check-in returned 503.
+**Read the live columns before filtering on them.**
+
 ## Performance
 
+- **A check-in took nine seconds.** `mutateTableWithOptionalRetry` drops one
+  column per failed round trip, and `attendance_records` is missing nine of the
+  optional columns, so a single insert was ten round trips to a remote database.
+  It now caches what each table has rejected. With that plus the token and
+  missing-RPC caches, and looking for an open session before sweeping expired
+  ones, a check-in is ~2.9s and a search ~1.2s from a laptop on a VPN — roughly
+  five and two round trips at ~500ms each.
 - **`/api/records` returned the whole database on every save** — ~31 round trips
   per field edit. Now returns one row.
 - **Public pages called `readDb()`** — 29 selects, ~17 discarded, including the
@@ -154,9 +195,41 @@ to restore the binding once the row is fixed.
 - `aria-sort` on sortable headers; rows are keyboard-activatable.
 - `prefers-reduced-motion` unpins the hero and drops hover transforms.
 
+## Testing
+
+There was no test runner at all until 2026-09-09. Now `npm test` (Vitest, 48
+unit tests, pure logic only) and `npm run test:e2e` (Playwright, 15 tests, mobile
+viewport).
+
+- **The e2e suite runs against the church's real Supabase project.** There is
+  only one. Every fixture is named `ZZ-E2E-…`, teardown deletes by that prefix
+  and only that prefix, and it **throws** rather than warning so a leaked row
+  fails the run instead of accumulating in the register the church reads.
+- Sequential, one worker: the kiosk opens ONE rolling window and every check-in
+  joins it, so parallel specs would race into the same session.
+- Sign in **once per spec file**. `/api/auth/login` allows ten attempts per
+  fifteen minutes, so a spec that signs in per test locks itself out on the
+  second run — and then looks like a broken feature.
+- The rate limiter is in-process: restarting the server clears it.
+- Timeouts are generous (25s) because each Supabase round trip costs ~500ms from
+  a laptop. Ten seconds produced failures that looked like page bugs.
+- `Response.text()` strips a leading BOM per spec, so the CSV's BOM is asserted
+  on `response.body()` bytes. Asserting on the string would pass even if the
+  server stopped sending one.
+
 ## Known outstanding
 
+- **`20260909_attendance_kiosk.sql` is not applied.** Verified 2026-09-09: the
+  `search_members_for_checkin` RPC returns PGRST202. Search works on the `ILIKE`
+  fallback, so it is exact-substring and typo-intolerant; the shared-phone unique
+  index is still in place and handled by the NULL-phone fallback. There is no
+  exec-SQL RPC on this project, so it must be pasted into the Supabase SQL editor
+  by hand.
 - `20260818_content_collections.sql` may not be applied — verify the four tables.
+- `20260602_mosaic_core_workflows.sql` is **confirmed not applied**: none of the
+  duplicate attendance columns it adds exist.
+- `npm run lint` is broken (`next lint` was removed in Next 16, and there is no
+  flat ESLint config).
 - `/visit` has two chat entry points: its inline card and the floating launcher.
 - `site_sections` rows `church_rhythm.body` and `resources.title` still contain
   "approved …" phrasing; they surface when the first event/resource is published.

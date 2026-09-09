@@ -1,10 +1,11 @@
 "use client";
 
 import { FormEvent, ReactNode, useCallback, useEffect, useState } from "react";
-import { ChevronDown, ChevronRight, Download, Loader2, Plus, RefreshCw } from "lucide-react";
+import { ChevronDown, ChevronRight, Download, Loader2, Merge, Pencil, Plus, RefreshCw, Scissors } from "lucide-react";
 import type { RegisterEntry, RegisterPerson } from "@/lib/attendance";
 import type { AdminRole } from "@/lib/types";
 import { hasPermission } from "@/lib/permissions";
+import { ATTENDANCE_WINDOW_HOURS } from "@/lib/attendanceWindow";
 import { GeneratedQrCode, downloadQrImage } from "../GeneratedQrCode";
 import { DataTable, type Column } from "../ui/DataTable";
 
@@ -17,7 +18,8 @@ type SaveRecord = (
 
 type CreateRecord = (collection: string, record: Record<string, unknown>) => Promise<void>;
 
-const LIFESPAN_HOURS = 15;
+/** The payload shape every correction action shares. */
+type ActionPayload = Record<string, string>;
 
 function timeLeft(expiresAt?: string) {
   if (!expiresAt) return "";
@@ -71,7 +73,7 @@ export function AttendancePanel({ role, saveRecord, notice }: { role: AdminRole;
   // Publish / close / void are one-column writes. They must NOT go through
   // /api/records, which rebuilds the whole row from a partial payload and would
   // blank the gathering's start time, location and offering flag.
-  const act = useCallback(async (payload: Record<string, string>) => {
+  const act = useCallback(async (payload: ActionPayload): Promise<boolean> => {
     setError("");
     try {
       const response = await fetch("/api/admin/attendance", {
@@ -81,18 +83,24 @@ export function AttendancePanel({ role, saveRecord, notice }: { role: AdminRole;
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
+        // Rename, split and merge come back with a specific reason -- "nobody
+        // checked in after that time" -- and the form stays open so it can be
+        // corrected rather than retyped.
         setError(data.error || "That change did not save.");
-        return;
+        return false;
       }
       setRegister(data.register || []);
+      return true;
     } catch {
       setError("Could not reach the server. Please try again.");
+      return false;
     }
   }, []);
 
   return (
     <section className="grid gap-5">
       {notice && <p className="rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-moss shadow-soft">{notice}</p>}
+      <KioskCard />
       {canManage && <Generator onCreate={create} />}
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold text-ink">Attendance by date</h2>
@@ -108,8 +116,56 @@ export function AttendancePanel({ role, saveRecord, notice }: { role: AdminRole;
         </p>
       )}
       {register.map((entry) => (
-        <GatheringCard key={entry.session.id} entry={entry} canManage={canManage} onCreate={create} onAct={act} />
+        <GatheringCard
+          key={entry.session.id}
+          entry={entry}
+          canManage={canManage}
+          onCreate={create}
+          onAct={act}
+          others={register.filter((item) => item.session.id !== entry.session.id)}
+        />
       ))}
+    </section>
+  );
+}
+
+/**
+ * The permanent code.
+ *
+ * This is the one that gets printed and put on the wall, and the whole point is
+ * that it never changes: no button to press before a service, no new QR to
+ * reprint each week. The first person to scan opens a gathering, everyone in
+ * the next few hours joins it, and it closes itself.
+ *
+ * The per-gathering codes below still work, so anything already printed keeps
+ * working, but nothing new needs one.
+ */
+function KioskCard() {
+  const [url, setUrl] = useState("");
+  // The origin is only knowable in the browser, and rendering a bare "/checkin"
+  // into a QR code would produce something no phone can resolve.
+  useEffect(() => setUrl(`${window.location.origin}/checkin`), []);
+
+  return (
+    <section className="glass-panel rounded-3xl p-5">
+      <h2 className="text-2xl font-bold text-ink">The church check-in code</h2>
+      <p className="mt-1 text-sm font-semibold text-ink/65">
+        Print this once and display it. It never expires. Scanning it opens a {ATTENDANCE_WINDOW_HOURS}-hour window, and
+        the next scan after that window opens a fresh one.
+      </p>
+      <div className="glass-inset mt-4 grid gap-4 rounded-2xl p-4 md:grid-cols-[160px_1fr] md:items-center">
+        <GeneratedQrCode value={url} label="Church attendance check-in QR" />
+        <div className="min-w-0">
+          <p className="text-sm font-bold text-ink">Check-in page</p>
+          <a className="mt-1 block break-all text-sm font-semibold text-moss" href="/checkin" target="_blank" rel="noreferrer">
+            {url || "/checkin"}
+          </a>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" onClick={() => navigator.clipboard?.writeText(url)} disabled={!url} className="focus-ring rounded-full bg-white px-4 py-2 text-sm font-bold text-ink ring-1 ring-moss/20 disabled:opacity-60">Copy link</button>
+            <button type="button" onClick={() => downloadQrImage(url, "mcc-check-in-qr.png")} disabled={!url} className="focus-ring rounded-full bg-white px-4 py-2 text-sm font-bold text-ink ring-1 ring-moss/20 disabled:opacity-60">Download QR</button>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
@@ -157,7 +213,7 @@ function Generator({ onCreate }: { onCreate: CreateRecord }) {
     <form onSubmit={submit} className="glass-panel rounded-3xl p-5">
       <h2 className="text-2xl font-bold text-ink">Generate attendance QR code</h2>
       <p className="mt-1 text-sm font-semibold text-ink/65">
-        The code is stamped with today&rsquo;s date and works for {LIFESPAN_HOURS} hours once published.
+        The code is stamped with today&rsquo;s date and works for {ATTENDANCE_WINDOW_HOURS} hours once published.
       </p>
       <div className="mt-4 grid gap-3 md:grid-cols-[1fr_auto] md:items-end">
         <label className="grid gap-1 text-sm font-semibold text-ink/70">
@@ -187,29 +243,17 @@ function Generator({ onCreate }: { onCreate: CreateRecord }) {
   );
 }
 
-function GatheringCard({ entry, canManage, onCreate, onAct }: { entry: RegisterEntry; canManage: boolean; onCreate: CreateRecord; onAct: (payload: Record<string, string>) => Promise<void> }) {
+function GatheringCard({ entry, canManage, onCreate, onAct, others }: { entry: RegisterEntry; canManage: boolean; onCreate: CreateRecord; onAct: (payload: ActionPayload) => Promise<boolean>; others: RegisterEntry[] }) {
   const { session, counts } = entry;
   const [openDetail, setOpenDetail] = useState(false);
   const [openAbsent, setOpenAbsent] = useState(false);
   const [addingName, setAddingName] = useState("");
   const [addingPhone, setAddingPhone] = useState("");
+  const [editing, setEditing] = useState<"" | "rename" | "split" | "merge">("");
 
   const expired = Boolean(session.expiresAt) && Date.parse(session.expiresAt || "") <= Date.now();
   const state = session.status === "published" && !expired ? "Open" : session.status === "published" ? "Expired" : session.status === "draft" ? "Draft" : "Closed";
   const url = typeof window === "undefined" ? "" : `${window.location.origin}/attendance/check-in?token=${encodeURIComponent(session.qrToken)}`;
-
-  const exportCsv = () => {
-    const header = ["gathering", "date", "name", "phone", "email", "type", "status", "checked_in_at"];
-    const body = entry.present.map((person) => [
-      session.title, session.eventDate, person.name, person.phone, person.email, person.personType, person.status, person.scanTime
-    ].map((value) => `"${String(value || "").replace(/"/g, '""')}"`).join(","));
-    const blob = new Blob([[header.join(","), ...body].join("\n")], { type: "text/csv;charset=utf-8" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = `attendance-${session.eventDate}-${session.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.csv`;
-    link.click();
-    URL.revokeObjectURL(link.href);
-  };
 
   async function addManually(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -267,10 +311,38 @@ function GatheringCard({ entry, canManage, onCreate, onAct }: { entry: RegisterE
           )}
           <button type="button" onClick={() => navigator.clipboard?.writeText(url)} className="focus-ring rounded-full bg-white px-4 py-2 text-sm font-bold text-ink ring-1 ring-moss/20">Copy link</button>
           <button type="button" onClick={() => downloadQrImage(url, `${session.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-qr.png`)} className="focus-ring rounded-full bg-white px-4 py-2 text-sm font-bold text-ink ring-1 ring-moss/20">Download QR</button>
-          <button type="button" onClick={exportCsv} className="focus-ring inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-ink ring-1 ring-moss/20">
+          {/* Server-side: the browser only ever held the rows it had already
+              loaded, and exported voided ones as though they counted. */}
+          <a
+            href={`/api/admin/attendance/export.csv?sessionId=${encodeURIComponent(session.id)}`}
+            className="focus-ring inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-ink ring-1 ring-moss/20"
+          >
             <Download className="h-4 w-4" aria-hidden /> Export CSV
+          </a>
+          <button type="button" onClick={() => setEditing(editing === "rename" ? "" : "rename")} aria-expanded={editing === "rename"} className="focus-ring inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-ink ring-1 ring-moss/20">
+            <Pencil className="h-4 w-4" aria-hidden /> Rename
           </button>
+          {entry.present.length > 1 && (
+            <button type="button" onClick={() => setEditing(editing === "split" ? "" : "split")} aria-expanded={editing === "split"} className="focus-ring inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-ink ring-1 ring-moss/20">
+              <Scissors className="h-4 w-4" aria-hidden /> Split
+            </button>
+          )}
+          {others.length > 0 && (
+            <button type="button" onClick={() => setEditing(editing === "merge" ? "" : "merge")} aria-expanded={editing === "merge"} className="focus-ring inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-ink ring-1 ring-moss/20">
+              <Merge className="h-4 w-4" aria-hidden /> Merge
+            </button>
+          )}
         </div>
+      )}
+
+      {canManage && editing === "rename" && (
+        <RenameForm entry={entry} onAct={onAct} onClose={() => setEditing("")} />
+      )}
+      {canManage && editing === "split" && (
+        <SplitForm entry={entry} onAct={onAct} onClose={() => setEditing("")} />
+      )}
+      {canManage && editing === "merge" && (
+        <MergeForm entry={entry} others={others} onAct={onAct} onClose={() => setEditing("")} />
       )}
 
       {session.status !== "closed" && (
@@ -372,6 +444,167 @@ function GatheringCard({ entry, canManage, onCreate, onAct }: { entry: RegisterE
         )}
       </Disclosure>
     </article>
+  );
+}
+
+/**
+ * Rename a gathering.
+ *
+ * Safe to do at any time, and the note on screen says so: attendance rows key
+ * on the gathering's id and carry their own name and time snapshots, so a
+ * rename cannot rewrite anybody's record. Staff asked before using it.
+ */
+function RenameForm({ entry, onAct, onClose }: { entry: RegisterEntry; onAct: (payload: ActionPayload) => Promise<boolean>; onClose: () => void }) {
+  const [title, setTitle] = useState(entry.session.title);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!title.trim() || busy) return;
+    setBusy(true);
+    const done = await onAct({ action: "rename", sessionId: entry.session.id, title: title.trim() });
+    setBusy(false);
+    if (done) onClose();
+  }
+
+  return (
+    <form onSubmit={submit} className="glass-inset mt-4 grid gap-3 rounded-2xl p-4">
+      <label className="grid gap-1 text-xs font-bold uppercase tracking-[0.12em] text-ink/50">
+        New name
+        <input
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+          className="focus-ring rounded-2xl border border-moss/15 px-3 py-2 text-sm font-normal normal-case tracking-normal text-ink"
+          maxLength={160}
+          required
+        />
+      </label>
+      <p className="text-xs font-semibold text-ink/55">Renaming changes the heading only. Every check-in already recorded stays exactly as it is.</p>
+      <FormButtons busy={busy} label="Save name" onClose={onClose} />
+    </form>
+  );
+}
+
+/**
+ * Split one gathering in two at a moment in time.
+ *
+ * The rolling window cannot tell that the 9am service ended and the 11am one
+ * began -- it only knows four hours passed. This is where that gets corrected.
+ * The time input is local, so what staff type is what they saw on the clock.
+ */
+function SplitForm({ entry, onAct, onClose }: { entry: RegisterEntry; onAct: (payload: ActionPayload) => Promise<boolean>; onClose: () => void }) {
+  const [cutOff, setCutOff] = useState("");
+  const [title, setTitle] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const parsed = new Date(cutOff);
+    if (!cutOff || Number.isNaN(parsed.getTime()) || !title.trim() || busy) return;
+    setBusy(true);
+    const done = await onAct({
+      action: "split",
+      sessionId: entry.session.id,
+      // datetime-local has no zone; toISOString reads it in the browser's, which
+      // is the church's, which is the one the times on screen are shown in.
+      cutOffIso: parsed.toISOString(),
+      newTitle: title.trim()
+    });
+    setBusy(false);
+    if (done) onClose();
+  }
+
+  return (
+    <form onSubmit={submit} className="glass-inset mt-4 grid gap-3 rounded-2xl p-4 sm:grid-cols-2">
+      <label className="grid gap-1 text-xs font-bold uppercase tracking-[0.12em] text-ink/50">
+        Everyone from this time onwards
+        <input
+          type="datetime-local"
+          value={cutOff}
+          onChange={(event) => setCutOff(event.target.value)}
+          className="focus-ring rounded-2xl border border-moss/15 px-3 py-2 text-sm font-normal normal-case tracking-normal text-ink"
+          required
+        />
+      </label>
+      <label className="grid gap-1 text-xs font-bold uppercase tracking-[0.12em] text-ink/50">
+        Name for the second gathering
+        <input
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+          placeholder="Second Service"
+          className="focus-ring rounded-2xl border border-moss/15 px-3 py-2 text-sm font-normal normal-case tracking-normal text-ink"
+          maxLength={160}
+          required
+        />
+      </label>
+      <p className="text-xs font-semibold text-ink/55 sm:col-span-2">
+        Everyone who checked in at or after that time moves across. The new gathering is closed, not open — it is a record of something that already happened.
+      </p>
+      <div className="sm:col-span-2">
+        <FormButtons busy={busy} label="Split gathering" onClose={onClose} />
+      </div>
+    </form>
+  );
+}
+
+/**
+ * Move every record from another gathering into this one.
+ *
+ * Anyone who ends up recorded twice -- they checked in, the window rolled over,
+ * they scanned again -- is collapsed to a single row, so merging cannot inflate
+ * the headcount. The other gathering is closed, not deleted, so the trail of
+ * where its people went stays readable.
+ */
+function MergeForm({ entry, others, onAct, onClose }: { entry: RegisterEntry; others: RegisterEntry[]; onAct: (payload: ActionPayload) => Promise<boolean>; onClose: () => void }) {
+  const [sourceId, setSourceId] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!sourceId || busy) return;
+    setBusy(true);
+    const done = await onAct({ action: "merge", sourceId, targetId: entry.session.id });
+    setBusy(false);
+    if (done) onClose();
+  }
+
+  return (
+    <form onSubmit={submit} className="glass-inset mt-4 grid gap-3 rounded-2xl p-4">
+      <label className="grid gap-1 text-xs font-bold uppercase tracking-[0.12em] text-ink/50">
+        Move everyone from
+        <select
+          value={sourceId}
+          onChange={(event) => setSourceId(event.target.value)}
+          className="focus-ring rounded-2xl border border-moss/15 px-3 py-2 text-sm font-normal normal-case tracking-normal text-ink"
+          required
+        >
+          <option value="">Choose a gathering…</option>
+          {others.map((item) => (
+            <option key={item.session.id} value={item.session.id}>
+              {item.session.title} — {item.session.eventDate} ({item.counts.present})
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="text-xs font-semibold text-ink/55">
+        Into <span className="font-bold text-ink">{entry.session.title}</span>. Anyone recorded in both is counted once; the other gathering is closed, not deleted.
+      </p>
+      <FormButtons busy={busy} label="Merge into this gathering" onClose={onClose} />
+    </form>
+  );
+}
+
+function FormButtons({ busy, label, onClose }: { busy: boolean; label: string; onClose: () => void }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <button type="submit" disabled={busy} className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-4 text-sm font-bold text-white disabled:opacity-60">
+        {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+        {busy ? "Saving…" : label}
+      </button>
+      <button type="button" onClick={onClose} className="focus-ring min-h-11 rounded-full border border-moss/20 bg-white px-4 text-sm font-bold text-ink">
+        Cancel
+      </button>
+    </div>
   );
 }
 

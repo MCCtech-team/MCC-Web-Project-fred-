@@ -508,6 +508,13 @@ export type Settings = {
   showFirstTimerOnHomepage?: boolean;
   homepageAttendanceSessionId?: string;
   showAttendanceOnHomepage?: boolean;
+  /**
+   * The permanent check-in code behind /checkin. Minted on first use and kept
+   * here rather than in an environment variable so it can be rotated from the
+   * admin the day a photograph of the poster ends up somewhere it should not
+   * be, without a redeploy.
+   */
+  attendanceCheckInToken?: string;
 };
 
 export type DashboardCounts = {

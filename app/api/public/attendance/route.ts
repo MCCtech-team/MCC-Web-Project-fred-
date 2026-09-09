@@ -1,11 +1,21 @@
 import { NextResponse } from "next/server";
 import { checkRateLimit, limits } from "@/lib/rateLimit";
 import { z } from "zod";
-import { PublicCheckInError, recordAttendanceSubmission } from "@/lib/store";
+import { PublicCheckInError, findOpenAttendanceSession, recordAttendanceSubmission } from "@/lib/store";
+import { isCheckInToken, openOrCreateSession } from "@/lib/attendance";
+import { KIOSK_SCOPE } from "@/lib/attendanceToken";
 import { sanitizeSupabaseError } from "@/lib/supabase";
+import type { AttendanceSession } from "@/lib/types";
 
 const AttendanceSchema = z.object({
   qrToken: z.string().min(3),
+  /**
+   * "kiosk" means the permanent church code was scanned, so the gathering is
+   * whichever four-hour window is running -- opened by this very request if
+   * this is the first scan. "session" is the older per-gathering QR, still
+   * honoured so codes already printed keep working.
+   */
+  mode: z.enum(["kiosk", "session"]).default("session"),
   checkInType: z.enum(["member", "first_timer", "pending_profile"]).default("member"),
   fullName: z.string().max(120).optional().default(""),
   memberHandle: z.string().max(400).optional(),
@@ -27,7 +37,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const body = AttendanceSchema.safeParse(await request.json());
+  const body = AttendanceSchema.safeParse(await request.json().catch(() => ({})));
   if (!body.success) return NextResponse.json({ ok: false, error: "Please complete attendance details." }, { status: 400 });
 
   // Members pick their name from the list, so they send a handle and no name.
@@ -39,19 +49,49 @@ export async function POST(request: Request) {
   }
 
   try {
+    const kiosk = body.data.mode === "kiosk";
+
+    // Resolving the gathering happens here rather than inside the store so the
+    // kiosk can open a window on the first scan of the morning without the
+    // store having to import lib/attendance and close an import cycle.
+    let session: AttendanceSession | null = null;
+    if (kiosk) {
+      if (!(await isCheckInToken(body.data.qrToken))) {
+        throw new PublicCheckInError("This check-in code is not the one this church is using. Please scan the code displayed at the service.");
+      }
+      session = await openOrCreateSession();
+    } else {
+      session = await findOpenAttendanceSession(body.data.qrToken);
+    }
+    if (!session) throw new PublicCheckInError("This check-in code is not open. Please use the current code shown by the church.");
+
     const personType = body.data.checkInType === "first_timer"
       ? "first_timer"
       : body.data.checkInType === "pending_profile"
         ? "pending_profile"
         : body.data.personType;
-    const result = await recordAttendanceSubmission({ ...body.data, personType });
+
+    const result = await recordAttendanceSubmission({
+      ...body.data,
+      personType,
+      session,
+      // Not for a kiosk check-in. The record's metadata would otherwise store
+      // the church's permanent check-in token on every single row, which is the
+      // one string that gates the public search endpoint.
+      qrToken: kiosk ? undefined : body.data.qrToken,
+      // A kiosk handle is signed against a fixed scope, because at search time
+      // the gathering it will land in does not exist yet.
+      handleScope: kiosk ? KIOSK_SCOPE : session.id
+    });
+
     return NextResponse.json({
       ok: true,
       duplicate: result.duplicate,
       data: result.record,
+      sessionTitle: result.session.title,
       offeringPromptEnabled: result.session.enableOfferingPrompt,
       paymentQrSettings: result.paymentQrSettings,
-      message: result.duplicate ? "Attendance was already recorded for this session." : "Attendance recorded successfully."
+      message: result.duplicate ? "You are already checked in for this gathering." : "Attendance recorded. Thank you!"
     });
   } catch (error) {
     if (error instanceof PublicCheckInError) return NextResponse.json({ ok: false, error: error.message }, { status: 400 });

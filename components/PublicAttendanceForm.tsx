@@ -29,7 +29,7 @@ export function PublicAttendanceForm({ qrToken }: { qrToken: string }) {
           // Members are identified by the signed handle from the picker, never
           // by the name on screen -- the name is only there to be read back.
           memberHandle: checkInType === "member" ? member?.handle || "" : "",
-          fullName: checkInType === "member" ? member?.name || "" : String(formData.get("fullName") || ""),
+          fullName: checkInType === "member" ? "" : String(formData.get("fullName") || ""),
           phone: String(formData.get("phone") || ""),
           email: String(formData.get("email") || ""),
           prayerRequest: String(formData.get("prayerRequest") || ""),
@@ -99,7 +99,7 @@ export function PublicAttendanceForm({ qrToken }: { qrToken: string }) {
           </>
         )}
         <button disabled={!canSubmit} className="focus-ring rounded-2xl bg-moss px-5 py-3 font-semibold text-white transition-[opacity,transform] duration-200 active:scale-[0.96] disabled:opacity-70">
-          {status === "sending" ? "Saving..." : checkInType === "member" && member ? `Check in as ${member.name}` : "Record attendance"}
+          {status === "sending" ? "Saving..." : checkInType === "member" && member ? `Check in as ${member.maskedName}` : "Record attendance"}
         </button>
         {message && <p className={`text-sm font-semibold ${status === "failed" ? "text-clay" : "text-moss"}`}>{message}</p>}
         <div className="border-t border-moss/10 pt-3 text-sm">

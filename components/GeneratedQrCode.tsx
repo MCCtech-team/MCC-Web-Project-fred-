@@ -8,7 +8,12 @@ export function GeneratedQrCode({ value, label, size = 180 }: { value: string; l
 
   useEffect(() => {
     let active = true;
-    QRCode.toDataURL(value, {
+    // A phone cannot resolve "/checkin". Callers pass a path so no hostname has
+    // to be hardcoded -- app/page.tsx carried a literal *.vercel.app URL, which
+    // pointed every scanned code at the old deployment -- and the origin is
+    // filled in here, where it is actually knowable.
+    const target = value.startsWith("/") ? `${window.location.origin}${value}` : value;
+    QRCode.toDataURL(target, {
       width: size,
       margin: 1,
       color: {

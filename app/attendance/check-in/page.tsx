@@ -1,6 +1,7 @@
 import { PublicAttendanceForm } from "@/components/PublicAttendanceForm";
 import { PageHero, PublicShell } from "@/components/PublicLayout";
 import { readDb } from "@/lib/store";
+import { ATTENDANCE_WINDOW_HOURS } from "@/lib/attendanceWindow";
 
 export default async function AttendanceCheckInPage({ searchParams }: { searchParams: Promise<{ token?: string }> }) {
   const { token = "" } = await searchParams;
@@ -40,7 +41,7 @@ export default async function AttendanceCheckInPage({ searchParams }: { searchPa
                   ? "This gathering's check-in has closed, so attendance can no longer be recorded against it. If you are here for a service happening now, please scan the code currently displayed by the church."
                   : reason === "not-yet-open"
                     ? "This gathering has been prepared but check-in has not been opened yet. Please try again shortly, or ask a member of the church team."
-                    : "This check-in code is not open. Codes expire within 15 hours, so a code from a previous gathering will not work. Please scan the code currently displayed by the church."}
+                    : `This check-in code is not open. Codes expire within ${ATTENDANCE_WINDOW_HOURS} hours, so a code from a previous gathering will not work. Please scan the code currently displayed by the church.`}
               </p>
             </div>
           )}

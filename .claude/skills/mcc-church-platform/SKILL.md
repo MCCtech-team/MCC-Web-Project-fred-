@@ -1,6 +1,6 @@
 ---
 name: mcc-church-platform
-description: Build or extend the MOSAIC Christian Community (MCC) church platform — a Next.js 16 + Supabase system with a public church website, an AI Q&A assistant, and a role-gated admin covering members, first-timers, attendance, growth groups, department reports, meeting minutes, tasks, custom forms and giving QR codes. Use when recreating this platform from scratch, adding a feature to it, or answering questions about how it is built. Covers the data model, the 30 API routes, the glass design system, the permission matrix, the multi-tenant scoping rules, and the design decisions that must not be silently undone.
+description: Build or extend the MOSAIC Christian Community (MCC) church platform — a Next.js 16 + Supabase system with a public church website, an AI Q&A assistant, and a role-gated admin covering members, first-timers, attendance, growth groups, department reports, meeting minutes, tasks, custom forms and giving QR codes. Use when recreating this platform from scratch, adding a feature to it, or answering questions about how it is built. Covers the attendance check-in kiosk, the data model, the 32 API routes, the glass design system, the permission matrix, the multi-tenant scoping rules, and the design decisions that must not be silently undone.
 ---
 
 # MCC Church Platform
@@ -28,8 +28,9 @@ files hold the exact schemas, tokens and contracts. Load only what the task need
 **Public site** — homepage (pinned hero on mobile, service times, connect cards,
 departments, scripture + giving, footer with brand social icons), plus `/events`,
 `/departments`, `/bible-plan`, `/resources`, `/giving`, `/visit`,
-`/membership/create`, `/first-timer`, and QR-token routes for attendance check-in
-and custom forms. A draggable floating **Q&A** assistant sits on every page.
+`/membership/create`, `/first-timer`, `/checkin` (the permanent attendance
+kiosk), and QR-token routes for the older per-gathering check-in and custom
+forms. A draggable floating **Q&A** assistant sits on every page.
 
 **Admin** — 27 tabs behind a login. 14 in `AdminPanel` (Overview, Members, Site
 Content, Events, Departments, Bible Plan, Resources, Giving, Visitors, Message
@@ -38,8 +39,9 @@ Templates, Media Library, AI Monitoring, Admin Users, Settings) and 13 in
 Growth Groups, Department Reports, Secretariat Reports, Meeting Minutes, Tasks,
 Forms, Payment QR / Offering Flow, AI Insights, Role Permissions).
 
-**Scale** — ~15,500 lines: 17 pages, 30 API routes, 42 components, 22 lib
-modules, 10 migrations.
+**Scale** — ~17,500 lines: 17 pages, 32 API routes, 44 components, 26 lib
+modules, 11 migrations, plus a test suite (48 Vitest unit tests, 15 Playwright
+end-to-end).
 
 ## Non-negotiables
 
@@ -60,6 +62,11 @@ These are load-bearing. Breaking one is a regression, not a preference.
 6. **No secrets in client-reachable code.** In particular the **Zoom host key must
    never appear anywhere** — it grants meeting host control and the site is public.
 7. **Mobile first.** ~90% of visitors are on phones. Verify at 375px.
+8. **The public check-in kiosk shows masked names only.** `/checkin` is reachable
+   by anyone who can photograph a poster, so an unmasked roster there is a
+   membership directory readable two letters at a time. Everything crossing that
+   boundary goes through `lib/mask.ts`, and the identifier is an encrypted
+   handle — never a member id, full name, phone or email.
 
 ## Conventions
 
@@ -114,11 +121,15 @@ Two things live outside the repository and cannot be rebuilt from it:
 
 ---
 
-**Last verified:** 2026-09-09 (storage/QR pass same day). The nav menu now shows only its links (the
+**Last verified:** 2026-09-09 (attendance kiosk). Adds the permanent check-in QR
+(`/checkin`), rolling four-hour sessions that open and close themselves, masked
+fuzzy search, admin rename/split/merge, a server-side CSV export, and the first
+test suite in this repo. `lib/attendanceToken.ts` now encrypts rather than
+signs. Prior entry the same day: the nav menu shows only its links (the
 hover-preview column is gone) and is portalled to `document.body`.
 Prior entry: 2026-09-07, the menu/map/first-timer fix. Adds
 `components/MapLink.tsx`; `HeroMenu` gained the standard overlay scroll lock;
 the first-timer form now derives `preferredContactMethod` instead of asking.
-Prior baseline: commit `19045cc` ("Remove Mosaic Live from the product"). Verified: 17 pages, 30 API routes, 42 components, 22 lib modules,
-10 migrations, 34 collections, 11 roles, 30 permission keys, 33 tenant-scoped
+Prior baseline: commit `19045cc` ("Remove Mosaic Live from the product"). Verified: 17 pages, 32 API routes, 44 components, 26 lib modules,
+11 migrations, 34 collections, 11 roles, 30 permission keys, 33 tenant-scoped
 tables.

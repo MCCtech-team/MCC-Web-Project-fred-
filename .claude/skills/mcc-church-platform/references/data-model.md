@@ -83,6 +83,12 @@ columns** — they are appended into the member's `notes` blob.
 **globally**, not per workspace. `must_change_password` is forced `true` by both
 creation paths.
 
+**AttendanceSession** — the kiosk opens one automatically on the first scan and
+it expires `ATTENDANCE_WINDOW_HOURS` (4) later; `openOrCreateSession()` closes
+expired ones as it passes, so no cron is needed. Admins can rename, split and
+merge afterwards. **Renaming cannot rewrite history**: records key on
+`session_id` and carry their own snapshots, and no record stores a title.
+
 **SiteSection** — `section_key` addresses editable copy. Keys in use:
 `home_hero, services, church_rhythm, events_intro, departments_intro, bible_plan,
 giving, resources, visit_contact, ai_chat_intro, footer_platform, settings`.
@@ -91,7 +97,41 @@ giving, resources, visit_contact, ai_chat_intro, footer_platform, settings`.
 **PublishStatus** — `draft | published | hidden` (+ `archived` on some entities).
 `publicSnapshot` only ever returns `published`.
 
-## Migrations — `supabase/migrations/`, 10 files
+## Attendance — what the live database actually has
+
+**Do not trust `lib/types.ts` here.** `AttendanceRecord` declares `memberId`,
+`firstTimerId`, `profileSubmissionId` and duplicate spellings
+(`full_name`/`full_name_snapshot`, `checked_in_at`/`scan_time`,
+`status`/`attendance_status`, `check_in_method`/`source`). The migration that
+adds them, `20260602_mosaic_core_workflows.sql`, **was never applied**. The live
+columns are:
+
+```
+attendance_sessions  id title session_type event_date start_time location
+                     qr_token is_active enable_offering_prompt created_by
+                     created_at updated_at organization_id workspace_id
+                     app_context environment starts_at ends_at published_at
+                     expires_at status
+attendance_records   id session_id person_type person_id full_name_snapshot
+                     phone_snapshot email_snapshot scan_time attendance_status
+                     source metadata created_at updated_at organization_id
+                     workspace_id app_context environment
+```
+
+Writers send both spellings and `mutateTableWithOptionalRetry` drops whatever
+Postgres rejects, which is why saving works. **Reads must not.** A filter naming
+a column that does not exist fails the whole query — `.or("member_id.eq.…")` in
+the duplicate check turned every check-in into a 503.
+
+`attendance_records_session_phone_unique` is a unique index on
+`(session_id, phone_snapshot)`. It stops a husband and wife who share a number
+from both being marked present, and — because empty strings collide too — stops
+any two people with no number on file. It is not partial on status, so voiding a
+row does not free the slot. `20260909_attendance_kiosk.sql` drops it;
+`recordAttendanceSubmission` catches the 23505 and retries with a NULL phone
+(kept in `metadata`) so the door keeps working until that is run.
+
+## Migrations — `supabase/migrations/`, 11 files
 
 Applied history. **Never edit an existing one**; add a new file. Notable:
 
@@ -101,6 +141,11 @@ Applied history. **Never edit an existing one**; add a new file. Notable:
 - `20260818_content_collections.sql` — creates `announcements`, `affirmations`,
   `businesses`, `messages`. **Idempotent, workspace-scoped, RLS enabled, CHECK
   constraints mirroring the TypeScript unions.**
+- `20260909_attendance_kiosk.sql` — `pg_trgm`, a GIN trigram index on
+  `members.full_name`, the `search_members_for_checkin` RPC, drops the shared-phone
+  unique index, adds `attendance_sessions.metadata`. **Written so the application
+  ships before it is applied**: search falls back to `ILIKE` when the function is
+  absent. Applying it makes search fast and typo-tolerant.
 
 > Those four collections were declared in `types.ts` from the start with no table
 > behind them. `readDb` hardcoded three to `[]` and never mentioned the fourth.
@@ -124,7 +169,9 @@ Not reproducible from the repo. A rebuild needs these rows created by hand:
   visiting, departments, giving, prayer, membership, attendance).
 - **`settings`** (metadata on the `settings` section) — `churchName`,
   `serviceTimes`, `location`, `locationAddress`, `locationAddressZh`, `mission`,
-  `vision`, `telegramChannel`, `whatsappGroup`, homepage toggles.
+  `vision`, `telegramChannel`, `whatsappGroup`, homepage toggles, and
+  `attendanceCheckInToken` (minted on first use; rotating it invalidates the
+  printed poster's API access).
 - **`departments`**, **`bible_plan`**, **`payment_qr_settings`** — church data.
 
 > **`payment_qr_settings` is narrower than its TypeScript type.** `PaymentQrSetting`

@@ -5,10 +5,13 @@ import { findOpenAttendanceSession, searchCheckInMembers } from "@/lib/store";
 /**
  * Names for the check-in type-ahead.
  *
- * Two gates keep the roster from being a public directory: the caller must hold
- * a QR token for a gathering that is open right now (a <=15h window), and at
- * least two characters must be typed. The response carries display names and
- * signed, gathering-scoped handles only -- never an id, phone or email.
+ * The older, gathering-scoped route, kept so QR codes already printed still
+ * work. The kiosk uses /search instead. Three gates keep the roster from being
+ * a public directory: the caller must hold a QR token for a gathering that is
+ * open right now, at least two characters must be typed, and every result is
+ * masked (lib/mask.ts). The response carries masked names, a four-digit phone
+ * tail and signed, gathering-scoped handles -- never an id, a full name, a full
+ * number or an email.
  */
 export async function GET(request: Request) {
   const gate = checkRateLimit(request, "lookup", limits.lookup);

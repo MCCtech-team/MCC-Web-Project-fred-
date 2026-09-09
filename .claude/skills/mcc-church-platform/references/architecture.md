@@ -18,9 +18,16 @@
 | exceljs | ^4.4.0 | member xlsx export |
 | qrcode | ^1.5.4 | attendance//form QR generation |
 | clsx + tailwind-merge | ^2.1.1 / ^3.6.0 | the `cn()` helper |
+| vitest | ^3.2.7 | dev only — pure-logic unit tests |
+| @playwright/test | ^1.63.0 | dev only — end-to-end, mobile viewport |
+| dotenv | ^17 | dev only — loads `.env.local` for the e2e fixtures |
 
-Scripts: `dev`, `build`, `start`, `lint`. **`npm run dev` OOMs on some hosts** —
-verify with `npm run build && npm start`.
+Scripts: `dev`, `build`, `start`, `lint`, `test`, `test:watch`, `test:e2e`.
+**`npm run dev` OOMs on some hosts** — verify with `npm run build && npm start`.
+
+> **`npm run lint` is broken.** It runs `next lint`, which Next 16 removed, and
+> there is no `eslint.config.js` for ESLint 9. Type checking still runs in the
+> build. Pre-existing; fix by migrating to a flat ESLint config.
 
 ## Layout
 
@@ -34,13 +41,14 @@ app/
   api/                    30 route handlers
   <public pages>/         events, departments, bible-plan, resources, giving,
                           visit, first-timer, membership/create,
-                          attendance/[qrToken], attendance/check-in,
-                          forms/[qrToken], forms/first-timer/[qrToken]
+                          checkin (the permanent kiosk), attendance/check-in
+                          (older, per-gathering), forms/[qrToken],
+                          forms/first-timer/[qrToken]
 components/
   ui/                     Button, Card, Input, Badge, DataTable
   admin/                  AdminTabContext, ContentTabs, OverviewDashboard, fields
   members/                MembersPanel + 9 supporting components
-  attendance/             AttendancePanel
+  attendance/             AttendancePanel, KioskCheckIn
   PublicLayout.tsx        PublicShell, PageHero, LogoPlate, PublicFooter,
                           SectionIntro, ContentCard
   HeroExperience.tsx      HeroBackdrop, HeroMenu (portalled to body), HeroNav
@@ -59,11 +67,22 @@ lib/
   tenant.ts               workspace constants
   ai.ts                   knowledge base matching + LLM prompts
   members.ts, attendance.ts, memberHealth.ts, communication.ts
+  attendanceToken.ts      encrypted, short-lived member handles (AES-256-GCM)
+  attendanceWindow.ts     ATTENDANCE_WINDOW_HOURS — leaf module, shared with a
+                          "use client" panel, so it must stay import-free
+  mask.ts                 maskName / maskPhoneTail — the public masking rule
+  churchTime.ts           church-local date/time (Asia/Shanghai) via Intl
+  csv.ts                  RFC 4180 quoting + BOM for the exports
   churchLinks.ts          church name + social/Zoom links
   adminClient.ts          shared client-side save plumbing
   savedItem.ts            SavedItem type + applySavedItem (client-safe)
   cn.ts, rateLimit.ts, supabase.ts, memberAuth.ts, savedItem.ts
-supabase/migrations/      10 .sql files — applied history, never edit
+supabase/migrations/      11 .sql files — applied history, never edit
+tests/
+  unit/                   Vitest: masking, the window, tokens, CSV, merge
+  e2e/                    Playwright: the scan-to-recorded journey and the admin
+                          corrections. fixtures.ts seeds and tears down behind a
+                          ZZ-E2E- prefix, against the REAL Supabase project
 ```
 
 ## Data flow
@@ -78,6 +97,15 @@ filters to published/public rows → render. `export const dynamic = "force-dyna
 **Admin load** → `app/admin/page.tsx` runs `Promise.all([readDb(),
 readAdminDashboardCounts()])` = 29 + 18 queries → `AdminPanel` holds the whole
 `Database` in state.
+
+**Check-in** → `/checkin` reads only the settings row (never `readDb()`) →
+`GET /api/public/attendance/search` → masked rows → `POST
+/api/public/attendance` with `mode: "kiosk"` → `openOrCreateSession()` resolves
+or opens the rolling four-hour window → one row written.
+
+> This is the most concurrent request the church makes — a phone in every hand
+> at five past ten. It used to call `readDb()` (29 selects, the whole members
+> table) per check-in; it is now five targeted queries.
 
 **Admin save** → `POST /api/records` → zod → permission gate → `saveRecordItem()`
 → **one row back**, not the database. Client merges with `applySavedItem`.
@@ -127,6 +155,13 @@ A failure in one of 9 **core** tables (`admin_users`, `site_sections`, `events`,
   V8 heap during Turbopack dev compilation.
 - Hero pinning is CSS `position: sticky` under `@media (max-width: 767px)`, never
   a scroll-linked transform: the compositor handles sticky, so it does not judder.
+- **`mutateTableWithOptionalRetry` caches what each table has rejected.** It drops
+  one column per failed round trip, so a table missing nine optional columns cost
+  nine failed inserts. Remembering them makes only the first write of a process
+  pay. In-process and never invalidated — a deploy restarts it.
+- The kiosk token and the "trigram function is missing" probe are both cached for
+  five minutes, so neither costs a round trip on every keystroke, and both
+  recover on their own once the migration is applied.
 
 ## Environment
 

@@ -4,6 +4,8 @@ import { randomUUID } from "crypto";
 import { sanitizeSupabaseError, supabaseAdmin } from "./supabase";
 import { MOSAIC_ORGANIZATION_ID, MOSAIC_WORKSPACE_ID, withMosaicTenant } from "./tenant";
 import { signMemberHandle, verifyMemberHandle } from "./attendanceToken";
+import { ATTENDANCE_WINDOW_MS } from "./attendanceWindow";
+import { maskName, maskPhoneTail, type MaskedPerson } from "./mask";
 import type {
   AdminUser,
   AiChatLog,
@@ -590,18 +592,14 @@ function attendanceSessionStatus(record: Record<string, unknown>): AttendanceSes
   return booleanValue(record.isActive || record.is_active, false) ? "published" : "draft";
 }
 
-/** A published QR stops working this long after publish. */
-export const ATTENDANCE_QR_LIFESPAN_HOURS = 15;
-
 /**
- * When a published QR stops working: 15 hours after publish, or at the
- * gathering's end time if that comes first. 15 hours covers a service
- * generated first thing in the morning without letting the code survive the
- * night -- which is what stops a stale QR quietly recording people against the
- * wrong date.
+ * When a published QR stops working: ATTENDANCE_WINDOW_HOURS after publish, or
+ * at the gathering's end time if that comes first. The window covers a service
+ * and the fellowship after it without letting a code photographed this morning
+ * record someone against this evening's gathering.
  */
 export function attendanceExpiry(publishedAt: Date, endsAt?: string | null): string {
-  const lifespan = new Date(publishedAt.getTime() + ATTENDANCE_QR_LIFESPAN_HOURS * 60 * 60 * 1000);
+  const lifespan = new Date(publishedAt.getTime() + ATTENDANCE_WINDOW_MS);
   if (endsAt) {
     const end = new Date(endsAt);
     if (!Number.isNaN(end.getTime()) && end < lifespan) return end.toISOString();
@@ -1993,6 +1991,32 @@ function directRecordRow(collection: string, record: Record<string, unknown>, id
   return cleanRow({ id: isUuid(id || record.id) ? id || record.id : undefined, ...record });
 }
 
+/**
+ * Columns Postgres has already rejected, per table.
+ *
+ * The retry below drops ONE column per failed round trip, so a table missing
+ * nine of the optional columns cost nine failed inserts before the tenth
+ * succeeded. On the check-in path -- attendance_records is missing exactly that
+ * many, because the migration declaring them was never applied -- that turned a
+ * single write into ten round trips to a remote database and made a check-in
+ * take nine seconds on a phone.
+ *
+ * Remembering what was learned makes only the first write of a process pay for
+ * the discovery. Deliberately in-process and never invalidated: if a migration
+ * later adds one of these columns, the deploy restarts the process and the
+ * cache goes with it.
+ */
+const columnsKnownMissing = new Map<string, Set<string>>();
+
+function knownMissing(table: string) {
+  let entry = columnsKnownMissing.get(table);
+  if (!entry) {
+    entry = new Set<string>();
+    columnsKnownMissing.set(table, entry);
+  }
+  return entry;
+}
+
 export async function mutateTableWithOptionalRetry(
   table: string,
   action: "create" | "update",
@@ -2003,8 +2027,18 @@ export async function mutateTableWithOptionalRetry(
   const client = supabaseAdmin();
   if (!client) throw new Error("Supabase is not configured.");
 
-  let next = { ...row };
+  const absent = knownMissing(table);
+  const next = { ...row };
   const removed = new Set<string>();
+  // Drop what this table has already refused, before spending a round trip
+  // rediscovering it.
+  optionalColumns.forEach((column) => {
+    if (absent.has(column) && column in next) {
+      delete next[column];
+      removed.add(column);
+    }
+  });
+
   while (true) {
     const scopedRow = tenantRowForTable(table, next);
     const result = action === "create"
@@ -2020,6 +2054,7 @@ export async function mutateTableWithOptionalRetry(
     if (missing && missing in next) {
       delete next[missing];
       removed.add(missing);
+      absent.add(missing);
       continue;
     }
 
@@ -2616,70 +2651,193 @@ export async function findOpenAttendanceSession(qrToken: string): Promise<Attend
   return session.isActive ? session : null;
 }
 
-export type CheckInSuggestion = { handle: string; name: string; hint: string };
+export type CheckInSuggestion = MaskedPerson;
+
+/** The minimum a caller must type before any name is returned. */
+export const CHECK_IN_MIN_QUERY = 2;
+
+type MemberSearchRow = { id: string; full_name: string; phone: string };
 
 /**
- * Names for the check-in type-ahead.
+ * When the ranking function was last found to be missing.
  *
- * Returns display names and signed handles only. No id, phone or email crosses
- * this boundary: the caller is a public endpoint, so anything returned here is
- * readable by anyone holding a live QR code.
+ * Without this, every keystroke on the kiosk paid a full round trip to a remote
+ * database to be told PGRST202 again before falling back -- doubling the cost
+ * of the one request that has to feel instant.
+ *
+ * Re-checked periodically rather than remembered for the life of the process,
+ * so running 20260909_attendance_kiosk.sql in the SQL editor starts helping
+ * within a few minutes and does not need a redeploy.
  */
-export async function searchCheckInMembers(query: string, sessionId: string, limit = 8): Promise<CheckInSuggestion[]> {
-  const client = supabaseAdmin();
-  if (!client) return [];
-  const term = query.trim();
-  if (term.length < 2) return [];
+let rankingMissingSince = 0;
+const RANKING_RECHECK_MS = 5 * 60 * 1000;
 
+/**
+ * Ranked name search, via the pg_trgm-backed RPC where it exists.
+ *
+ * Returns null -- not [] -- when the function is missing, so the caller can
+ * tell "the migration has not been applied" from "nobody matches" and fall
+ * back rather than showing an empty list to someone whose name is right there.
+ */
+async function searchMembersRanked(
+  client: NonNullable<ReturnType<typeof supabaseAdmin>>,
+  term: string,
+  limit: number
+): Promise<MemberSearchRow[] | null> {
+  if (rankingMissingSince && Date.now() - rankingMissingSince < RANKING_RECHECK_MS) return null;
+
+  const result = await client.rpc("search_members_for_checkin", {
+    p_workspace: MOSAIC_WORKSPACE_ID,
+    p_query: term,
+    p_limit: limit
+  });
+  // PGRST202 is PostgREST's "no function matches" -- the expected answer until
+  // 20260909_attendance_kiosk.sql is run in the SQL editor.
+  if (result.error) {
+    const code = String((result.error as { code?: string }).code || "");
+    if (code === "PGRST202" || code === "42883") {
+      rankingMissingSince = Date.now();
+      return null;
+    }
+    throw result.error;
+  }
+  rankingMissingSince = 0;
+  return ((result.data || []) as Record<string, unknown>[]).map((row) => ({
+    id: String(row.id),
+    full_name: String(row.full_name || ""),
+    phone: String(row.phone || "")
+  }));
+}
+
+/** Substring-only search. Correct but unranked and typo-intolerant; the fallback. */
+async function searchMembersLike(
+  client: NonNullable<ReturnType<typeof supabaseAdmin>>,
+  term: string,
+  limit: number
+): Promise<MemberSearchRow[]> {
   // % and _ are LIKE wildcards; without escaping, a lone "%" would match the
   // entire roster in one request.
   const pattern = "%" + term.replace(/[\\%_]/g, (character) => "\\" + character) + "%";
-  const result = await scopedSelect(client, "members", "id,full_name,phone,department_id")
+  const result = await scopedSelect(client, "members", "id,full_name,phone")
     .is("deleted_at", null)
     .ilike("full_name", pattern)
     .order("full_name")
     .limit(limit);
   if (result.error) throw result.error;
-
-  const rows = (result.data || []) as Record<string, unknown>[];
-  const counts = new Map<string, number>();
-  rows.forEach((row) => {
-    const key = String(row.full_name || "").trim().toLowerCase();
-    counts.set(key, (counts.get(key) || 0) + 1);
-  });
-
-  // Only two people with the same name need telling apart, and only then is it
-  // worth a second query or showing any part of a phone number.
-  const ambiguous = rows.filter((row) => (counts.get(String(row.full_name || "").trim().toLowerCase()) || 0) > 1);
-  const departmentNames = new Map<string, string>();
-  if (ambiguous.length) {
-    const ids = Array.from(new Set(ambiguous.map((row) => String(row.department_id || "")).filter(Boolean)));
-    if (ids.length) {
-      const departments = await scopedSelect(client, "departments", "id,name").in("id", ids);
-      ((departments.data || []) as Record<string, unknown>[]).forEach((row) => {
-        departmentNames.set(String(row.id), String(row.name || ""));
-      });
-    }
-  }
-
-  return rows.map((row) => {
-    const name = String(row.full_name || "");
-    const duplicated = (counts.get(name.trim().toLowerCase()) || 0) > 1;
-    const department = departmentNames.get(String(row.department_id || "")) || "";
-    const tail = String(row.phone || "").replace(/\D/g, "").slice(-4);
-    return {
-      handle: signMemberHandle(String(row.id), sessionId),
-      name,
-      // A hint is shown only when the name alone is ambiguous. The masked tail
-      // is the last resort: without it the wrong Mary Chen gets marked present
-      // and neither of them can tell.
-      hint: duplicated ? department || (tail ? `•••• ${tail}` : "") : ""
-    };
-  });
+  return ((result.data || []) as Record<string, unknown>[]).map((row) => ({
+    id: String(row.id),
+    full_name: String(row.full_name || ""),
+    phone: String(row.phone || "")
+  }));
 }
 
+/**
+ * Names for the check-in type-ahead.
+ *
+ * Everything that leaves here is masked. The caller is a public endpoint
+ * reachable by anyone who can photograph the QR on the church wall, so an
+ * unmasked list would be a membership directory readable two letters at a
+ * time. A member still recognises their own row -- you know your own name and
+ * the last four digits of your own number -- and a stranger gets nothing worth
+ * collecting.
+ *
+ * The phone tail is shown on every row, not just ambiguous ones. Under masking
+ * "Fred**** John***" is far likelier to collide than a full name was, so the
+ * tail stops being a tie-breaker and starts being how you find your own row.
+ *
+ * `scope` is what the handle is bound to: a session id for a gathering-specific
+ * QR, or KIOSK_SCOPE for the permanent one.
+ */
+export async function searchCheckInMembers(query: string, scope: string, limit = 8): Promise<CheckInSuggestion[]> {
+  const client = supabaseAdmin();
+  if (!client) return [];
+  const term = query.trim();
+  if (term.length < CHECK_IN_MIN_QUERY) return [];
+
+  const rows = (await searchMembersRanked(client, term, limit)) ?? (await searchMembersLike(client, term, limit));
+
+  return rows.slice(0, limit).map((row) => ({
+    handle: signMemberHandle(row.id, scope),
+    maskedName: maskName(row.full_name),
+    phoneTail: maskPhoneTail(row.phone)
+  }));
+}
+
+/** The offering codes shown after a check-in. Targeted, not the whole database. */
+async function activePaymentQrSettings(): Promise<PaymentQrSetting[]> {
+  const client = supabaseAdmin();
+  if (!client) return [];
+  const result = await scopedSelect(client, "payment_qr_settings");
+  if (result.error) return [];
+  return ((result.data || []) as Record<string, unknown>[]).map(rowToPaymentQrSetting).filter((item) => item.isActive);
+}
+
+/** One member by id, or null. Turns a verified handle back into a person. */
+async function memberById(id: string): Promise<Member | null> {
+  const client = supabaseAdmin();
+  if (!client) return null;
+  const result = await scopedSelect(client, "members").eq("id", id).is("deleted_at", null).limit(1);
+  if (result.error) throw result.error;
+  const row = (result.data || [])[0] as Record<string, unknown> | undefined;
+  return row ? rowToMember(row) : null;
+}
+
+/**
+ * Has this person already been recorded for this gathering?
+ *
+ * A targeted query, deliberately. This used to scan readDb().attendanceRecords,
+ * which is capped at 300 rows -- so after a few busy Sundays the check that
+ * prevents a double entry would start passing for everyone whose row had fallen
+ * off the end of that window, silently inflating the headcount.
+ *
+ * Keyed on the person, never the phone. Families share numbers, and matching on
+ * one meant the second person to scan was turned away as a duplicate of the
+ * first.
+ */
+async function findExistingCheckIn(sessionId: string, personId: string): Promise<AttendanceRecord | null> {
+  const client = supabaseAdmin();
+  if (!client || !personId) return null;
+  // person_id alone. attendance_records carries member_id / first_timer_id /
+  // profile_submission_id in lib/types.ts but not in this database -- that
+  // migration was written and never applied -- and a filter naming a column
+  // that does not exist fails the whole query, which would turn every check-in
+  // into a 503. person_id is written for every row regardless of type.
+  const result = await scopedSelect(client, "attendance_records")
+    .eq("session_id", sessionId)
+    .eq("person_id", personId)
+    .neq("attendance_status", "voided")
+    .limit(1);
+  if (result.error) throw result.error;
+  const row = (result.data || [])[0] as Record<string, unknown> | undefined;
+  return row ? rowToAttendanceRecord(row) : null;
+}
+
+/**
+ * Is this the shared-phone unique index rejecting the row?
+ *
+ * Narrow on purpose. It matches only that one constraint, so a genuine
+ * duplicate-key error from anywhere else still surfaces as a failure instead of
+ * being quietly worked around.
+ */
+function isSharedPhoneCollision(error: unknown): boolean {
+  const detail = sanitizeSupabaseError(error);
+  return detail.includes("23505") && detail.includes("attendance_records_session_phone_unique");
+}
+
+/**
+ * Record one check-in against an already-resolved gathering.
+ *
+ * The session is passed in rather than looked up here: resolving it belongs to
+ * lib/attendance.ts, which can open a rolling window when the permanent kiosk
+ * code is scanned, and importing that module from this one would close a cycle.
+ *
+ * This no longer calls readDb(). That ran 29 selects -- including the entire
+ * members table -- on the single most concurrent request the church makes: a
+ * phone in every hand at five past ten on a Sunday morning.
+ */
 export async function recordAttendanceSubmission(input: {
-  qrToken: string;
+  session: AttendanceSession;
+  qrToken?: string;
   checkInType?: "member" | "first_timer" | "pending_profile";
   fullName: string;
   phone?: string;
@@ -2687,15 +2845,13 @@ export async function recordAttendanceSubmission(input: {
   personType?: AttendanceRecord["personType"];
   personId?: string;
   memberHandle?: string;
+  /** What the handle was signed against: a session id, or KIOSK_SCOPE. */
+  handleScope?: string;
   prayerRequest?: string;
   departmentInterest?: string;
   location?: string;
 }) {
-  const db = await readDb();
-  // isActive is derived from status + expiry, so this one check covers drafts,
-  // closed sessions and expired QR codes alike.
-  const session = db.attendanceSessions.find((item) => item.qrToken === input.qrToken && item.isActive);
-  if (!session) throw new PublicCheckInError("This check-in code is not open. Please use the current code shown by the church.");
+  const session = input.session;
   const createdAt = new Date().toISOString();
   let personType: AttendanceRecord["personType"] = input.personType || "visitor";
   let personId = input.personId || "";
@@ -2709,8 +2865,9 @@ export async function recordAttendanceSubmission(input: {
     // on phone-or-email typed into a box: it failed for anyone whose number had
     // changed, and because a hit and a miss read differently, a stranger could
     // type numbers until they learned who attends this church.
-    const memberId = input.memberHandle ? verifyMemberHandle(input.memberHandle, session.id) : null;
-    const member = memberId ? db.members.find((item) => item.id === memberId) : undefined;
+    const scope = input.handleScope || session.id;
+    const memberId = input.memberHandle ? verifyMemberHandle(input.memberHandle, scope) : null;
+    const member = memberId ? await memberById(memberId) : null;
     // One message for every failure. A tampered handle, one minted for another
     // gathering, an expired one and a deleted member are indistinguishable from
     // outside, so nothing here confirms whether a given person is a member.
@@ -2757,13 +2914,17 @@ export async function recordAttendanceSubmission(input: {
     phone = result.member.phone;
   }
 
-  const duplicate = db.attendanceRecords.find((record) => {
-    if (record.sessionId !== session.id) return false;
-    if (personId && record.personId === personId) return true;
-    if (personId && (record.memberId === personId || record.firstTimerId === personId || record.profileSubmissionId === personId)) return true;
-    return Boolean(phone && record.phoneSnapshot && phone.replace(/\s+/g, "") === record.phoneSnapshot.replace(/\s+/g, ""));
-  });
-  if (duplicate) return { record: duplicate, duplicate: true, session, paymentQrSettings: db.paymentQrSettings.filter((item) => item.isActive) };
+  // Independent reads, so they go together. This is the hottest path in the
+  // system and every avoidable round trip is time somebody spends standing in a
+  // doorway watching a spinner.
+  //
+  // Only a member can duplicate: the first-timer and profile branches above have
+  // just created a brand-new person, so there is nothing yet to collide with.
+  const [paymentQrSettings, existing] = await Promise.all([
+    activePaymentQrSettings(),
+    personType === "member" ? findExistingCheckIn(session.id, personId) : Promise.resolve(null)
+  ]);
+  if (existing) return { record: existing, duplicate: true, session, paymentQrSettings };
 
   const id = randomUUID();
   const record: AttendanceRecord = {
@@ -2780,14 +2941,35 @@ export async function recordAttendanceSubmission(input: {
     scanTime: createdAt,
     attendanceStatus: "present",
     source: "qr",
-    metadata: { qrToken: input.qrToken },
+    metadata: input.qrToken ? { qrToken: input.qrToken } : { kiosk: true },
     createdAt
   };
 
   const client = supabaseAdmin();
   if (client) {
-    await mutateTableWithOptionalRetry("attendance_records", "create", undefined, directRecordRow("attendanceRecords", record, id), ["member_id", "first_timer_id", "profile_submission_id", "full_name", "phone", "email", "checked_in_at", "check_in_method", "status", "updated_at"]);
-    return { record, duplicate: false, session, paymentQrSettings: db.paymentQrSettings.filter((item) => item.isActive) };
+    const optional = ["member_id", "first_timer_id", "profile_submission_id", "full_name", "phone", "email", "checked_in_at", "check_in_method", "status", "updated_at"];
+    const row = directRecordRow("attendanceRecords", record, id);
+    try {
+      await mutateTableWithOptionalRetry("attendance_records", "create", undefined, row, optional);
+    } catch (error) {
+      if (!isSharedPhoneCollision(error)) throw error;
+      // attendance_records_session_phone_unique keys uniqueness on the phone
+      // number, so a husband and wife who share one cannot both be marked
+      // present -- and neither can any two people who have no number on file,
+      // because their empty strings collide too. It is dropped by
+      // 20260909_attendance_kiosk.sql; until that is run in the SQL editor this
+      // keeps the door working. NULL is distinct from NULL in a Postgres unique
+      // index, so the row goes in, and the number is kept in metadata rather
+      // than thrown away.
+      await mutateTableWithOptionalRetry("attendance_records", "create", undefined, {
+        ...row,
+        phone: null,
+        phone_snapshot: null,
+        metadata: { ...(record.metadata || {}), phone, phoneMovedBySharedNumberConstraint: true }
+      }, optional);
+      return { record: { ...record, phoneSnapshot: "" }, duplicate: false, session, paymentQrSettings };
+    }
+    return { record, duplicate: false, session, paymentQrSettings };
   }
 
   if (process.env.VERCEL || process.env.NODE_ENV === "production") {
@@ -2797,7 +2979,7 @@ export async function recordAttendanceSubmission(input: {
   await updateDb((draft) => {
     draft.attendanceRecords.unshift(record);
   });
-  return { record, duplicate: false, session, paymentQrSettings: db.paymentQrSettings.filter((item) => item.isActive) };
+  return { record, duplicate: false, session, paymentQrSettings };
 }
 
 /**
