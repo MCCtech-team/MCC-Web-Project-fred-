@@ -12,14 +12,22 @@ Supabase errors go through `sanitizeSupabaseError()` before reaching a client.
 ```ts
 profileType: "existing_member"|"first_timer"|"visitor"|"new_member"  // default new_member
 fullName: string 2..120                    // the only hard requirement
-phone?: max 50 · email?: email|""
+phone?: max 50 · whatsapp?: max 50 · email?: email|""
 gender?: 40 · address?: 240
 departmentInterest?: 120 · growthGroupInterest?: 120
 baptismStatus?: 80 · notes?: 1500
-.refine(phone || email, "Please add either a phone number or email address.")
+.refine(phone || whatsapp || email, "Please add a phone number, a WhatsApp number, or an email address.")
 ```
 Creates the member as `pending_review`, `isPublic: false`, plus a FollowUpAction
 and a draft CommunicationLog. Dedupes on email/phone → `{ ok, duplicate: true }`.
+
+> **Phone and WhatsApp are separate fields.** They are frequently different
+> numbers here, and the follow-up team messages people on WhatsApp
+> specifically. `members` has no `whatsapp` column, so it is written into the
+> member's notes alongside the interests below. The duplicate check compares
+> BOTH submitted numbers against `members.phone` -- keying on `phone` alone
+> meant anyone who filled in only the WhatsApp box always looked new and
+> quietly acquired a second record.
 
 > `location`, `dateJoined`, `serviceUnit` and `emergencyContact` were removed from
 > this form. They remain on the `Member` type, the columns, and the admin editor —

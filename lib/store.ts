@@ -3044,6 +3044,15 @@ export async function createMemberProfileSubmission(input: {
   fullName: string;
   profileType?: Member["profileType"];
   phone?: string;
+  /**
+   * Kept apart from `phone` because they are frequently different numbers here,
+   * and the follow-up team messages people on WhatsApp specifically -- see the
+   * `whatsapp_manual` channel on the communication log this function writes.
+   * `members` has no column for it, so it goes into the member's notes beside
+   * the department and growth-group interests, which are recorded that way for
+   * the same reason.
+   */
+  whatsapp?: string;
   email?: string;
   gender?: string;
   address?: string;
@@ -3059,9 +3068,16 @@ export async function createMemberProfileSubmission(input: {
   const db = await readDb();
   const email = (input.email || "").trim().toLowerCase();
   const phone = (input.phone || "").trim();
+  const whatsapp = (input.whatsapp || "").trim();
+
+  // Both numbers are checked against the roster. Matching on `phone` alone meant
+  // somebody who filled in only the WhatsApp box always looked new, so a
+  // returning member would quietly acquire a second record.
+  const compact = (value: string) => value.replace(/\s+/g, "");
+  const submitted = [phone, whatsapp].filter(Boolean).map(compact);
   const duplicate = db.members.find((member) =>
     (email && member.email.toLowerCase() === email) ||
-    (phone && member.phone.replace(/\s+/g, "") === phone.replace(/\s+/g, ""))
+    (Boolean(member.phone) && submitted.includes(compact(member.phone)))
   );
   const now = new Date().toISOString();
 
@@ -3123,6 +3139,9 @@ export async function createMemberProfileSubmission(input: {
     emergencyContact: input.emergencyContact || "",
     notes: [
       `Profile type: ${input.profileType || "new_member"}`,
+      // Ahead of the free-text note, so a number never scrolls out of sight
+      // underneath a long one.
+      whatsapp ? `WhatsApp: ${whatsapp}` : "",
       input.notes || "",
       input.departmentInterest ? `Department interest: ${input.departmentInterest}` : "",
       input.growthGroupInterest ? `Growth group interest: ${input.growthGroupInterest}` : ""

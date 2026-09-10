@@ -8,6 +8,7 @@ const MemberProfileSchema = z.object({
   profileType: z.enum(["existing_member", "first_timer", "visitor", "new_member"]).default("new_member"),
   fullName: z.string().min(2).max(120),
   phone: z.string().max(50).optional(),
+  whatsapp: z.string().max(50).optional(),
   email: z.string().email().optional().or(z.literal("")),
   gender: z.string().max(40).optional(),
   address: z.string().max(240).optional(),
@@ -15,8 +16,11 @@ const MemberProfileSchema = z.object({
   growthGroupInterest: z.string().max(120).optional(),
   baptismStatus: z.string().max(80).optional(),
   notes: z.string().max(1500).optional()
-}).refine((data) => Boolean(data.phone || data.email), {
-  message: "Please add either a phone number or email address.",
+}).refine((data) => Boolean(data.phone || data.whatsapp || data.email), {
+  // Any one of the three. Requiring `phone` specifically would turn away
+  // someone who gave only a WhatsApp number, which is the commoner of the two
+  // in this congregation.
+  message: "Please add a phone number, a WhatsApp number, or an email address.",
   path: ["phone"]
 });
 

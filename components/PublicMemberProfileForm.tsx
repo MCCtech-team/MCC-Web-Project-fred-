@@ -17,6 +17,7 @@ export function PublicMemberProfileForm() {
       profileType: String(formData.get("profileType") || "new_member"),
       fullName: String(formData.get("fullName") || ""),
       phone: String(formData.get("phone") || ""),
+      whatsapp: String(formData.get("whatsapp") || ""),
       email: String(formData.get("email") || ""),
       gender: String(formData.get("gender") || ""),
       address: String(formData.get("address") || ""),
@@ -53,7 +54,11 @@ export function PublicMemberProfileForm() {
           <option value="new_member">I&rsquo;d like to become a member</option>
         </select>
         <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="fullName" placeholder="Full name" required />
-        <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="phone" placeholder="Phone or WhatsApp" />
+        {/* Two fields, not one. They are often different numbers here, and a
+            single "Phone or WhatsApp" box made the follow-up team guess which
+            one they had been given. */}
+        <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="Phone number" />
+        <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="whatsapp" type="tel" inputMode="tel" placeholder="WhatsApp number" />
         <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="email" type="email" placeholder="Email" />
         <select className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="gender" defaultValue="">
           <option value="">Gender</option>
