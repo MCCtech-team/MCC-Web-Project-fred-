@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { ExternalLink } from "lucide-react";
 import { ScrollHeader } from "./ScrollHeader";
 import { FloatingChat } from "./FloatingChat";
 import { ChurchSocials } from "./ChurchSocials";
@@ -123,7 +122,7 @@ export function PageHero({ eyebrow, title, text }: { eyebrow: string; title: str
  * Footer column labels.
  *
  * These were `font-bold text-brass` -- the same brass used for actual links in
- * this footer, including the Admin Portal anchor directly beneath one of them.
+ * this footer, including the accessibility anchor directly beneath one of them.
  * A tester reported "'Platform', from my side, it's not opening when I click":
  * nothing was broken, there is no /platform route and never was. It simply
  * looked like a link. Muted, spaced and small, these now read as labels, which
@@ -136,7 +135,18 @@ export function PublicFooter({ text }: { text?: string }) {
     <footer className="bg-charcoal px-4 py-12 text-white md:px-6">
       <div className="mx-auto grid max-w-7xl gap-8 md:grid-cols-[1.1fr_0.9fr_0.8fr]">
         <div>
-          <LogoPlate footer />
+          {/* The logo is the admin entry point. The labelled Admin Portal link
+              that used to sit in the Platform column advertised the dashboard
+              to every visitor; the mark keeps the route without putting it in
+              the public copy. The aria-label still names the destination for
+              screen-reader users. */}
+          <a
+            href="/admin"
+            aria-label="Mosaic Christian Community admin portal"
+            className="focus-ring inline-flex rounded-[1.4rem]"
+          >
+            <LogoPlate footer />
+          </a>
           {/* The church first, the software second. This column previously
               opened with the platform sentence, so the last thing a visitor
               read on the page was a description of admin tooling. */}
@@ -165,9 +175,6 @@ export function PublicFooter({ text }: { text?: string }) {
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
             <a className="focus-ring inline-flex min-h-11 items-center font-semibold text-white/80 transition-colors duration-200 hover:text-white" href="/accessibility">
               Accessibility
-            </a>
-            <a className="focus-ring inline-flex min-h-11 items-center gap-2 font-semibold text-brass transition-colors duration-200 hover:text-white" href="/admin">
-              Admin Portal <ExternalLink size={15} aria-hidden="true" />
             </a>
           </div>
         </div>

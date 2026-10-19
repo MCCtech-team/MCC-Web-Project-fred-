@@ -2,7 +2,6 @@ import Image from "next/image";
 import {
   BookOpen,
   Clock,
-  ExternalLink,
   HeartHandshake,
   MapPin,
   MessageCircle,
@@ -371,7 +370,18 @@ export default async function HomePage() {
       <footer className="bg-charcoal px-4 py-12 text-white md:px-6">
         <div className="mx-auto grid max-w-7xl gap-8 md:grid-cols-[1.1fr_0.9fr_0.8fr]">
           <div>
-            <LogoPlate footer />
+            {/* The logo is the admin entry point. The labelled Admin Portal
+                link that used to sit in the Platform column advertised the
+                dashboard to every visitor; the mark keeps the route without
+                putting it in the public copy. The aria-label still names the
+                destination for screen-reader users. */}
+            <a
+              href="/admin"
+              aria-label="Mosaic Christian Community admin portal"
+              className="focus-ring inline-flex rounded-[1.4rem]"
+            >
+              <LogoPlate footer />
+            </a>
             <p className="font-sans-ui mt-5 max-w-md leading-7 text-white/66">
               A church family in Changchun. Come as you are &mdash; there is a place for you here.
             </p>
@@ -392,9 +402,6 @@ export default async function HomePage() {
           <div className="font-sans-ui">
             <h3 className="text-xs font-black uppercase tracking-[0.18em] text-white/55">Platform</h3>
             <p className="mt-4 leading-7 text-white/68">{footerSection?.body || "Built and supported by CreaQ Technologies."}</p>
-            <a className="focus-ring mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-brass transition-colors duration-200 hover:text-white" href="/admin">
-              Admin Portal <ExternalLink size={15} aria-hidden="true" />
-            </a>
           </div>
         </div>
       </footer>
