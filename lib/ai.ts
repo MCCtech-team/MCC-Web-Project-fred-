@@ -1,5 +1,23 @@
-import { generateAiText } from "./ai/aiRouter";
+import { generateAiText, type AiUsage } from "./ai/aiRouter";
+import { recordAiTokenUsage } from "./aiQuota";
+import { redactSettings } from "./redact";
 import type { Database } from "./types";
+
+/**
+ * Bounds on what reaches the model.
+ *
+ * The admin AI paths passed whole collections and admin-typed text straight
+ * through, so a long transcript or a pasted document could both blow the
+ * provider's context limit and send far more personal data than the task
+ * needed. Inputs are capped and the church context is trimmed; the callers
+ * that summarise people send aggregates rather than rows.
+ */
+const MAX_CONTEXT_CHARS = 20_000;
+const MAX_INPUT_CHARS = 8_000;
+
+function bounded(value: string, limit: number) {
+  return value.length > limit ? `${value.slice(0, limit)}\n[truncated]` : value;
+}
 
 const unconfirmedAnswer = "I do not have confirmed information on that yet. Please contact the church team for confirmation.";
 const privateDataAnswer = "I cannot share private member, prayer, follow-up, attendance, health, or admin-only information. Please contact church admin for approved help.";
@@ -12,7 +30,9 @@ type Cta = {
 function churchContext(db: Database) {
   return JSON.stringify(
     {
-      settings: db.settings,
+      // Settings carry the kiosk QR token and other operational secrets. The
+      // model needs the church's public identity, not the credentials.
+      settings: redactSettings(db.settings),
       siteSections: db.siteSections.filter((section) => section.status === "published"),
       events: db.events.filter((event) => event.status === "published"),
       departments: db.departments.filter((dept) => dept.status === "published"),
@@ -294,7 +314,7 @@ function suggestedCtas(question: string): Cta[] {
   return ctas.slice(0, 3);
 }
 
-export async function adminDraft(db: Database, prompt: string) {
+export async function adminDraft(db: Database, prompt: string, actorId?: string): Promise<{ text: string; usage?: AiUsage }> {
   const fallback = [
     "Draft prepared for admin review:",
     "",
@@ -308,22 +328,26 @@ export async function adminDraft(db: Database, prompt: string) {
   const response = await generateAiText({
     system:
       "You are MCC's protected admin assistant. Draft church announcements, event descriptions, affirmations, Bible reminders, and Telegram/WhatsApp copy using only the supplied church context. Never claim something was published or sent. Always mark drafts as requiring admin approval.",
-    prompt: `Current platform context:\n${churchContext(db)}\n\nAdmin request: ${prompt}`,
+    prompt: `Current platform context:\n${bounded(churchContext(db), MAX_CONTEXT_CHARS)}\n\nAdmin request: ${bounded(prompt, MAX_INPUT_CHARS)}`,
     maxTokens: 800,
     temperature: 0.35
   });
 
-  return response.ok ? response.text : fallback;
+  // Record what the provider says it billed. Recording is deliberately after
+  // the call: the metered unit is only known once the provider responds.
+  if (actorId && response.usage) recordAiTokenUsage(actorId, response.usage);
+  return { text: response.ok ? response.text : fallback, usage: response.usage };
 }
 
-export async function adminAiText(db: Database, task: string, prompt: string) {
+export async function adminAiText(db: Database, task: string, prompt: string, actorId?: string) {
   const response = await generateAiText({
     system:
       "You are MCC's protected leadership assistant. Use only the supplied church operations data. Do not expose private data outside this admin workflow. Mark every output as draft for admin review before use.",
-    prompt: `Task: ${task}\n\nChurch operations data:\n${churchContext(db)}\n\nInput:\n${prompt}`,
+    prompt: `Task: ${bounded(task, 500)}\n\nChurch operations data:\n${bounded(churchContext(db), MAX_CONTEXT_CHARS)}\n\nInput:\n${bounded(prompt, MAX_INPUT_CHARS)}`,
     maxTokens: 1000,
     temperature: 0.25
   });
+  if (actorId && response.usage) recordAiTokenUsage(actorId, response.usage);
   return response;
 }
 

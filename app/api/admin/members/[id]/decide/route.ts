@@ -3,6 +3,8 @@ import { z } from "zod";
 import { requireMemberAccess } from "@/lib/memberAuth";
 import { decideMember } from "@/lib/members";
 import { sanitizeSupabaseError } from "@/lib/supabase";
+import { readJsonBody } from "@/lib/http";
+import { auditAdmin } from "@/lib/audit";
 
 const DecisionSchema = z.object({ decision: z.enum(["approve", "reject"]) });
 
@@ -21,13 +23,16 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const { id } = await context.params;
   if (!id) return NextResponse.json({ ok: false, error: "Member id is required." }, { status: 400 });
 
-  const parsed = DecisionSchema.safeParse(await request.json().catch(() => null));
+  const body = await readJsonBody(request, 16 * 1024);
+  if (!body.ok) return body.response;
+  const parsed = DecisionSchema.safeParse(body.data);
   if (!parsed.success) {
     return NextResponse.json({ ok: false, error: "Failed to save: decision must be approve or reject." }, { status: 400 });
   }
 
   try {
     const member = await decideMember(id, parsed.data.decision);
+    await auditAdmin(gate.admin, "member.decided", "members", id, { decision: parsed.data.decision });
     return NextResponse.json({ ok: true, member });
   } catch (error) {
     return NextResponse.json({ ok: false, error: `Failed to save: ${sanitizeSupabaseError(error)}` }, { status: 400 });

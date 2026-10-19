@@ -11,6 +11,8 @@ import {
 } from "@/lib/attendance";
 import { requireMemberAccess } from "@/lib/memberAuth";
 import { sanitizeSupabaseError } from "@/lib/supabase";
+import { readJsonBody } from "@/lib/http";
+import { auditAdmin } from "@/lib/audit";
 
 /**
  * The attendance register: every gathering with its headcount, its absentees
@@ -54,16 +56,29 @@ export async function POST(request: Request) {
   const gate = await requireMemberAccess("manage_attendance", "manage attendance");
   if (gate.error) return gate.error;
 
-  const body = ActionSchema.safeParse(await request.json().catch(() => ({})));
+  const parsedBody = await readJsonBody(request, 16 * 1024);
+  if (!parsedBody.ok) return parsedBody.response;
+  const body = ActionSchema.safeParse(parsedBody.data);
   if (!body.success) return NextResponse.json({ ok: false, error: "Unknown attendance action." }, { status: 400 });
 
   try {
     const action = body.data;
-    if (action.action === "void") await voidAttendanceRecord(action.recordId);
-    else if (action.action === "rename") await renameAttendanceSession(action.sessionId, action.title);
-    else if (action.action === "split") await splitAttendanceSession(action.sessionId, action.cutOffIso, action.newTitle);
-    else if (action.action === "merge") await mergeAttendanceSessions(action.sourceId, action.targetId);
-    else await setAttendanceSessionStatus(action.sessionId, action.action === "publish" ? "published" : "closed");
+    if (action.action === "void") {
+      await voidAttendanceRecord(action.recordId);
+      await auditAdmin(gate.admin, "attendance.voided", "attendanceRecords", action.recordId);
+    } else if (action.action === "rename") {
+      await renameAttendanceSession(action.sessionId, action.title);
+      await auditAdmin(gate.admin, "attendance.session_changed", "attendanceSessions", action.sessionId, { action: "rename" });
+    } else if (action.action === "split") {
+      await splitAttendanceSession(action.sessionId, action.cutOffIso, action.newTitle);
+      await auditAdmin(gate.admin, "attendance.session_changed", "attendanceSessions", action.sessionId, { action: "split" });
+    } else if (action.action === "merge") {
+      await mergeAttendanceSessions(action.sourceId, action.targetId);
+      await auditAdmin(gate.admin, "attendance.session_changed", "attendanceSessions", action.targetId, { action: "merge" });
+    } else {
+      await setAttendanceSessionStatus(action.sessionId, action.action === "publish" ? "published" : "closed");
+      await auditAdmin(gate.admin, "attendance.session_changed", "attendanceSessions", action.sessionId, { action: action.action });
+    }
 
     return NextResponse.json({ ok: true, register: await listAttendanceRegister() });
   } catch (error) {

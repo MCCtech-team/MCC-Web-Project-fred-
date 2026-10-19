@@ -7,15 +7,17 @@ describe("maskName", () => {
   });
 
   it("masks each part independently, so the shape of the name survives", () => {
-    expect(maskName("Mary Grace Chen")).toBe("Mary Grac* Chen");
+    expect(maskName("Mary Grace Chen")).toBe("Mar* Grac* Che*");
   });
 
-  it("leaves parts of four characters or fewer alone", () => {
-    // Keeping the first four of a four-letter name leaves nothing to mask. This
-    // is a real limit of the rule, not an oversight: short given names are not
-    // hidden, and the phone tail is what tells those rows apart.
-    expect(maskName("Li Wei")).toBe("Li Wei");
-    expect(maskName("Ming")).toBe("Ming");
+  it("always hides at least one character, including short names", () => {
+    // The previous rule showed any part of four characters or fewer in full,
+    // which left common two- and three-character Chinese names unmasked on a
+    // public kiosk. At least one character is now always hidden.
+    expect(maskName("Li Wei")).toBe("L* We*");
+    expect(maskName("Ming")).toBe("Min*");
+    expect(maskName("王伟")).toBe("王*");
+    expect(maskName("李")).toBe("*");
   });
 
   it("collapses irregular whitespace rather than emitting empty parts", () => {
@@ -33,17 +35,15 @@ describe("maskName", () => {
    * A masking helper that quietly passes text straight through is worse than no
    * masking at all: every caller believes it is protected and none of them is.
    */
-  it("never returns a part longer than four characters unchanged", () => {
-    const names = ["Frederick", "Johnson", "Oluwaseun", "Christopher", "Anastasia", "Zhang Wei Ming"];
+  it("never returns any part unchanged", () => {
+    const names = ["Frederick", "Johnson", "Oluwaseun", "Christopher", "Anastasia", "Zhang Wei Ming", "Li", "王伟"];
     for (const name of names) {
       const masked = maskName(name);
       const parts = name.split(/\s+/);
       const maskedParts = masked.split(/\s+/);
       parts.forEach((part, index) => {
-        if (part.length > 4) {
-          expect(maskedParts[index]).not.toBe(part);
-          expect(maskedParts[index]).toContain("*");
-        }
+        expect(maskedParts[index]).not.toBe(part);
+        expect(maskedParts[index]).toContain("*");
       });
     }
   });

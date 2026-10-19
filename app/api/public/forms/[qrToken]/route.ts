@@ -2,16 +2,23 @@ import { NextResponse } from "next/server";
 import { checkRateLimit, limits } from "@/lib/rateLimit";
 import { z } from "zod";
 import { createCustomFormSubmission } from "@/lib/store";
-import { sanitizeSupabaseError } from "@/lib/supabase";
+import { crossOriginResponse, jsonDepth, looksAutomated, readJsonBody } from "@/lib/http";
 
 const FormResponseSchema = z.object({
-  respondentName: z.string().max(120).optional(),
-  respondentEmail: z.string().email().optional().or(z.literal("")),
+  respondentName: z.string().trim().max(120).optional(),
+  respondentEmail: z.string().trim().email().max(254).optional().or(z.literal("")),
   respondentPhone: z.string().max(50).optional(),
-  responseJson: z.record(z.any()).default({})
+  responseJson: z.record(z.any()).default({}),
+  website: z.string().max(200).optional()
 });
 
+const MAX_RESPONSE_JSON_BYTES = 20 * 1024;
+const MAX_RESPONSE_JSON_DEPTH = 6;
+
 export async function POST(request: Request, context: { params: Promise<{ qrToken: string }> }) {
+  const crossOrigin = crossOriginResponse(request);
+  if (crossOrigin) return crossOrigin;
+
   const gate = checkRateLimit(request, "customForm", limits.publicWrite);
   if (!gate.allowed) {
     return NextResponse.json(
@@ -21,13 +28,41 @@ export async function POST(request: Request, context: { params: Promise<{ qrToke
   }
 
   const { qrToken } = await context.params;
-  const body = FormResponseSchema.safeParse(await request.json());
+  if (!qrToken || qrToken.length > 200) {
+    return NextResponse.json({ ok: false, error: "Please complete the form." }, { status: 400 });
+  }
+
+  const parsed = await readJsonBody(request, 128 * 1024);
+  if (!parsed.ok) return parsed.response;
+
+  const body = FormResponseSchema.safeParse(parsed.data);
   if (!body.success) return NextResponse.json({ ok: false, error: "Please complete the form." }, { status: 400 });
 
+  // The response tree is admin-defined. Bound its size and depth before it is
+  // persisted or walked by any consumer.
+  if (
+    JSON.stringify(body.data.responseJson).length > MAX_RESPONSE_JSON_BYTES
+    || jsonDepth(body.data.responseJson) > MAX_RESPONSE_JSON_DEPTH
+  ) {
+    return NextResponse.json({ ok: false, error: "This form response is too large or too deeply nested." }, { status: 413 });
+  }
+
+  if (looksAutomated(body.data)) {
+    return NextResponse.json({ ok: true, message: "Your response has been submitted." });
+  }
+
   try {
-    const response = await createCustomFormSubmission(qrToken, body.data);
-    return NextResponse.json({ ok: true, data: response, message: "Your response has been submitted." });
+    const { website: _website, ...submission } = body.data;
+    void _website;
+    // The submitted answers are not echoed back. The respondent already knows
+    // them; returning them needlessly copies form content into response logs.
+    await createCustomFormSubmission(qrToken, submission);
+    return NextResponse.json({ ok: true, message: "Your response has been submitted." });
   } catch (error) {
-    return NextResponse.json({ ok: false, error: `Failed to submit form: ${sanitizeSupabaseError(error)}` }, { status: 503 });
+    console.error("[custom-form] save failed:", error);
+    return NextResponse.json(
+      { ok: false, error: "Your response could not be submitted. Please try again or contact the church office." },
+      { status: 503 }
+    );
   }
 }

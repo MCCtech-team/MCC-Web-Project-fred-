@@ -8,7 +8,10 @@ const config: Config = {
         ink: "#171717",
         charcoal: "#222220",
         dusk: "#2f3334",
-        stone: "#6f6b63",
+        // Darkened from #6f6b63: at that value the token sat at 4.48:1 on the
+        // ivory background, just under the 4.5:1 AA threshold for placeholder
+        // and secondary text. #6a665e measures ≥5:1 on both white and ivory.
+        stone: "#6a665e",
         pewter: "#a6a198",
         ivory: "#f7f3ea",
         smoke: "#e8e3d8",

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { checkRateLimit, limits } from "@/lib/rateLimit";
+import { checkRateLimit, checkRateLimitKey, clientIp, limits } from "@/lib/rateLimit";
 import { CHECK_IN_MIN_QUERY, searchCheckInMembers } from "@/lib/store";
 import { isCheckInToken } from "@/lib/attendance";
 import { KIOSK_SCOPE } from "@/lib/attendanceToken";
@@ -36,6 +36,19 @@ export async function GET(request: Request) {
   // outage are indistinguishable from outside, so nothing here can be used to
   // confirm whether a given person attends this church.
   const empty = NextResponse.json({ ok: true, suggestions: [] });
+
+  // The token is public by design (it is printed on the check-in poster), so a
+  // per-IP limit alone lets one holder with rotating addresses enumerate the
+  // roster two letters at a time. Meter the token *and the caller*: keying on
+  // the token alone let one attacker keep the shared window saturated and deny
+  // search to every legitimate kiosk.
+  const tokens = new URL(request.url).searchParams.get("k") || "none";
+  const tokenGate = checkRateLimitKey(
+    "kioskSearch",
+    `${tokens}:${clientIp(request)}`,
+    limits.kioskSearch
+  );
+  if (!tokenGate.allowed) return empty;
 
   const parsed = QuerySchema.safeParse({
     k: url.searchParams.get("k") || "",

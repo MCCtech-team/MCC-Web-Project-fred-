@@ -315,13 +315,28 @@ export async function decideMember(id: string, decision: "approve" | "reject"): 
  * Permanently delete a trashed member.
  *
  * The `deleted_at is not null` filter means this can only ever destroy a row that
- * is already in Trash — a UI bug cannot reach a live member. Health snapshots are
- * purely derived so they go too; attendance records are deliberately kept, as they
- * carry their own name/phone snapshots and form a historical ledger.
+ * is already in Trash -- a UI bug cannot reach a live member.
+ *
+ * This is the end of the erasure path, so it must not stop at the members row.
+ * Previously it deleted the member and their health snapshots and left the
+ * person's name, phone, email, prayer request and follow-up notes in six other
+ * tables. Now:
+ *
+ *   deleted   health snapshots, growth-group attendance, follow-up actions and
+ *             communication logs aimed at this member, and media linked to them
+ *   anonymised attendance records (the historical ledger is kept, but the name,
+ *             phone, email, member link and person link are cleared)
+ *   anonymised a converted first-timer row (statistics survive, identity does not)
+ *
+ * The attendance ledger is intentionally not deleted: erasing it would alter the
+ * church's historical counts, and once the row carries no identifier it no longer
+ * identifies anyone.
  */
 export async function purgeMember(id: string): Promise<void> {
   const client = supabaseAdmin();
   if (!client) throw new Error("Supabase is not configured.");
+  // TypeScript does not carry the null-narrowing into the nested helper below.
+  const db = client;
 
   const target = await client
     .from("members")
@@ -333,12 +348,177 @@ export async function purgeMember(id: string): Promise<void> {
   if (target.error) throw target.error;
   if (!target.data) throw new Error("Only members in Trash can be permanently deleted.");
 
-  const snapshots = await client
-    .from("member_health_snapshots")
-    .delete()
-    .eq("member_id", id)
+  // A converted first-timer is a second copy of the same person's details, and
+  // its follow-ups and communication logs are keyed on the first-timer id, not
+  // the member id. Collect those ids before deleting anything so the logs go
+  // with the record they describe.
+  const converted = await client
+    .from("first_timers")
+    .select("id")
+    .eq("converted_member_id", id)
     .eq("workspace_id", MOSAIC_WORKSPACE_ID);
-  if (snapshots.error) throw snapshots.error;
+  if (converted.error) throw converted.error;
+  const convertedIds = ((converted.data || []) as Array<{ id?: string }>)
+    .map((row) => String(row.id || ""))
+    .filter(Boolean);
+
+  // Derived data and rows whose only purpose is this person's record.
+  const deletions: Array<{ table: string; column: string }> = [
+    { table: "member_health_snapshots", column: "member_id" },
+    { table: "growth_group_attendance", column: "member_id" }
+  ];
+  for (const { table, column } of deletions) {
+    const result = await client
+      .from(table)
+      .delete()
+      .eq(column, id)
+      .eq("workspace_id", MOSAIC_WORKSPACE_ID);
+    if (result.error) throw result.error;
+  }
+  for (const targetId of [id, ...convertedIds]) {
+    const followUps = await client
+      .from("follow_up_actions")
+      .delete()
+      .eq("target_id", targetId)
+      .eq("workspace_id", MOSAIC_WORKSPACE_ID);
+    if (followUps.error) throw followUps.error;
+    const logs = await client
+      .from("communication_logs")
+      .delete()
+      .eq("target_id", targetId)
+      .eq("workspace_id", MOSAIC_WORKSPACE_ID);
+    if (logs.error) throw logs.error;
+  }
+
+  // The attendance ledger stays, stripped of identity. The live table uses
+  // `person_id` and the `*_snapshot` columns; older migrations used
+  // `member_id`/`full_name`. A filter naming a column the database does not
+  // have fails the whole query, so try the live shape first and the legacy
+  // shape second -- never both in one statement.
+  async function anonymiseAttendance(targetId: string) {
+    // A shared family number is moved into `metadata.phone` when it cannot be
+    // written to the indexed phone column. Clear the object FIRST, while
+    // `person_id` still identifies the rows -- the snapshot update below nulls
+    // that column, so a later statement would match nothing. Best-effort: a
+    // schema without the column must not abort an erasure that has already run.
+    const clearedMetadata = await db
+      .from("attendance_records")
+      .update({ metadata: {} })
+      .eq("person_id", targetId)
+      .eq("workspace_id", MOSAIC_WORKSPACE_ID);
+    if (clearedMetadata.error) {
+      console.error(`[purge] attendance metadata not cleared for ${targetId}: ${clearedMetadata.error.message}`);
+    }
+
+    const liveAttendance = await db
+      .from("attendance_records")
+      .update({
+        full_name_snapshot: "Deleted member",
+        phone_snapshot: "",
+        email_snapshot: "",
+        person_id: null
+      })
+      .eq("person_id", targetId)
+      .eq("workspace_id", MOSAIC_WORKSPACE_ID);
+    if (liveAttendance.error) {
+      const legacyAttendance = await db
+        .from("attendance_records")
+        .update({ full_name: "Deleted member", phone: null, email: null, member_id: null })
+        .eq("member_id", targetId)
+        .eq("workspace_id", MOSAIC_WORKSPACE_ID);
+      if (legacyAttendance.error) throw legacyAttendance.error;
+    }
+  }
+
+  await anonymiseAttendance(id);
+  // A converted first-timer checks in under its own id, so the member id does
+  // not match those rows. Clear them too, or the purged person's name and phone
+  // remain in the attendance ledger under the first-timer id.
+  for (const convertedId of convertedIds) {
+    await anonymiseAttendance(convertedId);
+  }
+
+  // A converted first-timer is a second copy of the same person's details.
+  const firstTimers = await client
+    .from("first_timers")
+    .update({
+      full_name: "Deleted member",
+      phone: "",
+      email: "",
+      prayer_request: "",
+      location: "",
+      invited_by: "",
+      follow_up_notes: "",
+      converted_member_id: null
+    })
+    .eq("converted_member_id", id)
+    .eq("workspace_id", MOSAIC_WORKSPACE_ID);
+  if (firstTimers.error) throw firstTimers.error;
+
+  // Linked uploads: remove the objects from the correct bucket, then the rows.
+  // The asset path is the only record of where the bytes live, so verify it is
+  // inside this workspace before handing it to Storage.
+  //
+  // A deployed database may predate the media linkage columns. A missing column
+  // is logged and skipped: the destructive steps above have already run, so
+  // throwing here would leave a half-purged member in Trash rather than finish
+  // the erasure. The same applies to the mirror table.
+  const workspacePrefix = `mosaic-live/${MOSAIC_WORKSPACE_ID}/`;
+  const mediaPaths: Array<{ path: string; isPublic: boolean }> = [];
+  const linkedIds = [id, ...convertedIds];
+  const media = await client
+    .from("media_assets")
+    .select("id,storage_path,visibility")
+    .in("linked_record_id", linkedIds)
+    .in("linked_table", ["members", "first_timers"])
+    .eq("workspace_id", MOSAIC_WORKSPACE_ID);
+  if (media.error) {
+    console.error(`[purge] media_assets linkage is unavailable; linked media was not removed: ${media.error.message}`);
+  } else {
+    for (const row of (media.data || []) as Array<{ storage_path?: string; visibility?: string }>) {
+      const path = String(row.storage_path || "");
+      if (path.startsWith(workspacePrefix)) mediaPaths.push({ path, isPublic: row.visibility === "public" });
+    }
+  }
+
+  // `createMediaAsset` also mirrors the link into mosaic_file_attachments, and
+  // that table was never cleaned up. Select its paths too before deleting.
+  const attachments = await client
+    .from("mosaic_file_attachments")
+    .select("id,storage_path")
+    .in("linked_record_id", linkedIds)
+    .in("linked_table", ["members", "first_timers"])
+    .eq("workspace_id", MOSAIC_WORKSPACE_ID);
+  if (attachments.error) {
+    console.error(`[purge] mosaic_file_attachments is unavailable; linked attachments were not removed: ${attachments.error.message}`);
+  } else {
+    for (const row of (attachments.data || []) as Array<{ storage_path?: string }>) {
+      const path = String(row.storage_path || "");
+      if (path.startsWith(workspacePrefix)) mediaPaths.push({ path, isPublic: false });
+    }
+    const attachmentDelete = await client
+      .from("mosaic_file_attachments")
+      .delete()
+      .in("linked_record_id", linkedIds)
+      .in("linked_table", ["members", "first_timers"])
+      .eq("workspace_id", MOSAIC_WORKSPACE_ID);
+    if (attachmentDelete.error) throw attachmentDelete.error;
+  }
+
+  for (const { path, isPublic } of mediaPaths) {
+    const bucket = isPublic ? "mosaic-uploads" : "mosaic-private-uploads";
+    const removed = await client.storage.from(bucket).remove([path]);
+    if (removed.error) console.error(`[purge] storage removal failed for ${path}: ${removed.error.message}`);
+  }
+  if (!media.error) {
+    const mediaDelete = await client
+      .from("media_assets")
+      .delete()
+      .in("linked_record_id", linkedIds)
+      .in("linked_table", ["members", "first_timers"])
+      .eq("workspace_id", MOSAIC_WORKSPACE_ID);
+    if (mediaDelete.error) throw mediaDelete.error;
+  }
 
   const result = await client
     .from("members")

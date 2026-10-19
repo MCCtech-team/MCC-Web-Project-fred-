@@ -4,6 +4,7 @@ import { randomUUID } from "crypto";
 import { sanitizeSupabaseError, supabaseAdmin } from "./supabase";
 import { MOSAIC_ORGANIZATION_ID, MOSAIC_WORKSPACE_ID, withMosaicTenant } from "./tenant";
 import { signMemberHandle, verifyMemberHandle } from "./attendanceToken";
+import { storagePathFromUrl } from "./mediaPath";
 import { ATTENDANCE_WINDOW_MS } from "./attendanceWindow";
 import { maskName, maskPhoneTail, type MaskedPerson } from "./mask";
 import type {
@@ -2349,6 +2350,46 @@ async function saveDirectSupabaseRecord(collection: string, action: "create" | "
 
   if (action === "delete") {
     if (!id) throw new Error("Delete requires a record id.");
+
+    // Deleting a media row used to remove only the database row: the storage
+    // object and the mosaic_file_attachments mirror stayed behind, so bytes
+    // the church believed it had deleted remained downloadable.
+    if (table === "media_assets") {
+      const stored = await client
+        .from("media_assets")
+        .select("storage_path,visibility")
+        .eq("id", id)
+        .eq("workspace_id", MOSAIC_WORKSPACE_ID)
+        .maybeSingle<{ storage_path?: string; visibility?: string }>();
+      let path = String(stored.data?.storage_path || "");
+      let isPublic = stored.data?.visibility === "public";
+      if (stored.error) {
+        // A deployed table without `storage_path`/`visibility` stores the URL
+        // instead. Decode the path from it so the bytes are still deleted; the
+        // visibility is unknown, and the private bucket is the safe guess.
+        const fallback = await client
+          .from("media_assets")
+          .select("file_url")
+          .eq("id", id)
+          .eq("workspace_id", MOSAIC_WORKSPACE_ID)
+          .maybeSingle<{ file_url?: string }>();
+        const decoded = storagePathFromUrl(String(fallback.data?.file_url || ""));
+        path = decoded.path;
+        isPublic = decoded.isPublic === true;
+      }
+      if (path.startsWith(`mosaic-live/${MOSAIC_WORKSPACE_ID}/`)) {
+        const bucket = isPublic ? "mosaic-uploads" : "mosaic-private-uploads";
+        const removed = await client.storage.from(bucket).remove([path]);
+        if (removed.error) console.error(`[media] storage removal failed for ${path}: ${removed.error.message}`);
+        const attachment = await client
+          .from("mosaic_file_attachments")
+          .delete()
+          .eq("storage_path", path)
+          .eq("workspace_id", MOSAIC_WORKSPACE_ID);
+        if (attachment.error) console.error(`[media] attachment cleanup failed: ${attachment.error.message}`);
+      }
+    }
+
     const query = client.from(table).delete().eq("id", id);
     const result = tenantScopedTables.has(table) ? await query.eq("workspace_id", MOSAIC_WORKSPACE_ID) : await query;
     if (result.error) throw result.error;
@@ -3295,7 +3336,15 @@ export async function createMediaAsset(asset: Omit<MediaAsset, "id" | "createdAt
       created_at: createdAt
     });
     const result = await client.from("media_assets").insert(richRow);
-    if (result.error && /column .* does not exist/i.test(result.error.message)) {
+    // PostgREST reports a missing column on insert as PGRST204 ("Could not find
+    // the 'x' column ... in the schema cache"), not as SQLSTATE 42703. Matching
+    // only "does not exist" meant a deployment with the older table wrote the
+    // storage object and then failed the insert.
+    const missingColumn = result.error && (
+      result.error.code === "PGRST204" ||
+      /column .* does not exist|could not find the .* column|schema cache/i.test(result.error.message)
+    );
+    if (missingColumn) {
       const fallback = await client.from("media_assets").insert(fallbackRow);
       if (fallback.error) throw fallback.error;
       return mediaAsset;

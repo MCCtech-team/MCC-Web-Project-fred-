@@ -139,13 +139,37 @@ export function FloatingChat({ prompt = defaultPrompt }: { prompt?: string }) {
 
   // Escape closes, and focus returns to the launcher rather than being dropped
   // at the top of the document -- same handling as components/members/Modal.tsx
-  // and AdminSidebar's drawer.
+  // and AdminSidebar's drawer. Tab is trapped inside the dialog while it is
+  // open, so keyboard focus cannot wander into the page behind it.
   useEffect(() => {
     if (!open) return;
+    const panel = panelRef.current;
+    const focusables = () =>
+      Array.from(
+        panel?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        ) || []
+      );
+    // Move focus into the panel when it opens.
+    window.setTimeout(() => focusables()[0]?.focus(), 0);
+
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setOpen(false);
         launcherRef.current?.focus();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = focusables();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
       }
     }
     window.addEventListener("keydown", onKey);
@@ -215,6 +239,7 @@ export function FloatingChat({ prompt = defaultPrompt }: { prompt?: string }) {
           <motion.div
             ref={panelRef}
             role="dialog"
+            aria-modal="true"
             aria-label="Ask the church a question"
             className="pointer-events-auto w-[min(23rem,calc(100vw-2.5rem))] overflow-hidden rounded-[1.75rem] bg-[linear-gradient(135deg,rgba(255,244,221,0.94),rgba(221,190,132,0.86),rgba(255,255,255,0.72))] p-1.5 text-ink shadow-[0_22px_86px_rgba(198,161,91,0.36)] backdrop-blur-2xl"
             initial={prefersReducedMotion ? false : { opacity: 0, y: 12, scale: 0.96 }}
@@ -349,7 +374,7 @@ const ChatComposer = memo(function ChatComposer({
     <form onSubmit={handleSubmit}>
       <div className="flex gap-2 rounded-[1.35rem] bg-white/62 p-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)]">
         <input
-          className="min-h-11 min-w-0 flex-1 rounded-[1rem] bg-transparent px-3 text-sm text-ink outline-none placeholder:text-stone"
+          className="focus-ring min-h-11 min-w-0 flex-1 rounded-[1rem] bg-transparent px-3 text-sm text-ink outline-none placeholder:text-stone"
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
           placeholder="Ask about service times, prayer, ministries..."

@@ -1,24 +1,26 @@
 import { NextResponse } from "next/server";
-import { currentAdmin } from "@/lib/auth";
+import { requireAdminAccess } from "@/lib/adminGuard";
 import { calculateAllMemberHealth } from "@/lib/memberHealth";
-import { hasPermission } from "@/lib/permissions";
 import { readDb, saveRecord } from "@/lib/store";
 import { sanitizeSupabaseError } from "@/lib/supabase";
 
 export async function POST() {
-  const admin = await currentAdmin();
-  if (!admin) return NextResponse.json({ ok: false, error: "Admin login required." }, { status: 401 });
-  if (admin.mustChangePassword) return NextResponse.json({ ok: false, error: "Change your password first." }, { status: 403 });
-  if (!hasPermission(admin.role, "view_member_health")) return NextResponse.json({ ok: false, error: "Member health access required." }, { status: 403 });
+  // This route WRITES health snapshots. `view_member_health` is held by the
+  // follow-up unit and growth-group leaders, who must not be able to create
+  // records; `manage_members` is the same write permission the member-health
+  // collection uses for POST/PATCH/DELETE.
+  const gate = await requireAdminAccess("manage_members", "recalculate member health");
+  if (gate.error) return gate.error;
 
   try {
     const db = await readDb();
     const snapshots = calculateAllMemberHealth(db.members, db.attendanceSessions, db.attendanceRecords);
-    let nextDb = db;
     for (const snapshot of snapshots) {
-      nextDb = await saveRecord("memberHealthSnapshots", "create", undefined, snapshot);
+      await saveRecord("memberHealthSnapshots", "create", undefined, snapshot);
     }
-    return NextResponse.json({ ok: true, data: snapshots, db: nextDb });
+    // Returns the snapshots it produced, not the whole database. The previous
+    // `db: nextDb` field handed every collection back to any health viewer.
+    return NextResponse.json({ ok: true, data: snapshots });
   } catch (error) {
     return NextResponse.json({ ok: false, error: `Failed to recalculate member health: ${sanitizeSupabaseError(error)}` }, { status: 500 });
   }

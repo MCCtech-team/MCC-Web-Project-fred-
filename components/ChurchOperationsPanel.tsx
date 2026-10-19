@@ -306,7 +306,10 @@ export function ChurchOperationsPanel({ module, db, setDb, adminRole }: { module
       setNotice(data.error || "Failed to save: member health was not recalculated.");
       return;
     }
-    if (data.db) setDb(data.db);
+    // The route returns the snapshots it produced, not the whole database.
+    if (Array.isArray(data.data)) {
+      setDb({ ...db, memberHealthSnapshots: data.data as Database["memberHealthSnapshots"] });
+    }
     setNotice("Saved successfully.");
   }
 
@@ -328,9 +331,11 @@ export function ChurchOperationsPanel({ module, db, setDb, adminRole }: { module
               <h2 className="text-2xl font-bold text-ink">Member Health</h2>
               <p className="mt-1 text-sm text-ink/65">Green: consistent. Yellow: irregular. Red: missed 3+ expected meetings or inactive.</p>
             </div>
-            <button onClick={recalculateHealth} className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-2xl bg-ink px-5 py-3 font-semibold text-white">
-              <RefreshCw size={17} aria-hidden="true" /> Recalculate
-            </button>
+            {hasPermission(adminRole, "manage_members") && (
+              <button onClick={recalculateHealth} className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-2xl bg-ink px-5 py-3 font-semibold text-white">
+                <RefreshCw size={17} aria-hidden="true" /> Recalculate
+              </button>
+            )}
           </div>
           <div className="mt-5 grid gap-3 sm:grid-cols-3">
             <Metric label="Green" value={healthCounts.green} />

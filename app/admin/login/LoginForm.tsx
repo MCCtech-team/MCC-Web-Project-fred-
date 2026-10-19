@@ -33,12 +33,12 @@ export function LoginForm() {
 
   return (
     <form onSubmit={submit} className="grid gap-3">
-      <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="email" type="email" placeholder="Email" required />
-      <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="password" type="password" placeholder="Password" required />
+      <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="email" type="email" placeholder="Email" aria-label="Email" autoComplete="username" required />
+      <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="password" type="password" placeholder="Password" aria-label="Password" autoComplete="current-password" required />
       <button className="focus-ring rounded-2xl bg-ink px-5 py-3 font-semibold text-white" disabled={loading}>
         {loading ? "Signing in..." : "Sign in"}
       </button>
-      {error && <p className="text-sm font-semibold text-clay">{error}</p>}
+      {error && <p role="alert" className="text-sm font-semibold text-clay">{error}</p>}
     </form>
   );
 }

@@ -283,7 +283,7 @@ export function KioskCheckIn({ token, payment }: { token: string; payment: Payme
           type="button"
           onClick={() => setShowFallback((value) => !value)}
           aria-expanded={showFallback}
-          className="focus-ring font-sans-ui text-sm font-bold text-moss underline underline-offset-4"
+          className="focus-ring font-sans-ui inline-flex min-h-11 items-center text-sm font-bold text-moss underline underline-offset-4"
         >
           I cannot find my name
         </button>
@@ -334,9 +334,35 @@ function ConfirmDialog({
   confirmRef: React.RefObject<HTMLButtonElement | null>;
 }) {
   const titleId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  // Keep Tab inside the dialog while it is open. Without this, tabbing past the
+  // last button lands on the search page behind the overlay, which is visible
+  // only as the focus ring apparently disappearing.
+  useEffect(() => {
+    function onKey(event: globalThis.KeyboardEvent) {
+      if (event.key !== "Tab" || !dialogRef.current) return;
+      const items = Array.from(
+        dialogRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+      );
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   return (
     <div className="fixed inset-0 z-50 grid place-items-end bg-ink/45 p-3 backdrop-blur-sm sm:place-items-center" role="dialog" aria-modal="true" aria-labelledby={titleId}>
-      <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-soft">
+      <div ref={dialogRef} className="w-full max-w-md rounded-3xl bg-white p-6 shadow-soft">
         <div className="flex items-start justify-between gap-3">
           <h2 id={titleId} className="text-xl font-black text-ink">Is this you?</h2>
           {/* min-h-11/min-w-11: an icon-only control still has to be a 44px
@@ -416,7 +442,8 @@ function FirstTimerFallback({ token, onDone }: { token: string; onDone: (message
           personType: "first_timer",
           fullName: String(data.get("fullName") || ""),
           phone: String(data.get("phone") || ""),
-          email: String(data.get("email") || "")
+          email: String(data.get("email") || ""),
+          website: String(data.get("website") || "")
         })
       });
       const result = await response.json().catch(() => ({}));
@@ -438,9 +465,15 @@ function FirstTimerFallback({ token, onDone }: { token: string; onDone: (message
       <p className="font-sans-ui text-sm font-semibold text-ink/65">
         Leave your name and we will say hello properly.
       </p>
-      <input name="fullName" required minLength={2} placeholder="Full name" className="focus-ring min-h-12 rounded-2xl border border-moss/15 px-4 text-ink" />
-      <input name="phone" placeholder="Phone or WeChat (optional)" className="focus-ring min-h-12 rounded-2xl border border-moss/15 px-4 text-ink" />
-      <input name="email" type="email" placeholder="Email (optional)" className="focus-ring min-h-12 rounded-2xl border border-moss/15 px-4 text-ink" />
+      <input name="fullName" required minLength={2} placeholder="Full name" aria-label="Full name" autoComplete="name" className="focus-ring min-h-12 rounded-2xl border border-moss/15 px-4 text-ink" />
+      <input name="phone" placeholder="Phone or WeChat (optional)" aria-label="Phone or WeChat, optional" autoComplete="tel" className="focus-ring min-h-12 rounded-2xl border border-moss/15 px-4 text-ink" />
+      <input name="email" type="email" placeholder="Email (optional)" aria-label="Email, optional" autoComplete="email" className="focus-ring min-h-12 rounded-2xl border border-moss/15 px-4 text-ink" />
+      <div className="hidden" aria-hidden="true">
+        <label>
+          Website
+          <input name="website" tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
       {error && <p className="font-sans-ui text-sm font-bold text-clay" role="alert">{error}</p>}
       <button
         type="submit"

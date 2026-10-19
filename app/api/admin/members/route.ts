@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireMemberAccess } from "@/lib/memberAuth";
 import { listAdminMembers, listTrashedMembers } from "@/lib/members";
 import { sanitizeSupabaseError } from "@/lib/supabase";
+import { currentAdmin } from "@/lib/auth";
 
 /**
  * This static `members` segment sits alongside app/api/admin/[collection]/route.ts.
@@ -33,7 +34,18 @@ export async function GET(request: Request) {
   }
 }
 
+// These two are inert, but they are still admin routes. Answering 400 to an
+// unauthenticated caller broke the rule that every admin route authenticates
+// before it says anything.
+async function refuseUnlessAdmin() {
+  const admin = await currentAdmin();
+  if (!admin) return NextResponse.json({ ok: false, error: "Admin login required." }, { status: 401 });
+  return null;
+}
+
 export async function POST() {
+  const denied = await refuseUnlessAdmin();
+  if (denied) return denied;
   return NextResponse.json(
     { ok: false, error: "Failed to save: members self-register. Admins cannot create member records." },
     { status: 400 }
@@ -41,6 +53,8 @@ export async function POST() {
 }
 
 export async function DELETE() {
+  const denied = await refuseUnlessAdmin();
+  if (denied) return denied;
   return NextResponse.json(
     { ok: false, error: "Failed to delete: members are moved to Trash. Use POST /api/admin/members/[id]/trash." },
     { status: 400 }

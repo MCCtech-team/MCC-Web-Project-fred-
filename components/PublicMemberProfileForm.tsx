@@ -24,7 +24,8 @@ export function PublicMemberProfileForm() {
       departmentInterest: String(formData.get("departmentInterest") || ""),
       growthGroupInterest: String(formData.get("growthGroupInterest") || ""),
       baptismStatus: String(formData.get("baptismStatus") || ""),
-      notes: String(formData.get("notes") || "")
+      notes: String(formData.get("notes") || ""),
+      website: String(formData.get("website") || "")
     };
 
     const response = await fetch("/api/public/membership", {
@@ -47,20 +48,20 @@ export function PublicMemberProfileForm() {
   return (
     <form onSubmit={submit} className="grid gap-4 rounded-3xl bg-white/92 p-5 text-ink shadow-soft backdrop-blur-xl">
       <div className="grid gap-3 md:grid-cols-2">
-        <select className="focus-ring rounded-2xl border border-moss/15 px-4 py-3 md:col-span-2" name="profileType" defaultValue="new_member">
+        <select className="focus-ring rounded-2xl border border-moss/15 px-4 py-3 md:col-span-2" name="profileType" aria-label="Your connection to Mosaic" defaultValue="new_member">
           <option value="existing_member">I&rsquo;m already a member</option>
           <option value="first_timer">I&rsquo;m visiting for the first time</option>
           <option value="visitor">I&rsquo;ve visited Mosaic before</option>
           <option value="new_member">I&rsquo;d like to become a member</option>
         </select>
-        <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="fullName" placeholder="Full name" required />
+        <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="fullName" placeholder="Full name" aria-label="Full name" autoComplete="name" required />
         {/* Two fields, not one. They are often different numbers here, and a
             single "Phone or WhatsApp" box made the follow-up team guess which
             one they had been given. */}
-        <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="Phone number" />
-        <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="whatsapp" type="tel" inputMode="tel" placeholder="WhatsApp number" />
-        <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="email" type="email" placeholder="Email" />
-        <select className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="gender" defaultValue="">
+        <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="Phone number" aria-label="Phone number" />
+        <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="whatsapp" type="tel" inputMode="tel" placeholder="WhatsApp number" aria-label="WhatsApp number" />
+        <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="email" type="email" placeholder="Email" aria-label="Email" autoComplete="email" />
+        <select className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="gender" aria-label="Gender" defaultValue="">
           <option value="">Gender</option>
           <option value="female">Female</option>
           <option value="male">Male</option>
@@ -68,16 +69,22 @@ export function PublicMemberProfileForm() {
         </select>
       </div>
       <div className="grid gap-3 md:grid-cols-2">
-        <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="address" placeholder="Address" />
-        <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="departmentInterest" placeholder="Department interest (optional)" />
-        <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="growthGroupInterest" placeholder="Growth group interest (optional)" />
-        <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="baptismStatus" placeholder="Baptism status" />
+        <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="address" placeholder="Address" aria-label="Address" autoComplete="street-address" />
+        <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="departmentInterest" placeholder="Department interest (optional)" aria-label="Department interest, optional" />
+        <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="growthGroupInterest" placeholder="Growth group interest (optional)" aria-label="Growth group interest, optional" />
+        <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="baptismStatus" placeholder="Baptism status" aria-label="Baptism status" />
       </div>
-      <textarea className="focus-ring min-h-28 rounded-2xl border border-moss/15 px-4 py-3" name="notes" placeholder="Anything else the church team should know? (optional)" />
+      <textarea className="focus-ring min-h-28 rounded-2xl border border-moss/15 px-4 py-3" name="notes" placeholder="Anything else the church team should know? (optional)" aria-label="Anything else the church team should know, optional" />
+      <div className="hidden" aria-hidden="true">
+        <label>
+          Website
+          <input name="website" tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
       <button disabled={status === "sending"} className="focus-ring rounded-2xl bg-moss px-5 py-3 font-semibold text-white transition-[opacity,transform] duration-200 active:scale-[0.96] disabled:opacity-70">
         {status === "sending" ? "Sending..." : "Send My Information"}
       </button>
-      {message && <p className={`text-sm font-semibold ${status === "failed" ? "text-clay" : "text-moss"}`}>{message}</p>}
+      {message && <p role="status" aria-live="polite" className={`text-sm font-semibold ${status === "failed" ? "text-clay" : "text-moss"}`}>{message}</p>}
     </form>
   );
 }

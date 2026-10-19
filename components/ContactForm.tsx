@@ -23,7 +23,8 @@ export function ContactForm() {
           email: form.get("email"),
           phone: form.get("phone"),
           inquiryType: form.get("inquiryType"),
-          message: form.get("message")
+          message: form.get("message"),
+          website: form.get("website")
         })
       });
       const data = await response.json().catch(() => ({}));
@@ -48,24 +49,30 @@ export function ContactForm() {
         <Mail size={18} aria-hidden="true" />
         <span className="font-semibold">Visitor follow-up</span>
       </div>
-      <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="name" placeholder="Name" required />
-      <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="email" type="email" placeholder="Email" required />
-      <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="phone" placeholder="Phone or WhatsApp (optional)" />
-      <select className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="inquiryType" defaultValue="visit">
+      <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="name" placeholder="Name" aria-label="Name" autoComplete="name" required />
+      <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="email" type="email" placeholder="Email" aria-label="Email" autoComplete="email" required />
+      <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="phone" placeholder="Phone or WhatsApp (optional)" aria-label="Phone or WhatsApp, optional" autoComplete="tel" />
+      <select className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="inquiryType" aria-label="Reason for contact" defaultValue="visit">
         <option value="visit">I want to visit</option>
         <option value="prayer">I want prayer</option>
         <option value="general">General question</option>
       </select>
-      <textarea className="focus-ring min-h-28 rounded-2xl border border-moss/15 px-4 py-3" name="message" placeholder="How can the church help?" required />
+      <textarea className="focus-ring min-h-28 rounded-2xl border border-moss/15 px-4 py-3" name="message" placeholder="How can the church help?" aria-label="How can the church help?" required />
+      {/* Honeypot: hidden from people and assistive technology, tempting to bots. */}
+      <div className="hidden" aria-hidden="true">
+        <label>
+          Website
+          <input name="website" tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
       <button className="focus-ring rounded-2xl bg-moss px-5 py-3 font-semibold text-white transition-[opacity,transform] duration-200 active:scale-[0.96] disabled:opacity-70" disabled={status === "sending" || coolingDown}>
         {status === "sending" ? "Saving..." : "Send to admins"}
       </button>
-      {status === "sent" && (
-        <p className="flex items-center gap-2 text-sm font-semibold text-moss">
-          <CheckCircle2 size={16} aria-hidden="true" /> {notice}
+      {(status === "sent" || status === "error") && (
+        <p role="status" aria-live="polite" className={`flex items-center gap-2 text-sm font-semibold ${status === "sent" ? "text-moss" : "text-clay"}`}>
+          {status === "sent" && <CheckCircle2 size={16} aria-hidden="true" />} {notice}
         </p>
       )}
-      {status === "error" && <p className="text-sm font-semibold text-clay">{notice}</p>}
     </form>
   );
 }

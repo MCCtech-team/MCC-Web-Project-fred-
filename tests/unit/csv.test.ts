@@ -27,6 +27,29 @@ describe("csvCell", () => {
     // the thing that dropped it.
     expect(csvCell("0431888877")).toBe('"0431888877"');
   });
+
+  it("neutralises formulas typed into a text field", () => {
+    // Excel, LibreOffice and Google Sheets all evaluate a cell beginning with
+    // =, +, - or @. A prayer request is free text from a visitor, so it can
+    // arrive as a live formula against the admin who exports the register.
+    expect(csvCell("=HYPERLINK(\"http://evil\",\"x\")")).toBe(
+      '"\'=HYPERLINK(""http://evil"",""x"")"'
+    );
+    expect(csvCell("+1+1")).toBe('"\'+1+1"');
+    expect(csvCell("-2+3")).toBe('"\'-2+3"');
+    expect(csvCell("@SUM(A1)")).toBe('"\'@SUM(A1)"');
+  });
+
+  it("neutralises a formula after leading whitespace", () => {
+    expect(csvCell("  =1+1")).toBe('"\'  =1+1"');
+    expect(csvCell("\t=1+1")).toBe('"\'\t=1+1"');
+  });
+
+  it("leaves real numbers alone", () => {
+    // A negative offering total or a temperature is data, not an attack.
+    expect(csvCell(-5)).toBe('"-5"');
+    expect(csvCell(3.5)).toBe('"3.5"');
+  });
 });
 
 describe("csvRow", () => {

@@ -47,14 +47,24 @@ export function isSupabaseConfigured() {
   return Boolean(getSupabaseUrl() && getSupabaseServiceKey());
 }
 
+/**
+ * The client gets one sentence; the server log gets the detail.
+ *
+ * This used to return `code: message: details` with only key-shaped strings
+ * redacted, which handed table names, constraint names and occasional row
+ * values to whoever triggered the error. A caller can do nothing useful with
+ * that, and an attacker can map the schema with it.
+ */
 export function sanitizeSupabaseError(error: unknown) {
-  if (!error) return "Unknown Supabase error.";
+  if (!error) return "Database operation failed.";
   const candidate = error as { message?: unknown; code?: unknown; details?: unknown };
   const raw = [candidate.code, candidate.message, candidate.details].filter(Boolean).join(": ") || String(error);
-  return raw
+  const redacted = raw
     .replace(/sb_secret_[A-Za-z0-9_-]+/g, "[redacted]")
     .replace(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, "[redacted]")
-    .slice(0, 260);
+    .slice(0, 500);
+  console.error(`[supabase] ${redacted}`);
+  return "Database operation failed.";
 }
 
 export function getSupabaseSetupError() {

@@ -49,13 +49,15 @@ export function ChangePasswordForm({ forced = false }: { forced?: boolean }) {
           You must change the default password before accessing the admin dashboard.
         </p>
       )}
-      <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="currentPassword" type="password" placeholder="Current password" required />
-      <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="newPassword" type="password" minLength={8} placeholder="New password" required />
-      <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="confirmPassword" type="password" minLength={8} placeholder="Confirm new password" required />
+      <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="currentPassword" type="password" placeholder="Current password" aria-label="Current password" autoComplete="current-password" required />
+      {/* 12, matching the server policy; this said 8 and the request was then
+          rejected after submission. */}
+      <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="newPassword" type="password" minLength={12} maxLength={128} placeholder="New password (at least 12 characters)" aria-label="New password, at least 12 characters" autoComplete="new-password" required />
+      <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="confirmPassword" type="password" minLength={12} maxLength={128} placeholder="Confirm new password" aria-label="Confirm new password" autoComplete="new-password" required />
       <button className="focus-ring rounded-2xl bg-ink px-5 py-3 font-semibold text-white" disabled={status === "saving"}>
         {status === "saving" ? "Updating..." : "Change password"}
       </button>
-      {message && <p className="text-sm font-semibold text-clay">{message}</p>}
+      {message && <p role="alert" className="text-sm font-semibold text-clay">{message}</p>}
     </form>
   );
 }

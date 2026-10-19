@@ -172,6 +172,111 @@ export function hasPermission(role: AdminRole, permission: PermissionKey) {
   return role === "super_admin" || rolePermissions[role]?.includes(permission) || false;
 }
 
+/**
+ * Permission needed to see a non-public media asset, by the table it is
+ * attached to.
+ *
+ * Uploads carry a `linkedTable`. The media library and download route used to
+ * gate every asset on `view_public_content`, so a media_admin could open an
+ * `admin_only` attachment on a department report or meeting minute they are not
+ * allowed to read. An unrecognised link fails closed to `manage_public_content`.
+ */
+const mediaLinkedPermissions: Record<string, PermissionKey> = {
+  members: "view_members",
+  "first-timers": "view_first_timers",
+  firsttimers: "view_first_timers",
+  "first_timers": "view_first_timers",
+  "member-health": "view_member_health",
+  memberhealthsnapshots: "view_member_health",
+  member_health: "view_member_health",
+  "growth-groups": "view_growth_groups",
+  growthgroups: "view_growth_groups",
+  growth_groups: "view_growth_groups",
+  "department-reports": "view_department_reports",
+  departmentreports: "view_department_reports",
+  department_reports: "view_department_reports",
+  "meeting-minutes": "view_meeting_minutes",
+  meetingminutes: "view_meeting_minutes",
+  meeting_minutes: "view_meeting_minutes",
+  "follow-up-actions": "view_follow_up",
+  followupactions: "view_follow_up",
+  follow_up_actions: "view_follow_up",
+  "church-tasks": "view_church_tasks",
+  churchtasks: "view_church_tasks",
+  church_tasks: "view_church_tasks",
+  "custom-form-responses": "view_form_responses",
+  customformresponses: "view_form_responses",
+  custom_form_responses: "view_form_responses",
+  // Public site content, and the unattached library.
+  events: "view_public_content",
+  departments: "view_public_content",
+  resources: "view_public_content",
+  "giving-items": "view_public_content",
+  giving_items: "view_public_content",
+  givingitems: "view_public_content",
+  sitedsections: "view_public_content",
+  sitesections: "view_public_content",
+  announcements: "view_public_content",
+  affirmations: "view_public_content",
+  businesses: "view_public_content",
+  "media-library": "view_public_content",
+  media_library: "view_public_content",
+  medialibrary: "view_public_content"
+};
+
+/**
+ * Uploading an attachment is a WRITE to the module it is attached to, not a
+ * write to the public site. Gating every upload on `manage_public_content` meant
+ * a department leader could not attach a file to their own report, and the
+ * secretariat could not attach one to a meeting minute -- so in practice they
+ * were over-restricted, not exposed.
+ */
+const mediaLinkedManagePermissions: Record<string, PermissionKey> = {
+  members: "manage_members",
+  "first-timers": "manage_first_timers",
+  firsttimers: "manage_first_timers",
+  first_timers: "manage_first_timers",
+  "member-health": "manage_members",
+  memberhealthsnapshots: "manage_members",
+  member_health: "manage_members",
+  "growth-groups": "manage_growth_groups",
+  growthgroups: "manage_growth_groups",
+  growth_groups: "manage_growth_groups",
+  "department-reports": "submit_department_reports",
+  departmentreports: "submit_department_reports",
+  department_reports: "submit_department_reports",
+  "meeting-minutes": "manage_meeting_minutes",
+  meetingminutes: "manage_meeting_minutes",
+  meeting_minutes: "manage_meeting_minutes",
+  "follow-up-actions": "manage_follow_up",
+  followupactions: "manage_follow_up",
+  follow_up_actions: "manage_follow_up",
+  "church-tasks": "manage_church_tasks",
+  churchtasks: "manage_church_tasks",
+  church_tasks: "manage_church_tasks",
+  "custom-form-responses": "manage_forms",
+  customformresponses: "manage_forms",
+  custom_form_responses: "manage_forms"
+};
+
+export function canUploadMediaLinkedTo(role: AdminRole, linkedTable: string | undefined) {
+  const key = String(linkedTable || "").trim().toLowerCase();
+  // Unknown or unattached: only a role that owns the media library may write.
+  if (!key) return hasPermission(role, "manage_public_content");
+  return hasPermission(role, mediaLinkedManagePermissions[key] || "manage_public_content");
+}
+
+export function canViewMediaLinkedTo(role: AdminRole, linkedTable: string | undefined) {
+  const key = String(linkedTable || "").trim().toLowerCase();
+  // An empty link means the deployment has no linkage metadata, not that the
+  // asset is part of the unattached public library. Treating the two the same
+  // gave every `view_public_content` holder -- including department and
+  // growth-group leaders -- the run of every attachment. Unknown fails closed.
+  if (!key) return hasPermission(role, "manage_public_content");
+  const permission = mediaLinkedPermissions[key];
+  return hasPermission(role, permission || "manage_public_content");
+}
+
 /** Can this role write to the collection? Unmapped collections are refused. */
 export function canManageCollection(role: AdminRole, collection: string) {
   const access = collectionAccess[collection];
@@ -186,4 +291,40 @@ export function canViewCollection(role: AdminRole, collection: string) {
 
 export function canManageRole(role: AdminRole) {
   return hasPermission(role, "manage_admin_users");
+}
+
+/**
+ * Role seniority, used for privilege assignment.
+ *
+ * `technical_admin` necessarily held `manage_admin_users`, but the API let it
+ * create or PATCH any account to `super_admin` -- so the technical role could
+ * grant itself every data permission. An actor may now assign only roles
+ * strictly below its own, and only `super_admin` may mint another
+ * `super_admin`. Self-role changes are refused separately in the route.
+ */
+const roleRank: Record<AdminRole, number> = {
+  super_admin: 100,
+  pastor: 90,
+  admin: 80,
+  technical_admin: 70,
+  secretariat: 60,
+  finance_admin: 60,
+  media_admin: 60,
+  department_leader: 50,
+  follow_up_unit: 50,
+  growth_group_leader: 50,
+  general_admin: 40
+};
+
+/** May `actor` grant `target` to somebody? */
+export function canAssignRole(actor: AdminRole, target: AdminRole) {
+  if (actor === "super_admin") return true;
+  if (target === "super_admin") return false;
+  return roleRank[target] < roleRank[actor];
+}
+
+/** May `actor` change or deactivate an account that currently has `targetRole`? */
+export function canModifyAdmin(actor: AdminRole, targetRole: AdminRole) {
+  if (actor === "super_admin") return true;
+  return roleRank[targetRole] < roleRank[actor];
 }

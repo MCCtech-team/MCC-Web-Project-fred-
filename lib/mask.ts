@@ -15,14 +15,13 @@
  */
 
 /**
- * Characters of each name part left visible.
+ * Maximum characters of each name part left visible.
  *
- * Four, because that is what the church asked for and it is the point at which
- * a member still recognises their own row at a glance. It follows that any part
- * of four characters or fewer is shown in full -- there is nothing left to hide
- * once four are kept -- so short given names like "Wei" or "Ming" are not
- * protected by this. The four-digit phone tail is what distinguishes those
- * rows, and the confirmation dialog is what stops the wrong one being tapped.
+ * Four is the point at which a member still recognises their own row at a
+ * glance. At least one character is always hidden, though: the previous rule
+ * showed any part of four characters or fewer *in full*, so a two- or
+ * three-character Chinese name -- the common case here -- was published to the
+ * kiosk unmasked. A single-character part is masked entirely.
  */
 const VISIBLE = 4;
 
@@ -41,8 +40,8 @@ export function maskName(value: string): string {
     .split(/\s+/)
     .filter(Boolean)
     .map((part) => {
-      if (part.length <= VISIBLE) return part;
-      return part.slice(0, VISIBLE) + "*".repeat(part.length - VISIBLE);
+      const visible = Math.min(VISIBLE, Math.max(0, part.length - 1));
+      return part.slice(0, visible) + "*".repeat(part.length - visible);
     })
     .join(" ");
 }

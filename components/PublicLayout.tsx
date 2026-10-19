@@ -20,7 +20,10 @@ const navLinks = [
 
 export function PublicShell({ children, footerText }: { children: ReactNode; footerText?: string }) {
   return (
-    <main className="bg-ivory text-ink">
+    <div className="bg-ivory text-ink">
+      {/* Keyboard and screen-reader visitors otherwise tab through the whole
+          header on every page before reaching the content. */}
+      <a href="#main-content" className="skip-link">Skip to main content</a>
       <ScrollHeader>
         <a href="/" className="focus-ring flex min-h-12 items-center gap-3">
           <LogoPlate small />
@@ -32,15 +35,18 @@ export function PublicShell({ children, footerText }: { children: ReactNode; foo
             {CHURCH_NAME}
           </span>
         </a>
-        <nav className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
           {navLinks.map(([label, href]) => (
-            <a key={href} href={href} className="focus-ring min-h-10 rounded-full px-3 py-2 text-sm font-semibold text-white/74 transition-[background-color,color,transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:bg-white/10 hover:text-white active:scale-[0.96]">
+            <a key={href} href={href} className="focus-ring min-h-10 rounded-full px-3 py-2 text-sm font-semibold text-white/80 transition-[background-color,color,transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:bg-white/10 hover:text-white active:scale-[0.96]">
               {label}
             </a>
           ))}
         </nav>
       </ScrollHeader>
-      {children}
+      {/* Only the page content is main. The header, footer, floating assistant
+          and back button are navigation/chrome and must not be inside the
+          landmark, or "main content" means the entire page. */}
+      <main id="main-content">{children}</main>
       <PublicFooter text={footerText} />
       {/* The assistant is a floating launcher rather than a block inside the
           homepage hero, so it is reachable from every public page instead of
@@ -49,7 +55,7 @@ export function PublicShell({ children, footerText }: { children: ReactNode; foo
       {/* Below lg the header nav is hidden, so without this a phone visitor had
           nothing to navigate with but the logo. */}
       <BackButton />
-    </main>
+    </div>
   );
 }
 
@@ -123,7 +129,7 @@ export function PageHero({ eyebrow, title, text }: { eyebrow: string; title: str
  * looked like a link. Muted, spaced and small, these now read as labels, which
  * leaves brass meaning "link" and nothing else.
  */
-const footerHeading = "text-xs font-black uppercase tracking-[0.18em] text-white/45";
+const footerHeading = "text-xs font-black uppercase tracking-[0.18em] text-white/70";
 
 export function PublicFooter({ text }: { text?: string }) {
   return (
@@ -141,7 +147,7 @@ export function PublicFooter({ text }: { text?: string }) {
           <ChurchSocials className="mt-5" />
         </div>
         <div className="font-sans-ui">
-          <h3 className={footerHeading}>Church links</h3>
+          <h2 className={footerHeading}>Church links</h2>
           {/* min-h-11 because these were 24px tall -- comfortably under the 44px
               touch target a thumb needs, and stacked close enough together to
               mis-tap. */}
@@ -154,11 +160,16 @@ export function PublicFooter({ text }: { text?: string }) {
           </div>
         </div>
         <div className="font-sans-ui">
-          <h3 className={footerHeading}>Platform</h3>
+          <h2 className={footerHeading}>Platform</h2>
           <p className="mt-4 leading-7 text-white/68">{text || "Built and supported by CreaQ Technologies."}</p>
-          <a className="focus-ring mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-brass transition-colors duration-200 hover:text-white" href="/admin">
-            Admin Portal <ExternalLink size={15} aria-hidden="true" />
-          </a>
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <a className="focus-ring inline-flex min-h-11 items-center font-semibold text-white/80 transition-colors duration-200 hover:text-white" href="/accessibility">
+              Accessibility
+            </a>
+            <a className="focus-ring inline-flex min-h-11 items-center gap-2 font-semibold text-brass transition-colors duration-200 hover:text-white" href="/admin">
+              Admin Portal <ExternalLink size={15} aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </div>
     </footer>

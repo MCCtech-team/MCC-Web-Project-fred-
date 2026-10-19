@@ -277,15 +277,48 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
 
   const firstTemplate = db.messageTemplates[0];
 
-  // Which tabs this admin may see. Unchanged from when this lived inline in the
-  // nav: "Members" is no longer a church-ops tab, so it needs its own gate —
-  // without one it would be visible to every role.
+  // Which tabs this admin may see.
+  //
+  // The original gate covered only "Members" and the church-operations tabs, so
+  // Settings, Admin Users and Role Permissions appeared in every role's sidebar.
+  // The server refused the actions, but a hidden button is not the permission
+  // check and a visible one advertises the church's administrative surface to
+  // roles that have no business in it. Every tab is mapped to the permission
+  // that governs it; anything unmapped falls back to the church-operations
+  // helper and then to "hide".
+  const tabPermission = (tab: Tab) => {
+    switch (tab) {
+      case "Site Content":
+      case "Events":
+      case "Departments":
+      case "Bible Plan":
+      case "Resources":
+      case "Giving":
+      case "Media Library":
+        return hasPermission(adminRole, "view_public_content");
+      case "Visitors":
+      case "Message Templates":
+        return hasPermission(adminRole, "view_follow_up");
+      case "AI Monitoring":
+        return hasPermission(adminRole, "view_ai_knowledge");
+      case "Admin Users":
+      case "Role Permissions":
+        return canManageAdmins;
+      case "Settings":
+        return hasPermission(adminRole, "manage_settings");
+      case "Members":
+        return canManageMembers;
+      default:
+        return true;
+    }
+  };
+
   const visibleGroups = tabGroups
     .map((group) => ({
       label: group.label,
       tabs: group.tabs.filter((tab) =>
         tabs.includes(tab)
-        && (tab !== "Members" || canManageMembers)
+        && tabPermission(tab)
         && (!churchOperationsTabs.includes(tab as ChurchOperationsTab) || canSeeChurchOperationsTab(adminRole, tab as ChurchOperationsTab)))
     }))
     .filter((group) => group.tabs.length > 0);

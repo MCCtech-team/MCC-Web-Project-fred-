@@ -13,7 +13,10 @@ type AnthropicContentBlock = {
 type AnthropicResponse = {
   content?: AnthropicContentBlock[];
   error?: { message?: string };
+  usage?: { input_tokens?: number; output_tokens?: number };
 };
+
+const REQUEST_TIMEOUT_MS = 20_000;
 
 export function hasAnthropicKey() {
   return Boolean(process.env.ANTHROPIC_API_KEY);
@@ -24,6 +27,9 @@ export async function generateAnthropicText(options: AnthropicOptions) {
   if (!apiKey) throw new Error("Anthropic API key is not configured.");
 
   const response = await fetch("https://api.anthropic.com/v1/messages", {
+    // Without a timeout a stalled provider keeps the admin request open until
+    // the platform kills it, and the fallback provider is never tried.
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     method: "POST",
     headers: {
       "content-type": "application/json",
@@ -44,5 +50,15 @@ export async function generateAnthropicText(options: AnthropicOptions) {
 
   const text = data.content?.map((block) => block.text || "").join("\n").trim();
   if (!text) throw new Error("Anthropic returned an empty response.");
-  return text;
+  return {
+    text,
+    // The billed unit is tokens, not requests. Report it so the caller can
+    // record the real spend instead of guessing from request counts.
+    usage: data.usage
+      ? {
+          inputTokens: Number(data.usage.input_tokens) || 0,
+          outputTokens: Number(data.usage.output_tokens) || 0
+        }
+      : undefined
+  };
 }

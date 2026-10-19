@@ -5,10 +5,12 @@ import { PublicCheckInError, findOpenAttendanceSession, recordAttendanceSubmissi
 import { isCheckInToken, openOrCreateSession } from "@/lib/attendance";
 import { KIOSK_SCOPE } from "@/lib/attendanceToken";
 import { sanitizeSupabaseError } from "@/lib/supabase";
+import { maskName } from "@/lib/mask";
+import { crossOriginResponse, looksAutomated, readJsonBody } from "@/lib/http";
 import type { AttendanceSession } from "@/lib/types";
 
 const AttendanceSchema = z.object({
-  qrToken: z.string().min(3),
+  qrToken: z.string().min(3).max(200),
   /**
    * "kiosk" means the permanent church code was scanned, so the gathering is
    * whichever four-hour window is running -- opened by this very request if
@@ -20,15 +22,19 @@ const AttendanceSchema = z.object({
   fullName: z.string().max(120).optional().default(""),
   memberHandle: z.string().max(400).optional(),
   phone: z.string().max(50).optional(),
-  email: z.string().email().optional().or(z.literal("")),
+  email: z.string().email().max(254).optional().or(z.literal("")),
   personType: z.enum(["member", "first_timer", "visitor", "pending_profile"]).default("member"),
-  personId: z.string().optional(),
+  personId: z.string().max(100).optional(),
   prayerRequest: z.string().max(2000).optional(),
   departmentInterest: z.string().max(120).optional(),
-  location: z.string().max(120).optional()
+  location: z.string().max(120).optional(),
+  website: z.string().max(200).optional()
 });
 
 export async function POST(request: Request) {
+  const crossOrigin = crossOriginResponse(request);
+  if (crossOrigin) return crossOrigin;
+
   const gate = checkRateLimit(request, "attendance", limits.publicWrite);
   if (!gate.allowed) {
     return NextResponse.json(
@@ -37,7 +43,15 @@ export async function POST(request: Request) {
     );
   }
 
-  const body = AttendanceSchema.safeParse(await request.json().catch(() => ({})));
+  const parsed = await readJsonBody(request, 64 * 1024);
+  if (!parsed.ok) return parsed.response;
+  if (looksAutomated(parsed.data)) {
+    // Same response as a successful check-in: a bot learns nothing, and a person
+    // never fills a field they cannot see.
+    return NextResponse.json({ ok: true, duplicate: false, maskedName: "", sessionTitle: "", offeringPromptEnabled: false, paymentQrSettings: [], message: "Attendance recorded successfully." });
+  }
+
+  const body = AttendanceSchema.safeParse(parsed.data);
   if (!body.success) return NextResponse.json({ ok: false, error: "Please complete attendance details." }, { status: 400 });
 
   // Members pick their name from the list, so they send a handle and no name.
@@ -84,10 +98,14 @@ export async function POST(request: Request) {
       handleScope: kiosk ? KIOSK_SCOPE : session.id
     });
 
+    // Never echo the attendance record. It is built from the full member row --
+    // name, phone, email and member UUID -- and the kiosk token that unlocks
+    // this endpoint is embedded in the public /checkin HTML. A masked name is
+    // enough for the person standing at the kiosk to confirm the right row.
     return NextResponse.json({
       ok: true,
       duplicate: result.duplicate,
-      data: result.record,
+      maskedName: maskName(result.record.fullNameSnapshot),
       sessionTitle: result.session.title,
       offeringPromptEnabled: result.session.enableOfferingPrompt,
       paymentQrSettings: result.paymentQrSettings,

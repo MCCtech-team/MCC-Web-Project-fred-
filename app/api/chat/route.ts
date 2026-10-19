@@ -3,12 +3,16 @@ import { checkRateLimit, limits } from "@/lib/rateLimit";
 import { z } from "zod";
 import { publicChurchAnswer } from "@/lib/ai";
 import { readDb, recordAiChat } from "@/lib/store";
+import { crossOriginResponse, readJsonBody } from "@/lib/http";
 
 const ChatSchema = z.object({
-  question: z.string().min(2).max(1000)
+  question: z.string().trim().min(2).max(1000)
 });
 
 export async function POST(request: Request) {
+  const crossOrigin = crossOriginResponse(request);
+  if (crossOrigin) return crossOrigin;
+
   const gate = checkRateLimit(request, "chat", limits.publicWrite);
   if (!gate.allowed) {
     return NextResponse.json(
@@ -17,7 +21,10 @@ export async function POST(request: Request) {
     );
   }
 
-  const body = ChatSchema.safeParse(await request.json());
+  const parsed = await readJsonBody(request, 16 * 1024);
+  if (!parsed.ok) return parsed.response;
+
+  const body = ChatSchema.safeParse(parsed.data);
   if (!body.success) {
     return NextResponse.json({ error: "Ask a clear church-related question." }, { status: 400 });
   }

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { currentAdmin } from "@/lib/auth";
+import { requireAdminAccess } from "@/lib/adminGuard";
 import {
   getSupabaseSetupError,
   requiredSupabaseTables,
@@ -27,8 +27,11 @@ const optionalWorkflowColumns: Record<string, string[]> = {
 };
 
 export async function GET() {
-  const admin = await currentAdmin();
-  if (!admin) return NextResponse.json({ error: "Admin login required." }, { status: 401 });
+  // Admin diagnostics expose the schema and provider configuration. They now
+  // sit behind the same three-step gate as every other admin route, including
+  // the forced password change and an explicit permission.
+  const gate = await requireAdminAccess("manage_settings", "view system diagnostics");
+  if (gate.error) return gate.error;
 
   const configured = isSupabaseConfigured();
   const checkedTables = [...requiredSupabaseTables];

@@ -247,7 +247,7 @@ export function OverviewDashboard({
         />
         <form onSubmit={onAiSubmit} className="grid gap-3">
           <textarea
-            className="focus-ring font-sans-ui min-h-28 w-full rounded-2xl border border-moss/15 bg-white/80 px-4 py-3 text-sm leading-6 text-ink backdrop-blur transition-[border-color,box-shadow,background-color] duration-200 ease-house placeholder:text-ink/35 hover:border-moss/30 focus:border-brass/60 focus:bg-white focus:shadow-[0_0_0_4px_rgba(198,161,91,0.14)]"
+            className="focus-ring font-sans-ui min-h-28 w-full rounded-2xl border border-moss/15 bg-white/80 px-4 py-3 text-sm leading-6 text-ink backdrop-blur transition-[border-color,box-shadow,background-color] duration-200 ease-house placeholder:text-ink/60 hover:border-moss/30 focus:border-brass/60 focus:bg-white focus:shadow-[0_0_0_4px_rgba(198,161,91,0.14)]"
             value={aiPrompt}
             onChange={(event) => onAiPromptChange(event.target.value)}
             aria-label="Prompt for the admin AI assistant"

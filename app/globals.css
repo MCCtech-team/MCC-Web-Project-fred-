@@ -67,8 +67,35 @@ button {
   background-size: 38px 38px;
 }
 
-.focus-ring:focus-visible {
+.focus-ring:focus-visible,
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
   outline: 3px solid rgba(198, 161, 91, 0.78);
+  outline-offset: 3px;
+}
+
+/* Visible only when focused: the first stop for keyboard users. */
+.skip-link {
+  position: fixed;
+  top: -200px;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.85rem 1.25rem;
+  border-radius: 9999px;
+  background: #171717;
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+  transition: top 160ms ease-out;
+}
+
+.skip-link:focus-visible {
+  top: 1rem;
+  outline: 3px solid rgba(198, 161, 91, 0.9);
   outline-offset: 3px;
 }
 

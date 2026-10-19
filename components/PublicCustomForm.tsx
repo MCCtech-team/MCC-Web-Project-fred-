@@ -26,7 +26,8 @@ export function PublicCustomForm({ form }: { form: CustomForm }) {
         respondentName: String(formData.get("respondentName") || ""),
         respondentEmail: String(formData.get("respondentEmail") || ""),
         respondentPhone: String(formData.get("respondentPhone") || ""),
-        responseJson
+        responseJson,
+        website: String(formData.get("website") || "")
       })
     });
     const data = await response.json().catch(() => ({}));
@@ -43,9 +44,9 @@ export function PublicCustomForm({ form }: { form: CustomForm }) {
   return (
     <form onSubmit={submit} className="grid gap-4 rounded-3xl bg-white/92 p-5 text-ink shadow-soft backdrop-blur-xl">
       <div className="grid gap-3 md:grid-cols-3">
-        <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="respondentName" placeholder="Name" />
-        <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="respondentEmail" type="email" placeholder="Email" />
-        <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="respondentPhone" placeholder="Phone" />
+        <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="respondentName" placeholder="Name" aria-label="Name" autoComplete="name" />
+        <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="respondentEmail" type="email" placeholder="Email" aria-label="Email" autoComplete="email" />
+        <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="respondentPhone" placeholder="Phone" aria-label="Phone" autoComplete="tel" />
       </div>
       {fields.map((field) => (
         <label key={field.field_key} className="grid gap-1 text-sm font-semibold text-ink/70">
@@ -62,10 +63,16 @@ export function PublicCustomForm({ form }: { form: CustomForm }) {
           )}
         </label>
       ))}
+      <div className="hidden" aria-hidden="true">
+        <label>
+          Website
+          <input name="website" tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
       <button disabled={status === "sending"} className="focus-ring rounded-2xl bg-moss px-5 py-3 font-semibold text-white transition-[opacity,transform] duration-200 active:scale-[0.96] disabled:opacity-70">
         {status === "sending" ? "Saving..." : "Submit response"}
       </button>
-      {message && <p className={`text-sm font-semibold ${status === "failed" ? "text-clay" : "text-moss"}`}>{message}</p>}
+      {message && <p role="status" aria-live="polite" className={`text-sm font-semibold ${status === "failed" ? "text-clay" : "text-moss"}`}>{message}</p>}
     </form>
   );
 }

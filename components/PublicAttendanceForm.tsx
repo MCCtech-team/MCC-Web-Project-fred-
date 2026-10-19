@@ -35,7 +35,8 @@ export function PublicAttendanceForm({ qrToken }: { qrToken: string }) {
           prayerRequest: String(formData.get("prayerRequest") || ""),
           departmentInterest: String(formData.get("departmentInterest") || ""),
           location: String(formData.get("location") || ""),
-          personType: checkInType === "first_timer" ? "first_timer" : checkInType === "pending_profile" ? "pending_profile" : "member"
+          personType: checkInType === "first_timer" ? "first_timer" : checkInType === "pending_profile" ? "pending_profile" : "member",
+          website: String(formData.get("website") || "")
         })
       });
       const data = await response.json().catch(() => ({}));
@@ -87,21 +88,27 @@ export function PublicAttendanceForm({ qrToken }: { qrToken: string }) {
               </div>
             </fieldset>
             <div className="grid gap-3 md:grid-cols-2">
-              <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="fullName" placeholder="Full name" required />
-              <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="phone" placeholder="Phone or WhatsApp" />
-              <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="email" type="email" placeholder="Email" />
-              <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="location" placeholder="Location" />
+              <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="fullName" placeholder="Full name" aria-label="Full name" autoComplete="name" required />
+              <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="phone" placeholder="Phone or WhatsApp" aria-label="Phone or WhatsApp" autoComplete="tel" />
+              <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="email" type="email" placeholder="Email" aria-label="Email" autoComplete="email" />
+              <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="location" placeholder="Location" aria-label="Location" />
             </div>
             <div className="grid gap-3 md:grid-cols-2">
-              <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="departmentInterest" placeholder="Department interest" />
-              <textarea className="focus-ring min-h-24 rounded-2xl border border-moss/15 px-4 py-3 md:col-span-2" name="prayerRequest" placeholder="Prayer request or note" />
+              <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="departmentInterest" placeholder="Department interest" aria-label="Department interest" />
+              <textarea className="focus-ring min-h-24 rounded-2xl border border-moss/15 px-4 py-3 md:col-span-2" name="prayerRequest" placeholder="Prayer request or note" aria-label="Prayer request or note" />
             </div>
           </>
         )}
+        <div className="hidden" aria-hidden="true">
+          <label>
+            Website
+            <input name="website" tabIndex={-1} autoComplete="off" />
+          </label>
+        </div>
         <button disabled={!canSubmit} className="focus-ring rounded-2xl bg-moss px-5 py-3 font-semibold text-white transition-[opacity,transform] duration-200 active:scale-[0.96] disabled:opacity-70">
           {status === "sending" ? "Saving..." : checkInType === "member" && member ? `Check in as ${member.maskedName}` : "Record attendance"}
         </button>
-        {message && <p className={`text-sm font-semibold ${status === "failed" ? "text-clay" : "text-moss"}`}>{message}</p>}
+        {message && <p role="status" aria-live="polite" className={`text-sm font-semibold ${status === "failed" ? "text-clay" : "text-moss"}`}>{message}</p>}
         <div className="border-t border-moss/10 pt-3 text-sm">
           {checkInType === "member" ? (
             <button type="button" onClick={() => { setMember(null); setCheckInType("first_timer"); }} className="focus-ring font-semibold text-moss underline">

@@ -25,6 +25,8 @@ type AdminRow = {
   role: AdminRole;
   is_active: boolean;
   must_change_password: boolean;
+  /** Session epoch. Bumped on password change; old tokens stop verifying. */
+  token_version?: number;
   created_at?: string;
   updated_at?: string;
 };
@@ -35,8 +37,21 @@ type SessionPayload = {
   displayName: string;
   role: AdminRole;
   mustChangePassword: boolean;
+  /** Missing on tokens minted before this claim existed; treated as 0. */
+  ver?: number;
   exp: number;
 };
+
+/**
+ * A bcrypt hash of a value nobody knows, compared when the email does not
+ * exist. Without it an unknown email returned in microseconds while a known one
+ * spent ~200 ms in bcrypt -- a timing oracle for which addresses are admins.
+ */
+let dummyHashPromise: Promise<string> | null = null;
+function dummyHash() {
+  if (!dummyHashPromise) dummyHashPromise = hash("mosaic-live-timing-equaliser", 12);
+  return dummyHashPromise;
+}
 
 function authSecret() {
   const secret = process.env.SESSION_SECRET || process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
@@ -101,7 +116,7 @@ async function verifyCookie(value: string): Promise<SessionPayload | null> {
   }
 }
 
-async function setSession(user: AdminUser) {
+async function setSession(user: AdminUser, tokenVersion = 0) {
   const cookieStore = await cookies();
   const payload: SessionPayload = {
     id: user.id,
@@ -109,6 +124,7 @@ async function setSession(user: AdminUser) {
     displayName: user.displayName,
     role: user.role,
     mustChangePassword: user.mustChangePassword,
+    ver: tokenVersion,
     exp: Date.now() + 1000 * 60 * 60 * 8
   };
 
@@ -161,13 +177,17 @@ export async function signIn(email: string, password: string) {
 
   await ensureBootstrapAdmin();
   const result = await client.from("admin_users").select("*").eq("email", normalizedEmail).eq("workspace_id", MOSAIC_WORKSPACE_ID).maybeSingle<AdminRow>();
-  if (result.error || !result.data || !result.data.is_active) return null;
+  if (result.error || !result.data || !result.data.is_active) {
+    // Spend the same bcrypt time as a real account before failing.
+    await compare(password, await dummyHash());
+    return null;
+  }
 
   const validPassword = await compare(password, result.data.password_hash);
   if (!validPassword) return null;
 
   const user = toAdminUser(result.data);
-  await setSession(user);
+  await setSession(user, Number(result.data.token_version || 0));
   return user;
 }
 
@@ -182,20 +202,18 @@ export async function currentAdmin(): Promise<AdminUser | null> {
   if (!payload) return null;
 
   const client = supabaseAdmin();
-  if (!client) {
-    if (process.env.VERCEL) return null;
-    return {
-      id: payload.id,
-      email: payload.email,
-      displayName: payload.displayName,
-      role: payload.role,
-      active: true,
-      mustChangePassword: payload.mustChangePassword
-    };
-  }
+  // Without a database there is no row to re-check role, active state or epoch.
+  // Trusting the cookie alone in that case also relied on a known development
+  // secret, which made a forged token a valid admin session. Refuse instead:
+  // sign-in itself already requires a database.
+  if (!client) return null;
 
   const result = await client.from("admin_users").select("*").eq("id", payload.id).eq("workspace_id", MOSAIC_WORKSPACE_ID).maybeSingle<AdminRow>();
   if (result.error || !result.data || !result.data.is_active) return null;
+
+  // A session minted before a password change carries an older epoch.
+  if (Number(payload.ver || 0) !== Number(result.data.token_version || 0)) return null;
+
   return toAdminUser(result.data);
 }
 
@@ -218,17 +236,42 @@ export async function changeOwnPassword(admin: AdminUser, currentPassword: strin
   const validPassword = await compare(currentPassword, result.data.password_hash);
   if (!validPassword) return { ok: false, error: "Current password is incorrect." };
 
-  const updated = await client
+  const nextVersion = Number(result.data.token_version || 0) + 1;
+  const baseUpdate = {
+    password_hash: passwordHash,
+    must_change_password: false,
+    updated_at: new Date().toISOString(),
+    organization_id: MOSAIC_ORGANIZATION_ID,
+    workspace_id: MOSAIC_WORKSPACE_ID
+  };
+
+  let updated = await client
     .from("admin_users")
-    .update({ password_hash: passwordHash, must_change_password: false, updated_at: new Date().toISOString(), organization_id: MOSAIC_ORGANIZATION_ID, workspace_id: MOSAIC_WORKSPACE_ID })
+    .update({ ...baseUpdate, token_version: nextVersion })
     .eq("id", admin.id)
     .eq("workspace_id", MOSAIC_WORKSPACE_ID)
     .select("*")
     .single<AdminRow>();
 
+  // The token_version migration may not have been applied yet. Changing the
+  // password must still work; the session is simply not revocable until it is.
+  if (updated.error && /token_version|column .* does not exist/i.test(updated.error.message)) {
+    updated = await client
+      .from("admin_users")
+      .update(baseUpdate)
+      .eq("id", admin.id)
+      .eq("workspace_id", MOSAIC_WORKSPACE_ID)
+      .select("*")
+      .single<AdminRow>();
+  }
+
   if (updated.error) return { ok: false, error: "Unable to update password." };
   const user = toAdminUser(updated.data);
-  await setSession(user);
+  // Use the epoch the database actually returned. The old fallback minted
+  // `nextVersion` even when the column was missing, so the fresh cookie claimed
+  // version 1 while the row still reported 0 -- the user was signed out on the
+  // very next request.
+  await setSession(user, Number(updated.data.token_version || 0));
   return { ok: true, user };
 }
 
@@ -239,6 +282,14 @@ export async function listAdminUsers() {
   const result = await client.from("admin_users").select("*").eq("workspace_id", MOSAIC_WORKSPACE_ID).order("created_at", { ascending: false }).returns<AdminRow[]>();
   if (result.error) throw result.error;
   return result.data.map(toAdminUser);
+}
+
+export async function getAdminUserById(id: string): Promise<AdminUser | null> {
+  const client = supabaseAdmin();
+  if (!client) return null;
+  const result = await client.from("admin_users").select("*").eq("id", id).eq("workspace_id", MOSAIC_WORKSPACE_ID).maybeSingle<AdminRow>();
+  if (result.error || !result.data) return null;
+  return toAdminUser(result.data);
 }
 
 export async function createAdminUser(input: { email: string; password: string; displayName: string; role: AdminRole }) {

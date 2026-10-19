@@ -1,0 +1,139 @@
+# Merge gate for the security controls in SECURITY.md.
+#
+# Every job here is blocking except where marked. A red run means do not merge,
+# not "rerun until green".
+
+name: security
+
+on:
+  pull_request:
+  push:
+    branches: [master, main]
+
+permissions:
+  contents: read
+  # gitleaks-action's pull-request path lists the PR's commits, which needs
+  # pull-requests: read. Without it the PR job fails with a 403 rather than
+  # scanning anything.
+  pull-requests: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # This action scans the pushed or pull-request commit range, not every
+        # commit in history. The initial full-history scan was a manual regex
+        # pass (see docs/SECURITY-CHECKLIST.md); re-run one after the first push
+        # or add a standalone `gitleaks git --all` job with a pinned binary.
+
+  sast:
+    name: Static analysis
+    runs-on: ubuntu-latest
+    container: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v4
+      # --config auto needs no token and covers the JavaScript/TypeScript rules
+      # relevant here. Errors on any finding; review a false positive by adding
+      # a scoped nosemgrep comment, never by lowering the gate.
+      - run: semgrep --config auto --error --skip-unknown-extensions .
+
+  supply-chain:
+    name: Dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Production dependency audit
+        # The shipped code must have no high or critical advisory. Dev-only
+        # tooling is audited separately below; see SECURITY.md for the one
+        # accepted upstream advisory in the build chain.
+        run: npm audit --omit=dev --audit-level=high
+      - name: Full dependency audit (report)
+        run: npm audit --audit-level=critical
+      - name: Verify registry signatures and provenance
+        run: npm audit signatures
+      - name: Software bill of materials
+        run: npm sbom --sbom-format=cyclonedx > sbom.cdx.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom.cdx.json
+          retention-days: 90
+
+  verify:
+    name: Tests and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Unit tests
+        run: npm test
+      # `next build` type-checks and renders every route. It runs with dummy
+      # values: the build must not need a live Supabase project, and a real key
+      # must never be placed in CI for a unit gate.
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+          SUPABASE_URL: "https://example.supabase.co"
+          SUPABASE_SERVICE_ROLE_KEY: "build-only-not-a-real-key"
+          SESSION_SECRET: "build-only-not-a-real-secret-at-least-32-chars"
+
+  accessibility:
+    name: Accessibility (axe, WCAG 2.2 AA)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Install a browser for the scanner
+        run: npx playwright install --with-deps chromium
+      # Same dummy environment as the build job: this gate scans rendered
+      # pages and must never hold a live Supabase key.
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+          SUPABASE_URL: "https://example.supabase.co"
+          SUPABASE_SERVICE_ROLE_KEY: "build-only-not-a-real-key"
+          SESSION_SECRET: "build-only-not-a-real-secret-at-least-32-chars"
+      - name: Start the production server
+        run: |
+          npx next start -p 3210 > /tmp/next-start.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS -o /dev/null http://localhost:3210/; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/next-start.log
+          exit 1
+        env:
+          SUPABASE_URL: "https://example.supabase.co"
+          SUPABASE_SERVICE_ROLE_KEY: "build-only-not-a-real-key"
+          SESSION_SECRET: "build-only-not-a-real-secret-at-least-32-chars"
+      - name: axe scan
+        run: npm run a11y:scan
+        env:
+          E2E_BASE_URL: "http://localhost:3210"

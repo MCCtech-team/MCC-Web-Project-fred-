@@ -147,7 +147,7 @@ export function DataTable<T>({
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={searchPlaceholder}
                 aria-label={searchPlaceholder}
-                className="focus-ring font-sans-ui min-h-11 w-full rounded-2xl border border-moss/15 bg-white/80 py-3 pl-11 pr-4 text-sm text-ink backdrop-blur transition-[border-color,box-shadow,background-color] duration-200 ease-house placeholder:text-ink/35 hover:border-moss/30 focus:border-brass/60 focus:bg-white focus:shadow-[0_0_0_4px_rgba(198,161,91,0.14)]"
+                className="focus-ring font-sans-ui min-h-11 w-full rounded-2xl border border-moss/15 bg-white/80 py-3 pl-11 pr-4 text-sm text-ink backdrop-blur transition-[border-color,box-shadow,background-color] duration-200 ease-house placeholder:text-ink/60 hover:border-moss/30 focus:border-brass/60 focus:bg-white focus:shadow-[0_0_0_4px_rgba(198,161,91,0.14)]"
               />
             </label>
           )}

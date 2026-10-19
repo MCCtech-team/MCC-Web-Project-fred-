@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireMemberAccess } from "@/lib/memberAuth";
 import { purgeMember } from "@/lib/members";
+import { auditAdmin } from "@/lib/audit";
 import { sanitizeSupabaseError } from "@/lib/supabase";
 
 /**
@@ -26,6 +27,7 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
 
   try {
     await purgeMember(id);
+    await auditAdmin(gate.admin, "member.purged", "members", id);
     return NextResponse.json({ ok: true, id });
   } catch (error) {
     return NextResponse.json({ ok: false, error: `Failed to delete: ${sanitizeSupabaseError(error)}` }, { status: 400 });

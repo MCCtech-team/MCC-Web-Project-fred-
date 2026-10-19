@@ -4,6 +4,8 @@ import { requireMemberAccess } from "@/lib/memberAuth";
 import { getAdminMember } from "@/lib/members";
 import { updateMemberRow } from "@/lib/store";
 import { sanitizeSupabaseError } from "@/lib/supabase";
+import { readJsonBody } from "@/lib/http";
+import { auditAdmin } from "@/lib/audit";
 
 const uuidOrEmpty = z.union([z.string().uuid(), z.literal("")]);
 
@@ -52,7 +54,9 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   const { id } = await context.params;
   if (!id) return NextResponse.json({ ok: false, error: "Member id is required." }, { status: 400 });
 
-  const parsed = MemberPatchSchema.safeParse(await request.json().catch(() => null));
+  const body = await readJsonBody(request, 64 * 1024);
+  if (!body.ok) return body.response;
+  const parsed = MemberPatchSchema.safeParse(body.data);
   if (!parsed.success) {
     const detail = parsed.error.issues.map((issue) => `${issue.path.join(".") || "body"}: ${issue.message}`).join("; ");
     return NextResponse.json({ ok: false, error: `Failed to save: ${detail}` }, { status: 400 });
@@ -66,6 +70,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     }
 
     const member = await updateMemberRow(id, parsed.data);
+    await auditAdmin(gate.admin, "member.updated", "members", id);
     return NextResponse.json({ ok: true, member });
   } catch (error) {
     return NextResponse.json({ ok: false, error: `Failed to save: ${sanitizeSupabaseError(error)}` }, { status: 500 });
@@ -80,6 +85,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   try {
     const member = await getAdminMember(id);
     if (!member) return NextResponse.json({ ok: false, error: "Member not found." }, { status: 404 });
+    await auditAdmin(gate.admin, "member.viewed", "members", id);
     return NextResponse.json({ ok: true, member });
   } catch (error) {
     return NextResponse.json({ ok: false, error: `Failed to load member: ${sanitizeSupabaseError(error)}` }, { status: 500 });

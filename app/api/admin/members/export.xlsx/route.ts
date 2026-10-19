@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import ExcelJS from "exceljs";
 import { z } from "zod";
+import { auditAdmin } from "@/lib/audit";
 import { requireMemberAccess } from "@/lib/memberAuth";
 import { listAdminMembers, listMemberLookups, listTrashedMembers } from "@/lib/members";
 import { sanitizeSupabaseError } from "@/lib/supabase";
@@ -118,6 +119,13 @@ export async function GET(request: Request) {
 
     const buffer = await workbook.xlsx.writeBuffer();
     const filename = `mosaic-members-${view.data}-${new Date().toISOString().slice(0, 10)}.xlsx`;
+
+    // The whole register, including addresses and emergency contacts, is
+    // leaving the system. Record who took it and how many rows they took.
+    await auditAdmin(gate.admin, "export.members", "members", view.data, {
+      rows: members.length,
+      view: view.data
+    });
 
     return new NextResponse(buffer as ArrayBuffer, {
       status: 200,

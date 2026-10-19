@@ -113,6 +113,7 @@ export function PublicChat({ prompt = defaultPrompt }: { prompt?: string }) {
           onClick={() => setExpanded((value) => !value)}
           className="focus-ring relative grid min-h-[66px] w-full grid-cols-[48px_1fr] items-center gap-3 rounded-full bg-white/26 px-3 text-left shadow-[inset_0_1px_18px_rgba(255,255,255,0.34)] md:min-h-[72px] md:grid-cols-[52px_1fr] md:gap-4 md:px-4"
           aria-expanded={expanded}
+          aria-controls="mosaic-chat-panel"
         >
           <span className="grid h-11 w-11 place-items-center rounded-full bg-[radial-gradient(circle_at_35%_25%,#f6d58b,#c48520)] shadow-[0_10px_30px_rgba(129,84,17,0.28)] md:h-12 md:w-12">
             <span className="grid h-5 w-5 grid-cols-5 gap-[2px] md:h-6 md:w-6" aria-hidden="true">
@@ -144,6 +145,7 @@ export function PublicChat({ prompt = defaultPrompt }: { prompt?: string }) {
         <AnimatePresence initial={false}>
           {expanded && (
             <motion.div
+              id="mosaic-chat-panel"
               className="grid gap-3 overflow-hidden px-4"
               initial={prefersReducedMotion ? false : { height: 0, opacity: 0, y: -4 }}
               animate={prefersReducedMotion ? undefined : { height: "auto", opacity: 1, y: 0, paddingBottom: 16, paddingTop: 8 }}
@@ -158,7 +160,7 @@ export function PublicChat({ prompt = defaultPrompt }: { prompt?: string }) {
               />
               {(loading || answer) && (
                 <div className="grid gap-3 px-3 text-sm leading-6 text-[#3a3024]">
-                  <p>{loading ? "MCC AI is listening..." : answer}</p>
+                  <p role="status" aria-live="polite">{loading ? "MCC AI is listening..." : answer}</p>
                   {!loading && ctas.length > 0 && (
                     <div className="flex flex-wrap gap-2">
                       {ctas.map((cta) => (
@@ -221,14 +223,15 @@ const ChatComposer = memo(function ChatComposer({ loading, onAsk, onFocusChange,
     <form onSubmit={handleSubmit}>
       <div className="flex gap-2 rounded-[1.35rem] bg-white/62 p-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)]">
         <input
-          className="min-h-11 min-w-0 flex-1 rounded-[1rem] bg-transparent px-3 text-sm text-ink outline-none placeholder:text-stone md:px-4 md:text-base"
+          className="focus-ring min-h-11 min-w-0 flex-1 rounded-[1rem] bg-transparent px-3 text-sm text-ink outline-none placeholder:text-stone md:px-4 md:text-base"
           value={question}
           onFocus={() => onFocusChange(true)}
           onBlur={() => onFocusChange(false)}
           onChange={(event) => handleChange(event.target.value)}
           placeholder="Ask about service times, prayer, ministries..."
+          aria-label="Your question"
         />
-        <button className="focus-ring grid min-h-11 w-11 shrink-0 place-items-center rounded-full bg-ink text-white transition-colors hover:bg-cedar active:scale-[0.96]" disabled={loading}>
+        <button className="focus-ring grid min-h-11 w-11 shrink-0 place-items-center rounded-full bg-ink text-white transition-colors hover:bg-cedar active:scale-[0.96]" disabled={loading} aria-label="Send question">
           <Send size={17} aria-hidden="true" />
         </button>
       </div>

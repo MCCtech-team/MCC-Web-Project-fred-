@@ -2,22 +2,26 @@ import { NextResponse } from "next/server";
 import { checkRateLimit, limits } from "@/lib/rateLimit";
 import { z } from "zod";
 import { createFirstTimerSubmission } from "@/lib/store";
-import { sanitizeSupabaseError } from "@/lib/supabase";
+import { crossOriginResponse, looksAutomated, readJsonBody } from "@/lib/http";
 
 const FirstTimerSchema = z.object({
-  fullName: z.string().min(2).max(120),
+  fullName: z.string().trim().min(2).max(120),
   phone: z.string().max(50).optional(),
-  email: z.string().email().optional().or(z.literal("")),
+  email: z.string().trim().email().max(254).optional().or(z.literal("")),
   preferredContactMethod: z.enum(["whatsapp", "email", "phone", "none"]).default("whatsapp"),
   prayerRequest: z.string().max(2000).optional(),
   departmentInterest: z.string().max(120).optional(),
   location: z.string().max(120).optional(),
   invitedBy: z.string().max(120).optional(),
-  eventId: z.string().optional(),
-  serviceDate: z.string().optional()
+  eventId: z.string().max(100).optional(),
+  serviceDate: z.string().max(40).optional(),
+  website: z.string().max(200).optional()
 });
 
 export async function POST(request: Request) {
+  const crossOrigin = crossOriginResponse(request);
+  if (crossOrigin) return crossOrigin;
+
   const gate = checkRateLimit(request, "firstTimer", limits.publicWrite);
   if (!gate.allowed) {
     return NextResponse.json(
@@ -26,17 +30,35 @@ export async function POST(request: Request) {
     );
   }
 
-  const body = FirstTimerSchema.safeParse(await request.json());
+  const parsed = await readJsonBody(request, 64 * 1024);
+  if (!parsed.ok) return parsed.response;
+
+  const body = FirstTimerSchema.safeParse(parsed.data);
   if (!body.success) return NextResponse.json({ ok: false, error: "Please complete the first-timer form." }, { status: 400 });
 
-  try {
-    const firstTimer = await createFirstTimerSubmission(body.data);
+  if (looksAutomated(body.data)) {
     return NextResponse.json({
       ok: true,
-      data: firstTimer,
+      message: "Thank you. Your details have been sent to the MCC follow-up team."
+    });
+  }
+
+  try {
+    const { website: _website, ...submission } = body.data;
+    void _website;
+    // The response deliberately does not echo the saved row. The person typed
+    // it, so it is not a leak to them, but returning PII in a response body is
+    // needless exposure to logs and intermediaries.
+    await createFirstTimerSubmission(submission);
+    return NextResponse.json({
+      ok: true,
       message: "Thank you. Your details have been sent to the MCC follow-up team."
     });
   } catch (error) {
-    return NextResponse.json({ ok: false, error: `Failed to save first-timer details: ${sanitizeSupabaseError(error)}` }, { status: 503 });
+    console.error("[first-timer] save failed:", error);
+    return NextResponse.json(
+      { ok: false, error: "Your details could not be saved. Please try again or contact the church office." },
+      { status: 503 }
+    );
   }
 }

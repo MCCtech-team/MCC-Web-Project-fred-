@@ -10,11 +10,14 @@ export type AiRouterOptions = {
   temperature?: number;
 };
 
+export type AiUsage = { inputTokens: number; outputTokens: number };
+
 export type AiRouterResult = {
   ok: boolean;
   text: string;
   provider: AiProviderName | "fallback";
   error?: string;
+  usage?: AiUsage;
 };
 
 export function activeAiProvider(): AiProviderName {
@@ -45,7 +48,8 @@ export async function generateAiText(options: AiRouterOptions): Promise<AiRouter
   for (const provider of [selected, fallback]) {
     if (!providerAvailable(provider)) continue;
     try {
-      return { ok: true, text: await tryProvider(provider, options), provider };
+      const result = await tryProvider(provider, options);
+      return { ok: true, text: result.text, provider, usage: result.usage };
     } catch (error) {
       errors.push(`${provider}: ${error instanceof Error ? error.message : "request failed"}`);
     }

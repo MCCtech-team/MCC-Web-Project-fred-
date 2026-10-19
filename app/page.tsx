@@ -175,7 +175,7 @@ export default async function HomePage() {
             <ConnectAction
               icon={<Users />}
               label="Join the Mosaic Family"
-              text="Complete a secure membership form so our church team can welcome you, stay connected, and support your growth."
+              text="Complete a membership form so our church team can welcome you, stay connected, and support your growth."
               cta="Become a Member"
               href="/membership/create"
             />
@@ -378,7 +378,7 @@ export default async function HomePage() {
             <ChurchSocials className="mt-5" />
           </div>
           <div className="font-sans-ui">
-            <h3 className="text-xs font-black uppercase tracking-[0.18em] text-white/45">Church links</h3>
+            <h3 className="text-xs font-black uppercase tracking-[0.18em] text-white/55">Church links</h3>
             {/* min-h-11: these were 24px tall, under the 44px a thumb needs. */}
             <div className="mt-3 grid grid-cols-2 text-white/70 md:grid-cols-1">
               <a href="/events" className="focus-ring flex min-h-11 items-center transition-colors duration-200 hover:text-white">Events</a>
@@ -390,7 +390,7 @@ export default async function HomePage() {
             </div>
           </div>
           <div className="font-sans-ui">
-            <h3 className="text-xs font-black uppercase tracking-[0.18em] text-white/45">Platform</h3>
+            <h3 className="text-xs font-black uppercase tracking-[0.18em] text-white/55">Platform</h3>
             <p className="mt-4 leading-7 text-white/68">{footerSection?.body || "Built and supported by CreaQ Technologies."}</p>
             <a className="focus-ring mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-brass transition-colors duration-200 hover:text-white" href="/admin">
               Admin Portal <ExternalLink size={15} aria-hidden="true" />

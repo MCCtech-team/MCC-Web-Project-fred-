@@ -17,6 +17,21 @@ export const metadata: Metadata = {
   description: "Church operations and engagement platform by CreaQ Technologies"
 };
 
+/**
+ * Render every page per request.
+ *
+ * The CSP in middleware.ts carries a per-request nonce, and Next can only
+ * stamp that nonce on a dynamically rendered page. A prerendered page ships
+ * inline bootstrap scripts with no nonce; under `script-src 'nonce-…'
+ * 'strict-dynamic'` those scripts are blocked and the page never hydrates.
+ * Measured on the earlier build: /admin/login, /first-timer, /accessibility,
+ * /membership/create and the not-found pages were all static and all broken.
+ *
+ * This app reads from Supabase per request anyway, so the static optimisation
+ * bought little. Correctness of the security policy is worth more.
+ */
+export const dynamic = "force-dynamic";
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={inter.variable}>

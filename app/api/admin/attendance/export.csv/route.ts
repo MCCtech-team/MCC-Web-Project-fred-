@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { listAttendanceRecordsForSession, listAttendanceRegister } from "@/lib/attendance";
+import { auditAdmin } from "@/lib/audit";
 import { csvFile } from "@/lib/csv";
 import { requireMemberAccess } from "@/lib/memberAuth";
 import { sanitizeSupabaseError } from "@/lib/supabase";
@@ -70,6 +71,14 @@ export async function GET(request: Request) {
 
     const slug = entry.session.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "gathering";
     const filename = `attendance-${entry.session.eventDate}-${slug}.csv`;
+
+    // A register contains names, phones and emails leaving the system in a
+    // file. Without this line the export was the one PII read that left no
+    // trace at all.
+    await auditAdmin(gate.admin, "export.attendance", "attendanceSession", parsed.data.sessionId, {
+      rows: rows.length,
+      includeVoided
+    });
 
     return new NextResponse(csvFile(header, body), {
       status: 200,
