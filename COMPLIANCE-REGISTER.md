@@ -3,8 +3,9 @@
 System: **mosaic-live** (MOSAIC Christian Community) · Assurance target: **ASVS L2**, with L3
 handling for member, prayer-request and health data
 Owner: **Frederick (repo owner)** · Last full review: **2026-10-19** · Next: **2027-04-19**
-Commit assessed: `eeed4ae` + uncommitted passes 2–5 · Verification build: production build on
-`localhost:3212` (Next 16.4.2, headless Chromium)
+Commit assessed: `eeed4ae` + uncommitted passes 2–5 · Remediation committed as `65e9c6b` and
+deployed to `https://www.mosaiclive.org` on 2026-10-20 · Verification build: production build on
+`localhost:3212` and the deployed site (Next 16.4.2, headless Chromium)
 
 > **This is not a cleared register.** Pass 1 found open P0/P1 work and an owner-only credential
 > rotation. Pass 2 applied the agent-fixable code controls. Pass 3 fixed the regressions pass 2 had
@@ -46,9 +47,9 @@ Counted from the register rows below. “Unknown” counts as a finding.
 
 | | P0 | P1 | P2 | Total |
 | --- | --- | --- | --- | --- |
-| Pass | 21 | 29 | 1 | 51 |
+| Pass | 22 | 29 | 1 | 52 |
 | **Fail** | 18 | 21 | 5 | 44 |
-| **Unknown** | 5 | 5 | 0 | 10 |
+| **Unknown** | 4 | 5 | 0 | 9 |
 | N/A | 8 | 18 | 1 | 27 |
 | **Total** | 52 | 73 | 7 | 132 |
 
@@ -87,7 +88,7 @@ severity of the *finding* is ranked separately in “Open findings”.
 | SEC-06 | Output encoded for context; no raw HTML | P0 | **Pass** | csvCell prefixes = + - @ (including after leading whitespace) and leaves numeric cells numeric. tests/unit/csv.test.ts covers formulas, whitespace and numbers. | 2026-10-19 | Frederick | 30 d |
 | SEC-07 | CSP without `unsafe-inline` / `unsafe-eval` | P1 | **Pass** | Nonce-based CSP in middleware.ts; `app/layout.tsx` forces dynamic rendering so prerendered pages still receive the per-request nonce, and the matcher no longer excludes paths containing a dot. Headless Chromium loaded seven pages with zero console errors and zero CSP violations; 11–13 nonced scripts per page. | 2026-10-19 | Frederick | 14 d |
 | SEC-08 | Remaining security headers | P1 | **Pass** | HSTS (production only, suppressed on Vercel previews), nosniff, X-Frame-Options DENY, Referrer-Policy, Permissions-Policy and COOP/CORP verified against next start on 2026-10-19. | 2026-10-19 | Frederick | 14 d |
-| SEC-09 | HTTPS everywhere, HTTP redirected | P0 | **Unknown** | The local production build serves plain HTTP with no redirect and no HSTS. Vercel normally terminates TLS, but the deployed domain was not tested. `F-43`. | 2026-10-19 | Frederick | 14 d |
+| SEC-09 | HTTPS everywhere, HTTP redirected | P0 | **Pass** | Tested against the deployed domain on 2026-10-20: `http://www.mosaiclive.org` returns **308** to `https://www.mosaiclive.org/`, and the HTTPS response carries `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`. The certificate was served by Vercel without error. | 2026-10-20 | Frederick | — |
 | SEC-10 | CORS allow-list, never reflection | P1 | **Pass** | No `Access-Control-Allow-Origin` is set; the app is same-origin. | 2026-10-19 | Frederick | — |
 | SEC-11 | CSRF defeated on state-changing requests | P1 | **Pass** | Session cookie is `SameSite=Strict`; no cross-site cookie is sent. No separate token, but the cookie attribute carries the control. | 2026-10-19 | Frederick | — |
 | SEC-12 | Uploads validated by content | P0 | **Pass** | lib/uploads.ts identifies JPEG, PNG, WebP, PDF, docx/xlsx, doc/xls and CSV from leading bytes; SVG, HTML, zip and unknown containers are rejected. tests/unit/uploads.test.ts. | 2026-10-19 | Frederick | 14 d |
@@ -261,7 +262,7 @@ catalogue severity when the control is scoped or the preconditions are narrow.
 | F-40 | TRADE-04 | **P2** | “Complete a secure membership form” and “Submit this church form securely” are unsubstantiated security claims while no policy, terms or headers are published. | Use factual copy, or substantiate the claim with a linked and accurate security/privacy statement. | Frederick | 14 d | fixed |
 | F-41 | SEC-04/17 | **P1** | Strings have no maximum length: a 1,048,576-character contact name returned 200 and was persisted; login accepts a 1 MB email. Malformed JSON throws outside the try/catch and returns an unhandled 500 on contact, login and first-timer. | Add `.max()` to every string (name 120, message/notes 2000, email 254, password 128), wrap `request.json()` in try/catch returning 400, and enforce a body-size cap before parsing. | Frederick | 7 d | fixed |
 | F-42 | SEC-01, DATA-10 | **P1** | `docs/migration/2026-08-08-supabase-account-move/` is a local, gitignored copy documented to contain member PII and bcrypt password hashes, alongside `.env.migration` credentials. It is outside the app's retention and deletion path. | Owner decides: securely delete it after confirming the migration is complete, or move any needed record into the documented backup store. Never copy it to another machine or sync folder. | **Owner** | 14 d | open |
-| F-43 | SEC-09, SEC-07 | **P1** | The local production build accepts plain HTTP with no redirect; the deployed domain's HTTPS redirect, HSTS and certificate were not tested from this environment. | Test the deployed domain: HTTP must 301 to HTTPS, HSTS present, no mixed content; record the response headers. | Frederick | 14 d | open |
+| F-43 | SEC-09, SEC-07 | **P1** | The local production build accepts plain HTTP with no redirect; the deployed domain's HTTPS redirect, HSTS and certificate were not tested from this environment. | Test the deployed domain: HTTP must redirect to HTTPS, HSTS present, no mixed content; record the response headers. | Frederick | 14 d | fixed, verified on the deployed domain 2026-10-20 |
 | F-44 | AUTH-10, SEC-13 | **P1** | The media library listed and served every asset to any holder of `view_public_content`/`manage_public_content`, so a media administrator could read member, meeting-minute and department-report attachments by id. Pass 4 found the fix was itself vacuous for an asset with no `linkedTable`: the empty value was mapped to the media library and therefore authorised by `view_public_content`. | Filter listing and file delivery by the permission of the linked module (`canViewMediaLinkedTo`), require `manage_public_content` for an unlinked asset, refuse attaching an upload to a module the caller cannot view, and audit the view with a count. | Frederick | 14 d | fixed in code, fresh-assessor checked |
 | F-45 | AUTH-10 | **P1** | `/api/admin/[collection]` used one permission per module for every verb, so a **view** permission authorised writes: a growth-group leader could rewrite `member-health` snapshots and a secretariat user could modify `custom-form-responses`. Pass 4 found the dedicated `/api/admin/member-health/recalculate` route had the same defect (`view_member_health` performed a write) and that module owners could not upload files at all after the media fix. | Split each route into `view` (GET) and `manage` (writes) permissions; use `manage_members` for the recalculate route; add a separate `canUploadMediaLinkedTo` so a module owner may attach a file without holding the public-content key. | Frederick | 14 d | fixed in code, fresh-assessor checked |
 | F-46 | AUTH-10 | **P2** | Any role holding `submit_department_reports` could delete another department's report, and the app has no admin→department mapping to check ownership against. Pass 4 found the replacement ownership check could never pass: it read `submittedBy` off a snake_case PostgREST row, and compared UUIDs case-sensitively so an uppercased id skipped the check; the upload route also compared only the literal `department-reports` while the client sends `departmentReports`. | Check `submitted_by` with a direct workspace-scoped query, deny when the row is missing or unreadable, compare lowercased ids, and normalise every alias (`departmentReports`, `departmentreports`, `department-reports`, `department_reports`) before the check. Delete is limited to `manage_secretariat_reports`. | Frederick | 30 d | fixed in code, fresh-assessor checked |
@@ -289,7 +290,7 @@ catalogue severity when the control is scoped or the preconditions are narrow.
 | Area | Why not | When |
 | --- | --- | --- |
 | Supabase/Vercel/Anthropic/Google platform controls | Their internals are outside this repository; only configuration visible from the app was assessed | On vendor security review or DPA |
-| Live deployed headers/TLS | The running build was tested on `localhost:3100`; no production URL was supplied | Before launch, against the deployed domain |
+| Live deployed headers/TLS | **Now tested** against `https://www.mosaiclive.org` on 2026-10-20: 308 HTTP→HTTPS, HSTS with preload, nonce CSP, nosniff, DENY, Referrer-Policy, Permissions-Policy, COOP/CORP, and 401 on unauthenticated admin routes. Re-test after any hosting or header change. | At each material deployment |
 | Manual screen-reader journeys (NVDA/VoiceOver) | Requires a human with the assistive technology | Before launch |
 | Penetration test | No external tester engaged | Before launch / annually |
 | Database RLS behaviour under the anon key | The app uses the service-role key, so RLS is not on the request path; whether the historical public policies were dropped on the live project is unverified (`F-33`) | Owner runs the `pg_policies` query |
@@ -337,7 +338,7 @@ These are **outstanding work, not a clean result**. The agent cannot do them.
 | 4 | 5 fresh read-only assessors dispatched; all 5 terminated on HTTP 402 | 0 — no agent completed | 0 | unchanged | 10 | 12 | **NOT RUN** — provider balance; author-run evidence only |
 | 5 | 1 fresh read-only assessor (retry after the 402 block) | 5 new (`F-53`–`F-56`, plus defects folded into `F-44`–`F-46`, `F-51`) | 0 by the assessor | 9 open, 1 blocked, 4 partial | 10 | 12 | **FINDINGS** — independent verification ran and found real defects in passes 2–3, including two P1 bypasses (`F-53`, `F-54`) |
 | 5a–5d | 1 implementation agent (four fix rounds) | 0 new | 10 fixed in code | 9 open, 1 blocked, 4 partial | 10 | 12 | **NOT CLEARED** — fixes applied by the author, so they need a fresh check |
-| 6 | 1 fresh read-only assessor | 0 with an exploit path | 0 | 9 open, 1 blocked, 4 partial | 10 | 12 | **PASS for the checked fixes** — alias coverage and malformed-body handling confirmed live; 82/82 tests; axe 0/10 pages. Not a quiet whole-register pass |
+| 6 | 1 fresh read-only assessor | 0 with an exploit path | 0 | 8 open, 1 blocked, 4 partial | 9 | 12 | **PASS for the checked fixes** — alias coverage and malformed-body handling confirmed live; 82/82 tests; axe 0/10 pages. Deployed to `https://www.mosaiclive.org` on 2026-10-20 and the deployed HTTPS/HSTS/header/auth gates re-checked. Not a quiet whole-register pass |
 
 **Exit:** **NOT CLEARED.** The independent verification that HTTP 402 blocked eventually ran and
 did its job: it found two P1 bypasses and three partial fixes that author-run checks had missed.
