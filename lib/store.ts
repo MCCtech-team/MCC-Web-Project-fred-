@@ -2018,6 +2018,30 @@ function knownMissing(table: string) {
   return entry;
 }
 
+/**
+ * The column Postgres refused, named the way it named it.
+ *
+ * Read from the raw error, never from sanitizeSupabaseError(): that function
+ * deliberately returns one fixed sentence so whoever triggered the error
+ * cannot map the schema, and a retry that searched its output for a column
+ * name could never fire. The raw message stays on the server, which is the
+ * only place this decision is made.
+ *
+ * PostgREST reports a missing column on insert or update as PGRST204 ("Could
+ * not find the 'x' column of 'y' in the schema cache"), not as SQLSTATE 42703,
+ * so both shapes are accepted.
+ */
+function refusedColumn(error: { code?: string; message?: string } | null | undefined): string {
+  if (!error) return "";
+  const code = String(error.code || "");
+  if (code && code !== "PGRST204" && code !== "42703") return "";
+  const message = String(error.message || "");
+  const quoted = message.match(/['"]([A-Za-z_][A-Za-z0-9_]*)['"]/);
+  if (quoted) return quoted[1];
+  const dotted = message.match(/column\s+([A-Za-z0-9_."]+)\s+does not exist/i);
+  return dotted ? (dotted[1].split(".").pop() || "").replace(/"/g, "") : "";
+}
+
 export async function mutateTableWithOptionalRetry(
   table: string,
   action: "create" | "update",
@@ -2050,15 +2074,19 @@ export async function mutateTableWithOptionalRetry(
 
     if (!result.error) return;
 
-    const safe = sanitizeSupabaseError(result.error);
-    const missing = optionalColumns.find((column) => !removed.has(column) && safe.toLowerCase().includes(column.toLowerCase()));
-    if (missing && missing in next) {
-      delete next[missing];
-      removed.add(missing);
-      absent.add(missing);
+    // `sanitizeSupabaseError` returns one fixed sentence, so it cannot be
+    // searched for the column name -- that stopped this retry from ever firing
+    // and turned every write to a table missing an optional column into a 503.
+    const refused = refusedColumn(result.error);
+    if (refused && optionalColumns.includes(refused) && !removed.has(refused) && refused in next) {
+      delete next[refused];
+      removed.add(refused);
+      absent.add(refused);
       continue;
     }
 
+    // Only a failure that is being raised reaches the log, with its detail.
+    sanitizeSupabaseError(result.error);
     throw result.error;
   }
 }
