@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { ConsentScripts } from "@/components/ConsentScripts";
+import { CookieConsent } from "@/components/CookieConsent";
 import "./globals.css";
 
 // .font-sans-ui in globals.css has always named Inter first, but Inter was
@@ -12,9 +14,42 @@ const inter = Inter({
   variable: "--font-inter"
 });
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.mosaiclive.org";
+
 export const metadata: Metadata = {
-  title: "MOSAIC Christian Community (MCC)",
-  description: "Church operations and engagement platform by CreaQ Technologies"
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "MOSAIC Christian Community (MCC)",
+    template: "%s | MOSAIC",
+  },
+  description:
+    "Membership, attendance, offerings and first-timer follow-up for MOSAIC Christian Community — in one place.",
+  applicationName: "MOSAIC",
+  openGraph: {
+    type: "website",
+    siteName: "MOSAIC Christian Community",
+    locale: "en_US",
+    url: "/",
+    title: "MOSAIC Christian Community",
+    description:
+      "A church that knows its people. Membership, attendance, offerings and follow-up in one place.",
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "MOSAIC Christian Community — a church that knows its people",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "MOSAIC Christian Community",
+    description:
+      "A church that knows its people. Membership, attendance, offerings and follow-up in one place.",
+    images: ["/og.png"],
+  },
 };
 
 /**
@@ -35,7 +70,13 @@ export const dynamic = "force-dynamic";
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={inter.variable}>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* Both are client components: the banner holds a per-browser choice,
+            and the gate is the only thing allowed to load third-party code. */}
+        <CookieConsent />
+        <ConsentScripts />
+      </body>
     </html>
   );
 }
