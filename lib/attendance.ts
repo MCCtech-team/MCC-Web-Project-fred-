@@ -2,7 +2,7 @@ import { randomUUID, timingSafeEqual } from "crypto";
 import { attendanceSessionLifecycle, mutateTableWithOptionalRetry, rowToAttendanceRecord, rowToAttendanceSession, scopedSelect } from "./store";
 import { ATTENDANCE_WINDOW_MS } from "./attendanceWindow";
 import { churchDate, churchTime, churchWeekday } from "./churchTime";
-import { sanitizeSupabaseError, supabaseAdmin } from "./supabase";
+import { reportWriteFailure, sanitizeSupabaseError, supabaseAdmin } from "./supabase";
 import { MOSAIC_ORGANIZATION_ID, MOSAIC_WORKSPACE_ID } from "./tenant";
 import type { AttendanceRecord, AttendanceSession } from "./types";
 
@@ -406,7 +406,8 @@ export async function openOrCreateSession(now: Date = new Date()): Promise<Atten
   if (!winner) return requireSession(id);
   if (winner.id === id) return winner;
   if ((await countLiveRecords(id)) === 0) {
-    await client.from("attendance_sessions").delete().eq("id", id).eq("workspace_id", MOSAIC_WORKSPACE_ID);
+    const removed = await client.from("attendance_sessions").delete().eq("id", id).eq("workspace_id", MOSAIC_WORKSPACE_ID);
+    if (removed.error) reportWriteFailure("attendance loser session cleanup", removed.error);
   }
   return winner;
 }

@@ -1,13 +1,14 @@
 import { promises as fs } from "fs";
 import path from "path";
 import { randomUUID } from "crypto";
-import { sanitizeSupabaseError, supabaseAdmin } from "./supabase";
+import { reportWriteFailure, sanitizeSupabaseError, supabaseAdmin } from "./supabase";
 import { MOSAIC_ORGANIZATION_ID, MOSAIC_WORKSPACE_ID, withMosaicTenant } from "./tenant";
 import { signMemberHandle, verifyMemberHandle } from "./attendanceToken";
 import { storagePathFromUrl } from "./mediaPath";
 import { ATTENDANCE_WINDOW_MS } from "./attendanceWindow";
 import { maskName, maskPhoneTail, type MaskedPerson } from "./mask";
 import { mergeSearchRows, type MemberSearchRow } from "./checkinSearch";
+import { duplicateNote, findDuplicateMember } from "./memberSubmission";
 import type {
   AdminUser,
   AiChatLog,
@@ -2664,8 +2665,9 @@ export async function createFirstTimerSubmission(input: {
       status: "pending",
       createdAt
     }, followUpId);
-    await client.from("follow_up_actions").insert(tenantRowForTable("follow_up_actions", action));
-    await client.from("communication_logs").insert(tenantRowForTable("communication_logs", directRecordRow("communicationLogs", {
+    const actionWrite = await client.from("follow_up_actions").insert(tenantRowForTable("follow_up_actions", action));
+    if (actionWrite.error) reportWriteFailure("first-timer follow-up", actionWrite.error);
+    const logWrite = await client.from("communication_logs").insert(tenantRowForTable("communication_logs", directRecordRow("communicationLogs", {
       targetType: "first_timer",
       targetId: id,
       channel: firstTimer.preferredContactMethod === "email" ? "email" : "whatsapp_manual",
@@ -2673,6 +2675,7 @@ export async function createFirstTimerSubmission(input: {
       status: "draft",
       createdAt
     }, randomUUID())));
+    if (logWrite.error) reportWriteFailure("first-timer communication log", logWrite.error);
     return rowToFirstTimer(inserted.data);
   }
 
@@ -3203,19 +3206,14 @@ export async function createMemberProfileSubmission(input: {
   // Both numbers are checked against the roster. Matching on `phone` alone meant
   // somebody who filled in only the WhatsApp box always looked new, so a
   // returning member would quietly acquire a second record.
-  const compact = (value: string) => value.replace(/\s+/g, "");
-  const submitted = [phone, whatsapp].filter(Boolean).map(compact);
-  const duplicate = db.members.find((member) =>
-    (email && member.email.toLowerCase() === email) ||
-    (Boolean(member.phone) && submitted.includes(compact(member.phone)))
-  );
+  const duplicate = findDuplicateMember(db.members, { email, phone, whatsapp });
   const now = new Date().toISOString();
 
   if (duplicate) {
     const message = `Possible duplicate public member profile submitted for ${input.fullName}. Please review existing member details before updating.`;
     const client = supabaseAdmin();
     if (client && isUuid(duplicate.id)) {
-      await client.from("follow_up_actions").insert(tenantRowForTable("follow_up_actions", directRecordRow("followUpActions", {
+      const actionWrite = await client.from("follow_up_actions").insert(tenantRowForTable("follow_up_actions", directRecordRow("followUpActions", {
         targetType: "member",
         targetId: duplicate.id,
         actionType: "admin_note",
@@ -3223,7 +3221,8 @@ export async function createMemberProfileSubmission(input: {
         status: "pending",
         createdAt: now
       })));
-      await client.from("communication_logs").insert(tenantRowForTable("communication_logs", directRecordRow("communicationLogs", {
+      if (actionWrite.error) reportWriteFailure("membership duplicate follow-up", actionWrite.error);
+      const logWrite = await client.from("communication_logs").insert(tenantRowForTable("communication_logs", directRecordRow("communicationLogs", {
         targetType: "member",
         targetId: duplicate.id,
         channel: "whatsapp_manual",
@@ -3231,6 +3230,7 @@ export async function createMemberProfileSubmission(input: {
         status: "draft",
         createdAt: now
       })));
+      if (logWrite.error) reportWriteFailure("membership duplicate log", logWrite.error);
     } else if (!process.env.VERCEL && process.env.NODE_ENV !== "production") {
       await updateDb((draft) => {
         draft.followUpActions.unshift({
@@ -3277,7 +3277,7 @@ export async function createMemberProfileSubmission(input: {
       // underneath a long one.
       whatsapp ? `WhatsApp: ${whatsapp}` : "",
       input.flagged ? "Flagged by the anti-bot check. Please verify before approving." : "",
-      duplicate ? `Possible duplicate of member ${duplicate.id}. Submitted again on ${now.slice(0, 10)}.` : "",
+      duplicate ? duplicateNote(duplicate.id, now.slice(0, 10)) : "",
       input.notes || "",
       input.departmentInterest ? `Department interest: ${input.departmentInterest}` : "",
       input.growthGroupInterest ? `Growth group interest: ${input.growthGroupInterest}` : ""
@@ -3318,8 +3318,10 @@ export async function createMemberProfileSubmission(input: {
   const client = supabaseAdmin();
   if (client) {
     await mutateTableWithOptionalRetry("members", "create", undefined, directRecordRow("members", member, id), ["profile_type", "possible_duplicate"]);
-    await client.from("follow_up_actions").insert(tenantRowForTable("follow_up_actions", directRecordRow("followUpActions", followUp, followUp.id)));
-    await client.from("communication_logs").insert(tenantRowForTable("communication_logs", directRecordRow("communicationLogs", communication, communication.id)));
+    const actionWrite = await client.from("follow_up_actions").insert(tenantRowForTable("follow_up_actions", directRecordRow("followUpActions", followUp, followUp.id)));
+    if (actionWrite.error) reportWriteFailure("membership follow-up", actionWrite.error);
+    const logWrite = await client.from("communication_logs").insert(tenantRowForTable("communication_logs", directRecordRow("communicationLogs", communication, communication.id)));
+    if (logWrite.error) reportWriteFailure("membership communication log", logWrite.error);
     // `duplicate` here means "matched an existing member", not "nothing was
     // saved". The row above exists. The route uses this only to skip a second
     // welcome email to somebody the church already knows.
@@ -3449,7 +3451,7 @@ export async function createMediaAsset(asset: Omit<MediaAsset, "id" | "createdAt
       return mediaAsset;
     }
     if (result.error) throw result.error;
-    await client.from("mosaic_file_attachments").insert(withMosaicTenant({
+    const attachmentWrite = await client.from("mosaic_file_attachments").insert(withMosaicTenant({
       linked_table: asset.linkedTable || "media_library",
       linked_record_id: isUuid(asset.linkedRecordId) ? asset.linkedRecordId : null,
       file_name: asset.name,
@@ -3462,7 +3464,8 @@ export async function createMediaAsset(asset: Omit<MediaAsset, "id" | "createdAt
       uploaded_by: asset.uploadedBy || null,
       uploaded_at: createdAt,
       status: "active"
-    })).then(() => null);
+    }));
+    if (attachmentWrite.error) reportWriteFailure("media attachment mirror", attachmentWrite.error);
     return mediaAsset;
   }
 
