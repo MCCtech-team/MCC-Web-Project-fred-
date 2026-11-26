@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { checkRateLimit, limits } from "@/lib/rateLimit";
 import { z } from "zod";
 import { createMemberProfileSubmission } from "@/lib/store";
 import { crossOriginResponse, looksAutomated, readJsonBody } from "@/lib/http";
+import { sendSubmissionEmails } from "@/lib/email/afterSubmit";
 
 const MemberProfileSchema = z.object({
   profileType: z.enum(["existing_member", "first_timer", "visitor", "new_member"]).default("new_member"),
@@ -16,6 +17,8 @@ const MemberProfileSchema = z.object({
   growthGroupInterest: z.string().max(120).optional(),
   baptismStatus: z.string().max(80).optional(),
   notes: z.string().max(1500).optional(),
+  mosaic_check: z.string().max(200).optional(),
+  /** Legacy name. Kept for one release so a cached page still parses. */
   website: z.string().max(200).optional()
 }).refine((data) => Boolean(data.phone || data.whatsapp || data.email), {
   // Any one of the three. Requiring `phone` specifically would turn away
@@ -52,12 +55,32 @@ export async function POST(request: Request) {
     message: "Your profile has been submitted. The church team will review and follow up if needed."
   };
 
-  if (looksAutomated(body.data)) return NextResponse.json(received);
+  // A filled trap is a signal, not a reason to throw the submission away.
+  // Discarding it is how a real person's form vanished while the page said it
+  // had been saved. It is stored, marked for review, and never triggers mail.
+  const flagged = looksAutomated(body.data);
 
   try {
-    const { website: _website, ...submission } = body.data;
+    const { website: _website, mosaic_check: _trap, ...submission } = body.data;
     void _website;
-    await createMemberProfileSubmission(submission);
+    void _trap;
+    const saved = await createMemberProfileSubmission({ ...submission, flagged });
+    // A duplicate is the same person sending the form twice. They already got
+    // the welcome, and a second one reads as a system talking to itself.
+    if (!saved.duplicate && !flagged) {
+      after(() =>
+        sendSubmissionEmails({
+          kind: "membership",
+          recordId: saved.member.id,
+          fullName: submission.fullName,
+          email: submission.email,
+          phone: submission.phone,
+          whatsapp: submission.whatsapp,
+          profileType: submission.profileType,
+          submittedAt: saved.member.createdAt
+        })
+      );
+    }
     return NextResponse.json(received);
   } catch (error) {
     console.error("[membership] save failed:", error);

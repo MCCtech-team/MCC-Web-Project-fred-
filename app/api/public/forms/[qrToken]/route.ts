@@ -9,6 +9,8 @@ const FormResponseSchema = z.object({
   respondentEmail: z.string().trim().email().max(254).optional().or(z.literal("")),
   respondentPhone: z.string().max(50).optional(),
   responseJson: z.record(z.any()).default({}),
+  mosaic_check: z.string().max(200).optional(),
+  /** Legacy name. Kept for one release so a cached page still parses. */
   website: z.string().max(200).optional()
 });
 
@@ -47,16 +49,19 @@ export async function POST(request: Request, context: { params: Promise<{ qrToke
     return NextResponse.json({ ok: false, error: "This form response is too large or too deeply nested." }, { status: 413 });
   }
 
-  if (looksAutomated(body.data)) {
-    return NextResponse.json({ ok: true, message: "Your response has been submitted." });
-  }
+  // Stored and marked, never discarded. See the membership route for why.
+  const flagged = looksAutomated(body.data);
 
   try {
-    const { website: _website, ...submission } = body.data;
+    const { website: _website, mosaic_check: _trap, ...submission } = body.data;
     void _website;
+    void _trap;
     // The submitted answers are not echoed back. The respondent already knows
     // them; returning them needlessly copies form content into response logs.
-    await createCustomFormSubmission(qrToken, submission);
+    await createCustomFormSubmission(
+      qrToken,
+      flagged ? { ...submission, responseJson: { ...submission.responseJson, _flagged: true } } : submission
+    );
     return NextResponse.json({ ok: true, message: "Your response has been submitted." });
   } catch (error) {
     console.error("[custom-form] save failed:", error);

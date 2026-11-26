@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { checkRateLimit, limits } from "@/lib/rateLimit";
 import { z } from "zod";
 import { createFirstTimerSubmission } from "@/lib/store";
 import { crossOriginResponse, looksAutomated, readJsonBody } from "@/lib/http";
+import { sendSubmissionEmails } from "@/lib/email/afterSubmit";
 
 const FirstTimerSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
@@ -15,6 +16,8 @@ const FirstTimerSchema = z.object({
   invitedBy: z.string().max(120).optional(),
   eventId: z.string().max(100).optional(),
   serviceDate: z.string().max(40).optional(),
+  mosaic_check: z.string().max(200).optional(),
+  /** Legacy name. Kept for one release so a cached page still parses. */
   website: z.string().max(200).optional()
 });
 
@@ -36,20 +39,31 @@ export async function POST(request: Request) {
   const body = FirstTimerSchema.safeParse(parsed.data);
   if (!body.success) return NextResponse.json({ ok: false, error: "Please complete the first-timer form." }, { status: 400 });
 
-  if (looksAutomated(body.data)) {
-    return NextResponse.json({
-      ok: true,
-      message: "Thank you. Your details have been sent to the MCC follow-up team."
-    });
-  }
+  // Stored and marked, never discarded. See the membership route for why.
+  const flagged = looksAutomated(body.data);
 
   try {
-    const { website: _website, ...submission } = body.data;
+    const { website: _website, mosaic_check: _trap, ...submission } = body.data;
     void _website;
+    void _trap;
     // The response deliberately does not echo the saved row. The person typed
     // it, so it is not a leak to them, but returning PII in a response body is
     // needless exposure to logs and intermediaries.
-    await createFirstTimerSubmission(submission);
+    const saved = await createFirstTimerSubmission({ ...submission, flagged });
+    if (!flagged) {
+      after(() =>
+        sendSubmissionEmails({
+          kind: "first_timer",
+          recordId: saved.id,
+          fullName: submission.fullName,
+          email: submission.email,
+          phone: submission.phone,
+          preferredContactMethod: submission.preferredContactMethod,
+          prayerRequest: submission.prayerRequest,
+          submittedAt: saved.createdAt
+        })
+      );
+    }
     return NextResponse.json({
       ok: true,
       message: "Thank you. Your details have been sent to the MCC follow-up team."

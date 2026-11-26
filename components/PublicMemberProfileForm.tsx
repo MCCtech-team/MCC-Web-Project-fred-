@@ -25,7 +25,7 @@ export function PublicMemberProfileForm() {
       growthGroupInterest: String(formData.get("growthGroupInterest") || ""),
       baptismStatus: String(formData.get("baptismStatus") || ""),
       notes: String(formData.get("notes") || ""),
-      website: String(formData.get("website") || "")
+      mosaic_check: String(formData.get("mosaic_check") || "")
     };
 
     const response = await fetch("/api/public/membership", {
@@ -78,7 +78,7 @@ export function PublicMemberProfileForm() {
       <div className="hidden" aria-hidden="true">
         <label>
           Website
-          <input name="website" tabIndex={-1} autoComplete="off" />
+          <input name="mosaic_check" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
       <button disabled={status === "sending"} className="focus-ring rounded-2xl bg-moss px-5 py-3 font-semibold text-white transition-[opacity,transform] duration-200 active:scale-[0.96] disabled:opacity-70">

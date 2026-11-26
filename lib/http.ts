@@ -109,11 +109,22 @@ export function crossOriginResponse(request: Request): NextResponse | null {
   return null;
 }
 
-/** True when a hidden honeypot field came back filled in. */
+/**
+ * True when a hidden honeypot field came back filled in.
+ *
+ * A signal, never a reason to discard a submission. Browser autofill and some
+ * password managers populate fields named "website" even when the field is
+ * hidden, which is why the trap is now called `mosaic_check` and why the
+ * routes flag a hit instead of returning early. A false positive used to throw
+ * a real person's form away while telling them it had been saved.
+ *
+ * The legacy names stay readable for one release so a page cached before the
+ * rename still reports the same signal.
+ */
 export function looksAutomated(body: unknown): boolean {
   if (!body || typeof body !== "object") return false;
   const record = body as Record<string, unknown>;
-  const value = record.website ?? record.company ?? record._hp;
+  const value = record.mosaic_check ?? record.website ?? record.company ?? record._hp;
   return typeof value === "string" && value.trim() !== "";
 }
 

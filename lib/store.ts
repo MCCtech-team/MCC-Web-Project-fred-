@@ -2558,6 +2558,8 @@ export async function createVisitorInquiry(input: {
   phone?: string;
   inquiryType: Visitor["inquiryType"];
   message: string;
+  /** Anti-bot trap hit. Stored and marked, never discarded. */
+  flagged?: boolean;
 }) {
   const id = randomUUID();
   const createdAt = new Date().toISOString();
@@ -2571,7 +2573,7 @@ export async function createVisitorInquiry(input: {
     createdAt,
     status: "new",
     source: `website_${input.inquiryType}`,
-    followUpNotes: "",
+    followUpNotes: input.flagged ? "Flagged by the anti-bot check. Please verify before following up." : "",
     adminResponse: ""
   };
 
@@ -2622,6 +2624,8 @@ export async function createFirstTimerSubmission(input: {
   invitedBy?: string;
   eventId?: string;
   serviceDate?: string;
+  /** Anti-bot trap hit. Stored and marked, never discarded. */
+  flagged?: boolean;
 }) {
   const id = randomUUID();
   const createdAt = new Date().toISOString();
@@ -2639,7 +2643,7 @@ export async function createFirstTimerSubmission(input: {
     serviceDate: input.serviceDate || new Date().toISOString().slice(0, 10),
     followUpStatus: "new",
     assignedTo: "",
-    followUpNotes: "",
+    followUpNotes: input.flagged ? "Flagged by the anti-bot check. Please verify before following up." : "",
     convertedMemberId: "",
     createdAt,
     updatedAt: createdAt
@@ -2965,6 +2969,8 @@ export async function recordAttendanceSubmission(input: {
   prayerRequest?: string;
   departmentInterest?: string;
   location?: string;
+  /** Anti-bot trap hit. The check-in is still recorded, marked in metadata. */
+  flagged?: boolean;
 }) {
   const session = input.session;
   const createdAt = new Date().toISOString();
@@ -3056,7 +3062,10 @@ export async function recordAttendanceSubmission(input: {
     scanTime: createdAt,
     attendanceStatus: "present",
     source: "qr",
-    metadata: input.qrToken ? { qrToken: input.qrToken } : { kiosk: true },
+    metadata: {
+      ...(input.qrToken ? { qrToken: input.qrToken } : { kiosk: true }),
+      ...(input.flagged ? { flaggedByAntiBot: true } : {})
+    },
     createdAt
   };
 
@@ -3179,6 +3188,12 @@ export async function createMemberProfileSubmission(input: {
   serviceUnit?: string;
   emergencyContact?: string;
   notes?: string;
+  /**
+   * The anti-bot trap came back filled. The submission is still stored; this
+   * only marks it for review and stops the outbound email. Discarding it was
+   * how a real person's form disappeared while the page said it was saved.
+   */
+  flagged?: boolean;
 }) {
   const db = await readDb();
   const email = (input.email || "").trim().toLowerCase();
@@ -3257,6 +3272,7 @@ export async function createMemberProfileSubmission(input: {
       // Ahead of the free-text note, so a number never scrolls out of sight
       // underneath a long one.
       whatsapp ? `WhatsApp: ${whatsapp}` : "",
+      input.flagged ? "Flagged by the anti-bot check. Please verify before approving." : "",
       input.notes || "",
       input.departmentInterest ? `Department interest: ${input.departmentInterest}` : "",
       input.growthGroupInterest ? `Growth group interest: ${input.growthGroupInterest}` : ""

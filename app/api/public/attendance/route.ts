@@ -28,6 +28,8 @@ const AttendanceSchema = z.object({
   prayerRequest: z.string().max(2000).optional(),
   departmentInterest: z.string().max(120).optional(),
   location: z.string().max(120).optional(),
+  mosaic_check: z.string().max(200).optional(),
+  /** Legacy name. Kept for one release so a cached page still parses. */
   website: z.string().max(200).optional()
 });
 
@@ -45,11 +47,10 @@ export async function POST(request: Request) {
 
   const parsed = await readJsonBody(request, 64 * 1024);
   if (!parsed.ok) return parsed.response;
-  if (looksAutomated(parsed.data)) {
-    // Same response as a successful check-in: a bot learns nothing, and a person
-    // never fills a field they cannot see.
-    return NextResponse.json({ ok: true, duplicate: false, maskedName: "", sessionTitle: "", offeringPromptEnabled: false, paymentQrSettings: [], message: "Attendance recorded successfully." });
-  }
+  // Stored and marked, never discarded. A real person whose browser filled the
+  // hidden field used to be told "Attendance recorded successfully" while no
+  // record was written.
+  const flagged = looksAutomated(parsed.data);
 
   const body = AttendanceSchema.safeParse(parsed.data);
   if (!body.success) return NextResponse.json({ ok: false, error: "Please complete attendance details." }, { status: 400 });
@@ -88,6 +89,7 @@ export async function POST(request: Request) {
     const result = await recordAttendanceSubmission({
       ...body.data,
       personType,
+      flagged,
       session,
       // Not for a kiosk check-in. The record's metadata would otherwise store
       // the church's permanent check-in token on every single row, which is the

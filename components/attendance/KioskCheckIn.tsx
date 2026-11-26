@@ -443,7 +443,7 @@ function FirstTimerFallback({ token, onDone }: { token: string; onDone: (message
           fullName: String(data.get("fullName") || ""),
           phone: String(data.get("phone") || ""),
           email: String(data.get("email") || ""),
-          website: String(data.get("website") || "")
+          mosaic_check: String(data.get("mosaic_check") || "")
         })
       });
       const result = await response.json().catch(() => ({}));
@@ -471,7 +471,7 @@ function FirstTimerFallback({ token, onDone }: { token: string; onDone: (message
       <div className="hidden" aria-hidden="true">
         <label>
           Website
-          <input name="website" tabIndex={-1} autoComplete="off" />
+          <input name="mosaic_check" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
       {error && <p className="font-sans-ui text-sm font-bold text-clay" role="alert">{error}</p>}

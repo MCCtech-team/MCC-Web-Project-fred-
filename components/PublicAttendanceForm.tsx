@@ -36,7 +36,7 @@ export function PublicAttendanceForm({ qrToken }: { qrToken: string }) {
           departmentInterest: String(formData.get("departmentInterest") || ""),
           location: String(formData.get("location") || ""),
           personType: checkInType === "first_timer" ? "first_timer" : checkInType === "pending_profile" ? "pending_profile" : "member",
-          website: String(formData.get("website") || "")
+          mosaic_check: String(formData.get("mosaic_check") || "")
         })
       });
       const data = await response.json().catch(() => ({}));
@@ -102,7 +102,7 @@ export function PublicAttendanceForm({ qrToken }: { qrToken: string }) {
         <div className="hidden" aria-hidden="true">
           <label>
             Website
-            <input name="website" tabIndex={-1} autoComplete="off" />
+            <input name="mosaic_check" tabIndex={-1} autoComplete="off" />
           </label>
         </div>
         <button disabled={!canSubmit} className="focus-ring rounded-2xl bg-moss px-5 py-3 font-semibold text-white transition-[opacity,transform] duration-200 active:scale-[0.96] disabled:opacity-70">

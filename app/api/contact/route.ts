@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { checkRateLimit, limits } from "@/lib/rateLimit";
 import { z } from "zod";
 import { createVisitorInquiry } from "@/lib/store";
 import { crossOriginResponse, looksAutomated, readJsonBody } from "@/lib/http";
+import { sendSubmissionEmails } from "@/lib/email/afterSubmit";
 
 const ContactSchema = z.object({
   name: z.string().trim().min(2).max(120),
@@ -10,7 +11,10 @@ const ContactSchema = z.object({
   phone: z.string().max(40).optional(),
   inquiryType: z.enum(["visit", "prayer", "general"]).default("general"),
   message: z.string().trim().min(5).max(2000),
-  // Honeypot. Real users never see this field; bots fill every input.
+  // Honeypot. Real users never see this field. It is a signal, not a gate:
+  // autofill has filled "website" for real people before.
+  mosaic_check: z.string().max(200).optional(),
+  /** Legacy name. Kept for one release so a cached page still parses. */
   website: z.string().max(200).optional()
 });
 
@@ -32,19 +36,28 @@ export async function POST(request: Request) {
   const body = ContactSchema.safeParse(parsed.data);
   if (!body.success) return NextResponse.json({ error: "Please complete the visitor form." }, { status: 400 });
 
-  if (looksAutomated(body.data)) {
-    // Same shape as a real submission, so a bot cannot tell it was rejected.
-    return NextResponse.json({
-      ok: true,
-      persistence: "stored",
-      message: "Thanks for reaching out. Your message has been saved for church follow-up."
-    });
-  }
+  // Stored and marked, never discarded, and never allowed to send mail.
+  const flagged = looksAutomated(body.data);
 
   try {
-    const { website: _website, ...inquiry } = body.data;
+    const { website: _website, mosaic_check: _trap, ...inquiry } = body.data;
     void _website;
-    await createVisitorInquiry(inquiry);
+    void _trap;
+    const saved = await createVisitorInquiry({ ...inquiry, flagged });
+    if (!flagged) {
+      after(() =>
+        sendSubmissionEmails({
+          kind: "visit",
+          recordId: saved.id,
+          fullName: inquiry.name,
+          email: inquiry.email,
+          phone: inquiry.phone,
+          inquiryType: inquiry.inquiryType,
+          message: inquiry.message,
+          submittedAt: saved.createdAt
+        })
+      );
+    }
   } catch (error) {
     console.error("[contact] save failed:", error);
     return NextResponse.json(

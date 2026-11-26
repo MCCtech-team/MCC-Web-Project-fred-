@@ -24,7 +24,7 @@ export function ContactForm() {
           phone: form.get("phone"),
           inquiryType: form.get("inquiryType"),
           message: form.get("message"),
-          website: form.get("website")
+          mosaic_check: form.get("mosaic_check")
         })
       });
       const data = await response.json().catch(() => ({}));
@@ -62,7 +62,7 @@ export function ContactForm() {
       <div className="hidden" aria-hidden="true">
         <label>
           Website
-          <input name="website" tabIndex={-1} autoComplete="off" />
+          <input name="mosaic_check" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
       <button className="focus-ring rounded-2xl bg-moss px-5 py-3 font-semibold text-white transition-[opacity,transform] duration-200 active:scale-[0.96] disabled:opacity-70" disabled={status === "sending" || coolingDown}>
