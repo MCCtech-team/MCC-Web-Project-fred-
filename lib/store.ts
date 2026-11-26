@@ -3247,7 +3247,11 @@ export async function createMemberProfileSubmission(input: {
         });
       });
     }
-    return { member: duplicate, duplicate: true };
+    // Deliberately no early return. A repeat submission used to collapse into
+    // the existing member and leave the Members list unchanged, so the person
+    // saw "submitted" and the church saw nothing new. The new row is stored,
+    // marked as a possible duplicate, and staff merge it. A duplicate note on
+    // two rows is recoverable; a vanished submission is not.
   }
 
   const id = randomUUID();
@@ -3273,12 +3277,14 @@ export async function createMemberProfileSubmission(input: {
       // underneath a long one.
       whatsapp ? `WhatsApp: ${whatsapp}` : "",
       input.flagged ? "Flagged by the anti-bot check. Please verify before approving." : "",
+      duplicate ? `Possible duplicate of member ${duplicate.id}. Submitted again on ${now.slice(0, 10)}.` : "",
       input.notes || "",
       input.departmentInterest ? `Department interest: ${input.departmentInterest}` : "",
       input.growthGroupInterest ? `Growth group interest: ${input.growthGroupInterest}` : ""
     ].filter(Boolean).join("\n"),
     isPublic: false,
     profileType: input.profileType || "new_member",
+    possibleDuplicate: Boolean(duplicate),
     createdAt: now,
     updatedAt: now
   };
@@ -3314,7 +3320,10 @@ export async function createMemberProfileSubmission(input: {
     await mutateTableWithOptionalRetry("members", "create", undefined, directRecordRow("members", member, id), ["profile_type", "possible_duplicate"]);
     await client.from("follow_up_actions").insert(tenantRowForTable("follow_up_actions", directRecordRow("followUpActions", followUp, followUp.id)));
     await client.from("communication_logs").insert(tenantRowForTable("communication_logs", directRecordRow("communicationLogs", communication, communication.id)));
-    return { member, duplicate: false };
+    // `duplicate` here means "matched an existing member", not "nothing was
+    // saved". The row above exists. The route uses this only to skip a second
+    // welcome email to somebody the church already knows.
+    return { member, duplicate: Boolean(duplicate) };
   }
 
   if (process.env.VERCEL || process.env.NODE_ENV === "production") {
@@ -3326,7 +3335,7 @@ export async function createMemberProfileSubmission(input: {
     draft.followUpActions.unshift(followUp);
     draft.communicationLogs.unshift(communication);
   });
-  return { member, duplicate: false };
+  return { member, duplicate: Boolean(duplicate) };
 }
 
 export async function deleteRecord(collection: keyof Database, id: string) {

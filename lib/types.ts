@@ -83,6 +83,8 @@ export type Member = {
   emergencyContact: string;
   notes: string;
   profileType?: "existing_member" | "first_timer" | "visitor" | "new_member";
+  /** A repeat public submission that matched an existing member. Stored, not collapsed. */
+  possibleDuplicate?: boolean;
   isPublic: boolean;
   createdAt?: string;
   updatedAt?: string;
