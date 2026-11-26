@@ -7,6 +7,7 @@ import { signMemberHandle, verifyMemberHandle } from "./attendanceToken";
 import { storagePathFromUrl } from "./mediaPath";
 import { ATTENDANCE_WINDOW_MS } from "./attendanceWindow";
 import { maskName, maskPhoneTail, type MaskedPerson } from "./mask";
+import { mergeSearchRows, type MemberSearchRow } from "./checkinSearch";
 import type {
   AdminUser,
   AiChatLog,
@@ -2725,7 +2726,6 @@ export type CheckInSuggestion = MaskedPerson;
 /** The minimum a caller must type before any name is returned. */
 export const CHECK_IN_MIN_QUERY = 2;
 
-type MemberSearchRow = { id: string; full_name: string; phone: string };
 
 /**
  * When the ranking function was last found to be missing.
@@ -2801,6 +2801,50 @@ async function searchMembersLike(
 }
 
 /**
+ * Profiles that have not been approved yet.
+ *
+ * Somebody who fills in the public membership form is created with
+ * `membership_status = 'pending_review'` so a human can review it. That
+ * review must not keep them out of the service register: they are standing in
+ * the room on Sunday, which is exactly when attendance matters. The deployed
+ * search RPC has been observed returning only approved members, so this query
+ * asks for pending profiles explicitly and the caller merges the two lists.
+ *
+ * `deleted_at` is guarded because the live database has been missing
+ * migrations before; a filter naming an absent column fails the whole query
+ * and would take the type-ahead down silently.
+ */
+async function searchPendingProfiles(
+  client: NonNullable<ReturnType<typeof supabaseAdmin>>,
+  term: string,
+  limit: number
+): Promise<MemberSearchRow[]> {
+  const pattern = "%" + term.replace(/[\\%_]/g, (character) => "\\" + character) + "%";
+  const build = (withDeleted: boolean) => {
+    let query = scopedSelect(client, "members", "id,full_name,phone")
+      .eq("membership_status", "pending_review")
+      .ilike("full_name", pattern);
+    if (withDeleted) query = query.is("deleted_at", null);
+    return query.order("full_name").limit(limit);
+  };
+
+  let result = await build(true);
+  if (result.error && /deleted_at|column .* does not exist/i.test(result.error.message || "")) {
+    result = await build(false);
+  }
+  if (result.error) {
+    // A supplementary query must never break the search it supplements.
+    console.error("[checkin] pending profile search failed:", result.error.message);
+    return [];
+  }
+  return ((result.data || []) as Record<string, unknown>[]).map((row) => ({
+    id: String(row.id),
+    full_name: String(row.full_name || ""),
+    phone: String(row.phone || "")
+  }));
+}
+
+/**
  * Names for the check-in type-ahead.
  *
  * Everything that leaves here is masked. The caller is a public endpoint
@@ -2823,7 +2867,9 @@ export async function searchCheckInMembers(query: string, scope: string, limit =
   const term = query.trim();
   if (term.length < CHECK_IN_MIN_QUERY) return [];
 
-  const rows = (await searchMembersRanked(client, term, limit)) ?? (await searchMembersLike(client, term, limit));
+  const ranked = (await searchMembersRanked(client, term, limit)) ?? (await searchMembersLike(client, term, limit));
+  const pending = await searchPendingProfiles(client, term, limit);
+  const rows = mergeSearchRows(ranked, pending, limit);
 
   return rows.slice(0, limit).map((row) => ({
     handle: signMemberHandle(row.id, scope),
