@@ -7,7 +7,7 @@ import { PhotoDeck } from "./PhotoDeck";
  * One photograph on display, in a deck that can be swapped in place. The album
  * page stays the second route for anyone who wants the whole set at once.
  */
-export function ChurchAlbum({ photos = albumPhotos, limit = 2 }: { photos?: AlbumPhoto[]; limit?: number }) {
+export function ChurchAlbum({ photos = albumPhotos, limit = photos.length }: { photos?: AlbumPhoto[]; limit?: number }) {
   const items = photos.slice(0, limit);
 
   return (

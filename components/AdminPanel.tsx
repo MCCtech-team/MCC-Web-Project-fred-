@@ -649,6 +649,8 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
             <TextArea name="aboutHistory" label="About page: our story" defaultValue={db.settings.aboutHistory || ""} />
             <TextArea name="aboutBeliefs" label="About page: what we believe" defaultValue={db.settings.aboutBeliefs || ""} />
             <TextArea name="aboutPastors" label="About page: pastors and leadership" defaultValue={db.settings.aboutPastors || ""} />
+            <TextArea name="aboutMinistries" label="About page: ministries and groups" defaultValue={db.settings.aboutMinistries || ""} />
+            <TextArea name="aboutPrograms" label="About page: special programs" defaultValue={db.settings.aboutPrograms || ""} />
             <Field name="telegramChannel" label="Telegram channel" defaultValue={db.settings.telegramChannel} />
             <Field name="whatsappGroup" label="WhatsApp group" defaultValue={db.settings.whatsappGroup} />
             {/* What each offering QR encodes, so the code can be tapped as well

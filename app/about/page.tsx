@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function AboutPage() {
   const data = publicSnapshot(await readPublicDb());
-  const { aboutPastors, serviceTimes, location } = data.settings;
+  const { aboutHistory, aboutBeliefs, aboutPastors, aboutMinistries, aboutPrograms, serviceTimes, location } = data.settings;
 
   return (
     <PublicShell>
@@ -61,32 +61,80 @@ export default async function AboutPage() {
         <div className="mx-auto max-w-7xl">
           <div className="max-w-3xl">
             <p className="font-sans-ui text-xs font-black uppercase tracking-[0.16em] text-cedar">Our story</p>
-            <h2 className="mt-3 text-3xl font-black leading-tight text-ink md:text-4xl">Write-up is coming soon.</h2>
-          </div>
-        </div>
-      </section>
-
-      <section className="border-t border-moss/12 px-4 py-16 md:px-6 md:py-20">
-        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-2 lg:gap-16">
-          <div>
-            <p className="font-sans-ui text-xs font-black uppercase tracking-[0.16em] text-cedar">What we believe</p>
-            <h2 className="mt-3 text-3xl font-black leading-tight text-ink md:text-4xl">Coming soon.</h2>
-          </div>
-          <div className="lg:border-l lg:border-moss/15 lg:pl-16">
-            <p className="font-sans-ui text-xs font-black uppercase tracking-[0.16em] text-cedar">Who leads the church</p>
-            <h2 className="mt-3 text-3xl font-black leading-tight text-ink md:text-4xl">Pastors and leadership.</h2>
-            {aboutPastors ? (
-              <p className="mt-6 whitespace-pre-line font-serif text-[1.06rem] leading-8 text-ink/85">{aboutPastors}</p>
+            <h2 className="mt-3 text-3xl font-black leading-tight text-ink md:text-4xl">From a foundation stone in 2008.</h2>
+            {aboutHistory ? (
+              <p className="mt-6 whitespace-pre-line font-serif text-[1.06rem] leading-8 text-ink/85">{aboutHistory}</p>
             ) : (
-              <p className="mt-6 font-serif text-lg leading-8 text-stone">
-                The leadership team will be listed here once the church has confirmed the names and photographs.
-              </p>
+              <p className="mt-6 font-serif text-lg leading-8 text-stone">The church&rsquo;s history is being prepared.</p>
             )}
           </div>
         </div>
       </section>
 
-      <ChurchAlbum limit={2} />
+      <section className="border-t border-moss/12 px-4 py-16 md:px-6 md:py-20">
+        <div className="mx-auto max-w-7xl">
+          <div className="max-w-3xl">
+            <p className="font-sans-ui text-xs font-black uppercase tracking-[0.16em] text-cedar">What we believe</p>
+            <h2 className="mt-3 text-3xl font-black leading-tight text-ink md:text-4xl">The faith we share.</h2>
+            {aboutBeliefs ? (
+              <p className="mt-6 whitespace-pre-line font-serif text-[1.06rem] leading-8 text-ink/85">{aboutBeliefs}</p>
+            ) : (
+              <p className="mt-6 font-serif text-lg leading-8 text-stone">The church&rsquo;s statement of faith will be published here.</p>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-moss/12 px-4 py-16 md:px-6 md:py-20">
+        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[minmax(0,18rem)_1fr] lg:gap-16">
+          <div>
+            <p className="font-sans-ui text-xs font-black uppercase tracking-[0.16em] text-cedar">Who leads the church</p>
+            <h2 className="mt-3 text-3xl font-black leading-tight text-ink md:text-4xl">Pastors and leadership.</h2>
+            <p className="font-sans-ui mt-3 text-sm leading-6 text-stone">The servants who have led MCC since 2008.</p>
+          </div>
+          <div>
+            {aboutPastors ? (
+              <p className="whitespace-pre-line font-serif text-[1.02rem] leading-8 text-ink/85">{aboutPastors}</p>
+            ) : (
+              <p className="font-serif text-lg leading-8 text-stone">The leadership team will be listed here.</p>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-moss/12 px-4 py-16 md:px-6 md:py-20">
+        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[minmax(0,18rem)_1fr] lg:gap-16">
+          <div>
+            <p className="font-sans-ui text-xs font-black uppercase tracking-[0.16em] text-cedar">Ministries and groups</p>
+            <h2 className="mt-3 text-3xl font-black leading-tight text-ink md:text-4xl">Find your place to serve.</h2>
+          </div>
+          <div>
+            {aboutMinistries ? (
+              <p className="whitespace-pre-line font-serif text-[1.02rem] leading-8 text-ink/85">{aboutMinistries}</p>
+            ) : (
+              <p className="font-serif text-lg leading-8 text-stone">The ministries and growth groups will be listed here.</p>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-moss/12 px-4 py-16 md:px-6 md:py-20">
+        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[minmax(0,18rem)_1fr] lg:gap-16">
+          <div>
+            <p className="font-sans-ui text-xs font-black uppercase tracking-[0.16em] text-cedar">Special programs</p>
+            <h2 className="mt-3 text-3xl font-black leading-tight text-ink md:text-4xl">Through the year.</h2>
+          </div>
+          <div>
+            {aboutPrograms ? (
+              <p className="whitespace-pre-line font-serif text-[1.02rem] leading-8 text-ink/85">{aboutPrograms}</p>
+            ) : (
+              <p className="font-serif text-lg leading-8 text-stone">The church&rsquo;s special programs will be listed here.</p>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <ChurchAlbum />
     </PublicShell>
   );
 }

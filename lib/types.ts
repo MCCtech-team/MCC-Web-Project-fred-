@@ -508,6 +508,8 @@ export type Settings = {
   aboutHistory?: string;
   aboutBeliefs?: string;
   aboutPastors?: string;
+  aboutMinistries?: string;
+  aboutPrograms?: string;
   telegramChannel: string;
   whatsappGroup: string;
   homepageFirstTimerFormId?: string;
