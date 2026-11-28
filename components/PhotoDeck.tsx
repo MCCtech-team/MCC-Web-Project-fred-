@@ -33,7 +33,7 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
             src={afterNext.thumb}
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 h-full w-full translate-y-6 scale-[0.92] rounded-[1.4rem] object-cover opacity-55"
+            className="absolute inset-0 h-full w-full translate-y-8 scale-[0.90] rounded-[1.4rem] border border-white/60 object-cover opacity-70"
           />
         )}
         {next && (
@@ -41,7 +41,7 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
             src={next.thumb}
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 h-full w-full translate-y-3 scale-[0.96] rounded-[1.4rem] object-cover opacity-80"
+            className="absolute inset-0 h-full w-full translate-y-4 scale-[0.95] rounded-[1.4rem] border border-white/70 object-cover opacity-90"
           />
         )}
 
@@ -51,7 +51,7 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
             type="button"
             onClick={advance}
             aria-label="Show next photograph"
-            className="focus-ring absolute inset-0 block overflow-hidden rounded-[1.4rem] bg-smoke"
+            className="focus-ring absolute inset-0 block overflow-hidden rounded-[1.4rem] bg-smoke shadow-[0_20px_45px_rgba(23,23,23,0.18)]"
             initial={reduced ? false : { opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1, x: 0, y: 0, rotate: 0 }}
             exit={reduced ? { opacity: 0 } : { x: 240, y: -8, rotate: 7, opacity: 0 }}
