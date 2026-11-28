@@ -26,6 +26,7 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const reduced = useReducedMotion();
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
+  const cardRef = useRef<HTMLButtonElement>(null);
   const busy = useRef(false);
   const timers = useRef<number[]>([]);
 
@@ -52,11 +53,21 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
   const next = count > 1 ? photos[(index + 1) % count] : null;
   const afterNext = count > 2 ? photos[(index + 2) % count] : null;
 
+  function refocusCard() {
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => cardRef.current?.focus());
+    });
+  }
+
   function go(delta: number) {
     if (busy.current || count < 2) return;
+    // The card remounts at the swap, which drops focus. Put it back if the
+    // person was driving with the arrow keys.
+    const keepFocus = document.activeElement === cardRef.current;
 
     if (reduced) {
       setIndex((current) => (current + delta + count) % count);
+      if (keepFocus) refocusCard();
       return;
     }
 
@@ -68,6 +79,7 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
       // photograph can only enter from there.
       setIndex((current) => (current + delta + count) % count);
       setPhase("idle");
+      if (keepFocus) refocusCard();
     }, OUT_MS);
     const release = window.setTimeout(() => {
       busy.current = false;
@@ -123,6 +135,7 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
         )}
 
         <motion.button
+          ref={cardRef}
           key={index}
           type="button"
           initial={reduced ? false : { x: 0, y: 28, scale: 0.94, rotate: 0, opacity: 1 }}
