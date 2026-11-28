@@ -53,6 +53,12 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
   const next = count > 1 ? photos[(index + 1) % count] : null;
   const afterNext = count > 2 ? photos[(index + 2) % count] : null;
 
+  function preloadImage(src: string) {
+    const image = new window.Image();
+    image.src = src;
+    if (typeof image.decode === "function") void image.decode().catch(() => {});
+  }
+
   function refocusCard() {
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => cardRef.current?.focus());
@@ -70,6 +76,13 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
       if (keepFocus) refocusCard();
       return;
     }
+
+    // Decode the card and the two behind it before they are shown, so a
+    // remount never paints an empty frame while a large WebP decodes.
+    const target = (index + delta + count) % count;
+    preloadImage(photos[target].src);
+    preloadImage(photos[(target + 1) % count].thumb);
+    preloadImage(photos[(target + 2) % count].thumb);
 
     busy.current = true;
     setDirection(delta >= 0 ? 1 : -1);
