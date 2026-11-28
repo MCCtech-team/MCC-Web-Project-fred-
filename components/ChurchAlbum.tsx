@@ -31,7 +31,7 @@ export function ChurchAlbum({ photos = albumPhotos, limit = 2 }: { photos?: Albu
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           {items.map((photo) => (
-            <figure key={photo.src} className="group">
+            <figure key={photo.src}>
               <img
                 src={photo.thumb}
                 alt={photo.alt}
@@ -40,12 +40,6 @@ export function ChurchAlbum({ photos = albumPhotos, limit = 2 }: { photos?: Albu
                 loading="lazy"
                 className="aspect-[4/5] w-full rounded-[1.4rem] object-cover"
               />
-              <figcaption className="font-sans-ui mt-3 text-sm leading-6 text-stone">
-                <span className="block text-ink">{photo.caption}</span>
-                <span className="block text-xs uppercase tracking-[0.12em] text-stone/80">
-                  {photo.event} · {photo.date.slice(0, 4)}
-                </span>
-              </figcaption>
             </figure>
           ))}
         </div>

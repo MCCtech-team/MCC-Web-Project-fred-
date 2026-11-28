@@ -93,9 +93,6 @@ export function AlbumGallery({ photos }: { photos: AlbumPhoto[] }) {
                         className="w-full rounded-[1.2rem] object-cover transition-transform duration-200 hover:scale-[1.01]"
                       />
                     </button>
-                    <figcaption className="font-sans-ui mt-2 px-1 text-xs leading-5 text-stone">
-                      {photo.caption}
-                    </figcaption>
                   </figure>
                 );
               })}
@@ -129,12 +126,6 @@ export function AlbumGallery({ photos }: { photos: AlbumPhoto[] }) {
               height={current.height}
               className="max-h-[78vh] w-auto max-w-full rounded-[1rem] object-contain"
             />
-            <figcaption className="font-sans-ui mt-4 text-center text-sm leading-6 text-white/85">
-              {current.caption}
-              <span className="mt-1 block text-xs uppercase tracking-[0.12em] text-white/55">
-                {current.event} · {current.date}
-              </span>
-            </figcaption>
           </figure>
           {photos.length > 1 && (
             <>

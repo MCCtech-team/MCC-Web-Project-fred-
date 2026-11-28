@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function AboutPage() {
   const data = publicSnapshot(await readPublicDb());
-  const { aboutHistory, aboutBeliefs, aboutPastors, serviceTimes, location } = data.settings;
+  const { aboutPastors, serviceTimes, location } = data.settings;
 
   return (
     <PublicShell>
@@ -58,34 +58,9 @@ export default async function AboutPage() {
       </section>
 
       <section className="px-4 py-16 md:px-6 md:py-24">
-        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[minmax(0,40rem)_1fr] lg:gap-16">
-          <div>
-            <p className="font-sans-ui text-xs font-black uppercase tracking-[0.16em] text-cedar">Our story</p>
-            <h2 className="mt-3 text-3xl font-black leading-tight text-ink md:text-4xl">How the church began.</h2>
-            {aboutHistory ? (
-              <p className="mt-6 whitespace-pre-line font-serif text-[1.06rem] leading-8 text-ink/85">{aboutHistory}</p>
-            ) : (
-              <p className="mt-6 font-serif text-lg leading-8 text-stone">
-                The church&rsquo;s history is being prepared for this page. If you have photographs, dates, or stories from
-                the early years, send them to{" "}
-                <a className="font-sans-ui text-base font-semibold text-moss underline" href="mailto:info@mosaiclive.org">
-                  info@mosaiclive.org
-                </a>
-                .
-              </p>
-            )}
-          </div>
-          <figure className="lg:pt-14">
-            <img
-              src="/mcc-activity.jpg"
-              alt="Members of the congregation in a church discussion with microphones"
-              loading="lazy"
-              className="aspect-[4/5] w-full rounded-[1.4rem] object-cover"
-            />
-            <figcaption className="font-sans-ui mt-3 text-xs leading-5 text-stone">
-              A church discussion after a service.
-            </figcaption>
-          </figure>
+        <div className="mx-auto max-w-3xl">
+          <p className="font-sans-ui text-xs font-black uppercase tracking-[0.16em] text-cedar">Our story</p>
+          <h2 className="mt-3 text-3xl font-black leading-tight text-ink md:text-4xl">Write-up is coming soon.</h2>
         </div>
       </section>
 
@@ -93,14 +68,7 @@ export default async function AboutPage() {
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-2 lg:gap-16">
           <div>
             <p className="font-sans-ui text-xs font-black uppercase tracking-[0.16em] text-cedar">What we believe</p>
-            <h2 className="mt-3 text-3xl font-black leading-tight text-ink md:text-4xl">The ground we stand on.</h2>
-            {aboutBeliefs ? (
-              <p className="mt-6 whitespace-pre-line font-serif text-[1.06rem] leading-8 text-ink/85">{aboutBeliefs}</p>
-            ) : (
-              <p className="mt-6 font-serif text-lg leading-8 text-stone">
-                The church&rsquo;s statement of faith will be published here.
-              </p>
-            )}
+            <h2 className="mt-3 text-3xl font-black leading-tight text-ink md:text-4xl">Coming soon.</h2>
           </div>
           <div className="lg:border-l lg:border-moss/15 lg:pl-16">
             <p className="font-sans-ui text-xs font-black uppercase tracking-[0.16em] text-cedar">Who leads the church</p>
