@@ -9,6 +9,13 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 const OUT_MS = 260;
 const IN_MS = 260;
 
+function preloadImage(src: string) {
+  if (typeof window === "undefined") return;
+  const image = new window.Image();
+  image.src = src;
+  if (typeof image.decode === "function") void image.decode().catch(() => {});
+}
+
 type Phase = "idle" | "out" | "return";
 
 /**
@@ -36,6 +43,18 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
     };
   }, []);
 
+  // Warm the next three photographs as soon as a card is in place, so a
+  // swap never has to fetch or decode a large WebP mid-animation.
+  useEffect(() => {
+    if (!photos.length) return;
+    const total = photos.length;
+    for (let step = 1; step <= 3; step += 1) {
+      const photo = photos[(index + step) % total];
+      preloadImage(photo.src);
+      preloadImage(photo.thumb);
+    }
+  }, [index, photos]);
+
   useEffect(() => {
     if (phase === "return") {
       const timer = window.setTimeout(() => {
@@ -52,12 +71,6 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
   const top = photos[index];
   const next = count > 1 ? photos[(index + 1) % count] : null;
   const afterNext = count > 2 ? photos[(index + 2) % count] : null;
-
-  function preloadImage(src: string) {
-    const image = new window.Image();
-    image.src = src;
-    if (typeof image.decode === "function") void image.decode().catch(() => {});
-  }
 
   function refocusCard() {
     window.requestAnimationFrame(() => {
@@ -76,13 +89,6 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
       if (keepFocus) refocusCard();
       return;
     }
-
-    // Decode the card and the two behind it before they are shown, so a
-    // remount never paints an empty frame while a large WebP decodes.
-    const target = (index + delta + count) % count;
-    preloadImage(photos[target].src);
-    preloadImage(photos[(target + 1) % count].thumb);
-    preloadImage(photos[(target + 2) % count].thumb);
 
     busy.current = true;
     setDirection(delta >= 0 ? 1 : -1);
@@ -180,6 +186,7 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
           }}
           onKeyDown={onKeyDown}
           aria-label="Show next photograph. Drag left or right, or use the arrow keys."
+          style={{ backgroundImage: `url(${top.thumb})`, backgroundSize: "cover", backgroundPosition: "top center" }}
           className="focus-ring absolute inset-0 block cursor-grab touch-pan-y overflow-hidden rounded-[1.4rem] bg-smoke shadow-[0_14px_30px_rgba(23,23,23,0.14)] active:cursor-grabbing"
         >
           <img
