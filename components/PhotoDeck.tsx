@@ -20,7 +20,7 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
   const reduced = useReducedMotion();
   const controls = useAnimationControls();
   const animating = useRef(false);
-  const suppressTap = useRef(false);
+  const pointerStart = useRef<{ x: number; y: number } | null>(null);
 
   if (!photos.length) return null;
 
@@ -32,7 +32,6 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
   async function go(delta: number) {
     if (animating.current || count < 2) return;
     animating.current = true;
-    suppressTap.current = true;
 
     if (!reduced) {
       await controls.start({
@@ -51,9 +50,6 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
     }
 
     animating.current = false;
-    window.setTimeout(() => {
-      suppressTap.current = false;
-    }, 60);
   }
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -94,26 +90,23 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
           dragConstraints={{ left: 0, right: 0 }}
           dragElastic={0.6}
           dragSnapToOrigin={false}
+          onPointerDown={(event) => {
+            pointerStart.current = { x: event.clientX, y: event.clientY };
+          }}
           onDragEnd={(_, info) => {
-            if (info.offset.x < -80) {
-              suppressTap.current = true;
+            if (info.offset.x < -70) {
               void go(1);
-            } else if (info.offset.x > 80) {
-              suppressTap.current = true;
+            } else if (info.offset.x > 70) {
               void go(-1);
             } else {
-              suppressTap.current = true;
               void controls.start({ x: 0, transition: { type: "spring", stiffness: 340, damping: 32 } });
-              window.setTimeout(() => {
-                suppressTap.current = false;
-              }, 260);
             }
           }}
-          onClick={() => {
-            if (suppressTap.current) {
-              suppressTap.current = false;
-              return;
-            }
+          onClick={(event) => {
+            // A pointer that travelled is a drag, not a tap. Keyboard clicks
+            // report detail 0 and are never suppressed.
+            const start = pointerStart.current;
+            if (event.detail > 0 && start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 6) return;
             void go(1);
           }}
           onKeyDown={onKeyDown}
