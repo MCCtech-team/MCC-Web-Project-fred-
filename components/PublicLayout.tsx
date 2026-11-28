@@ -166,7 +166,7 @@ export function PublicFooter({ text }: { text?: string }) {
               read on the page was a description of admin tooling. */}
           <p className="font-sans-ui mt-5 text-lg font-bold text-white">{CHURCH_FULL_NAME}</p>
           <p className="font-sans-ui mt-2 max-w-md leading-7 text-white/66">
-            A church family in Changchun. Come as you are &mdash; there is a place for you here.
+            A church family in Changchun. Come as you are. There is a place for you here.
           </p>
           <ChurchSocials className="mt-5" />
         </div>
