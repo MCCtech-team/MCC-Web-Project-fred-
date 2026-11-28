@@ -1,20 +1,26 @@
 "use client";
 
-import { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useRef, useState, type KeyboardEvent } from "react";
+import { motion, useAnimationControls, useReducedMotion } from "framer-motion";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { AlbumPhoto } from "@/lib/album";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 /**
  * One photograph at a time, with the next two waiting behind it.
  *
- * Tapping the top card sends it to the back and brings the next one up. The
- * same swap is available from a real button, so a keyboard or switch user is
- * not asked to drag anything. With two photographs it alternates; with the
- * full album it cycles every picture.
+ * The deck moves both ways: drag left or press next, drag right or press
+ * previous. Arrow keys do the same when the card or a control has focus, so a
+ * keyboard user never needs a pointer, and a tap still advances one card.
+ * With fifty photographs it wraps at both ends.
  */
 export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
   const [index, setIndex] = useState(0);
   const reduced = useReducedMotion();
+  const controls = useAnimationControls();
+  const animating = useRef(false);
+  const suppressTap = useRef(false);
 
   if (!photos.length) return null;
 
@@ -22,8 +28,44 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
   const top = photos[index];
   const next = count > 1 ? photos[(index + 1) % count] : null;
   const afterNext = count > 2 ? photos[(index + 2) % count] : null;
-  const advance = () => setIndex((current) => (current + 1) % count);
-  const duration = reduced ? 0 : 0.42;
+
+  async function go(delta: number) {
+    if (animating.current || count < 2) return;
+    animating.current = true;
+    suppressTap.current = true;
+
+    if (!reduced) {
+      await controls.start({
+        x: delta > 0 ? -300 : 300,
+        rotate: delta > 0 ? -8 : 8,
+        opacity: 0,
+        transition: { duration: 0.24, ease: EASE }
+      });
+    }
+
+    setIndex((current) => (current + delta + count) % count);
+
+    if (!reduced) {
+      controls.set({ x: delta > 0 ? 150 : -150, rotate: 0, opacity: 0 });
+      await controls.start({ x: 0, opacity: 1, transition: { duration: 0.24, ease: EASE } });
+    }
+
+    animating.current = false;
+    window.setTimeout(() => {
+      suppressTap.current = false;
+    }, 60);
+  }
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      void go(-1);
+    }
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      void go(1);
+    }
+  };
 
   return (
     <div className="mx-auto w-full max-w-[26rem]">
@@ -45,37 +87,75 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
           />
         )}
 
-        <AnimatePresence initial={false}>
-          <motion.button
-            key={top.src}
-            type="button"
-            onClick={advance}
-            aria-label="Show next photograph"
-            className="focus-ring absolute inset-0 block overflow-hidden rounded-[1.4rem] bg-smoke shadow-[0_14px_30px_rgba(23,23,23,0.14)]"
-            initial={reduced ? false : { opacity: 0, scale: 0.97 }}
-            animate={{ opacity: 1, scale: 1, x: 0, y: 0, rotate: 0 }}
-            exit={reduced ? { opacity: 0 } : { x: 240, y: -8, rotate: 7, opacity: 0 }}
-            transition={{ duration, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <img src={top.src} alt={top.alt} width={top.width} height={top.height} className="h-full w-full object-cover" />
-          </motion.button>
-        </AnimatePresence>
+        <motion.button
+          type="button"
+          animate={controls}
+          drag={count > 1 ? "x" : false}
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={0.6}
+          dragSnapToOrigin={false}
+          onDragEnd={(_, info) => {
+            if (info.offset.x < -80) {
+              suppressTap.current = true;
+              void go(1);
+            } else if (info.offset.x > 80) {
+              suppressTap.current = true;
+              void go(-1);
+            } else {
+              suppressTap.current = true;
+              void controls.start({ x: 0, transition: { type: "spring", stiffness: 340, damping: 32 } });
+              window.setTimeout(() => {
+                suppressTap.current = false;
+              }, 260);
+            }
+          }}
+          onClick={() => {
+            if (suppressTap.current) {
+              suppressTap.current = false;
+              return;
+            }
+            void go(1);
+          }}
+          onKeyDown={onKeyDown}
+          aria-label="Show next photograph. Drag left or right, or use the arrow keys."
+          className="focus-ring absolute inset-0 block cursor-grab touch-pan-y overflow-hidden rounded-[1.4rem] bg-smoke shadow-[0_14px_30px_rgba(23,23,23,0.14)] active:cursor-grabbing"
+        >
+          <img
+            src={top.src}
+            alt={top.alt}
+            width={top.width}
+            height={top.height}
+            draggable={false}
+            className="pointer-events-none h-full w-full select-none object-cover"
+          />
+        </motion.button>
       </div>
 
-      <div className="mt-12 flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-12 flex items-center justify-between gap-3">
         <button
           type="button"
-          onClick={advance}
-          className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full border border-moss/20 px-5 font-sans-ui text-sm font-bold text-moss transition-colors duration-200 hover:bg-moss hover:text-white"
+          onClick={() => void go(-1)}
+          onKeyDown={onKeyDown}
+          aria-label="Previous photograph"
+          className="focus-ring grid h-11 w-11 place-items-center rounded-full border border-moss/20 text-moss transition-colors duration-200 hover:bg-moss hover:text-white"
         >
-          Next photograph
+          <ChevronLeft size={20} aria-hidden="true" />
         </button>
         <p aria-live="polite" className="font-sans-ui text-xs uppercase tracking-[0.12em] text-stone">
           Photograph {index + 1} of {count}
         </p>
+        <button
+          type="button"
+          onClick={() => void go(1)}
+          onKeyDown={onKeyDown}
+          aria-label="Next photograph"
+          className="focus-ring grid h-11 w-11 place-items-center rounded-full border border-moss/20 text-moss transition-colors duration-200 hover:bg-moss hover:text-white"
+        >
+          <ChevronRight size={20} aria-hidden="true" />
+        </button>
       </div>
 
-      <p className="font-sans-ui mt-3 text-sm leading-6 text-stone">Tap the photograph for the next one.</p>
+      <p className="font-sans-ui mt-3 text-center text-sm leading-6 text-stone">Drag left or right, or use the arrows.</p>
     </div>
   );
 }
