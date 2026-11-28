@@ -8,12 +8,20 @@ import type { AlbumPhoto } from "@/lib/album";
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 const variants = {
-  enter: (direction: number) => ({ x: direction > 0 ? 160 : -160, opacity: 0, scale: 0.97 }),
-  center: { x: 0, opacity: 1, scale: 1, rotate: 0 },
+  // The next card is already visible in the stack. It rises from that
+  // position instead of fading in over the card that is leaving, so two
+  // photographs are never blended in the same place.
+  enter: { y: 28, scale: 0.94, opacity: 1 },
+  center: { x: 0, y: 0, scale: 1, opacity: 1, rotate: 0 },
   exit: (direction: number) => ({
-    x: direction > 0 ? -320 : 320,
+    x: direction > 0 ? -340 : 340,
     rotate: direction > 0 ? -8 : 8,
-    opacity: 0
+    opacity: 0,
+    transition: {
+      duration: 0.36,
+      ease: EASE,
+      opacity: { delay: 0.2, duration: 0.16 }
+    }
   })
 };
 
