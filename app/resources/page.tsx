@@ -1,6 +1,7 @@
 import { ExternalLink, FileText } from "lucide-react";
 import { ContentCard, PageHero, PublicShell } from "@/components/PublicLayout";
 import { publicSnapshot, readPublicDb } from "@/lib/store";
+import { ComingSoon } from "@/components/ComingSoon";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,7 @@ export default async function ResourcesPage() {
               <p className="font-sans-ui mt-3 leading-7 text-stone">{resource.description}</p>
               {(resource.fileUrl || resource.url) && <a className="mt-5 inline-flex items-center gap-2 font-sans-ui font-bold text-cedar" href={resource.fileUrl || resource.url}>Open resource <ExternalLink size={15} /></a>}
             </ContentCard>
-          )) : <ContentCard><p className="font-sans-ui text-stone">Nothing here just yet &mdash; new material is added as the church shares it.</p></ContentCard>}
+          )) : <ComingSoon title="Study resources" text="Notes, readings and study material will appear here as the church shares them." />}
         </div>
       </section>
     </PublicShell>

@@ -15,9 +15,9 @@ export default async function DepartmentsPage() {
             <ContentCard key={department.id}>
               {department.imageUrl ? <img src={department.imageUrl} alt="" className="mb-5 aspect-video w-full rounded-2xl object-cover" /> : <div className="mb-5 grid aspect-video place-items-center rounded-2xl bg-charcoal text-brass"><Users size={32} /></div>}
               <h2 className="text-3xl font-black">{department.name}</h2>
-              <p className="font-sans-ui mt-2 text-sm font-bold text-cedar">{department.leader}</p>
+              <p className="font-sans-ui mt-2 text-sm font-bold text-cedar">{/pending/i.test(department.leader) ? "Leader: Coming soon" : department.leader}</p>
               <p className="font-sans-ui mt-4 leading-7 text-stone">{department.purpose}</p>
-              <p className="font-sans-ui mt-5 inline-flex items-center gap-2 text-sm font-bold text-ink/70"><HeartHandshake size={16} /> {department.meetingSchedule || "Schedule pending"}</p>
+              <p className="font-sans-ui mt-5 inline-flex items-center gap-2 text-sm font-bold text-ink/70"><HeartHandshake size={16} /> {department.meetingSchedule && !/pending/i.test(department.meetingSchedule) ? department.meetingSchedule : "Schedule: Coming soon"}</p>
             </ContentCard>
           ))}
         </div>

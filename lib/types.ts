@@ -504,6 +504,10 @@ export type Settings = {
   locationAddressZh?: string;
   mission: string;
   vision: string;
+  /** About page copy. Empty means the page shows a "Coming soon" card. */
+  aboutHistory?: string;
+  aboutBeliefs?: string;
+  aboutPastors?: string;
   telegramChannel: string;
   whatsappGroup: string;
   homepageFirstTimerFormId?: string;

@@ -65,7 +65,6 @@ export function PublicMemberProfileForm() {
           <option value="">Gender</option>
           <option value="female">Female</option>
           <option value="male">Male</option>
-          <option value="prefer_not_to_say">Prefer not to answer</option>
         </select>
       </div>
       <div className="grid gap-3 md:grid-cols-2">

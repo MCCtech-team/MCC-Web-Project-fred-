@@ -1,6 +1,7 @@
 import { CalendarDays, Clock, MapPin } from "lucide-react";
 import { ContentCard, PageHero, PublicShell } from "@/components/PublicLayout";
 import { publicSnapshot, readPublicDb } from "@/lib/store";
+import { ComingSoon } from "@/components/ComingSoon";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +11,7 @@ export default async function EventsPage() {
   const rhythms = [
     { title: "Sunday Bible Study", date: "Weekly Sunday", time: "11:30 AM", location: data.settings.location },
     { title: "Sunday Service", date: "Weekly Sunday", time: "12:00 PM", location: data.settings.location },
-    { title: "Saturday Morning Glory", date: "Weekly Saturday", time: "7:30 AM", location: data.settings.location }
+    { title: "Saturday Morning Glory", date: "Weekly Saturday", time: "8:00 AM", location: data.settings.location }
   ];
   return (
     <PublicShell>
@@ -47,7 +48,7 @@ export default async function EventsPage() {
               </div>
             </ContentCard>
           )) : (
-            <ContentCard><p className="font-sans-ui text-stone">No public events have been published yet.</p></ContentCard>
+            <ComingSoon title="Upcoming events" text="Special services and church-wide dates will appear here as they are confirmed." />
           )}
         </div>
       </section>

@@ -355,10 +355,17 @@ function rowToMessageTemplate(row: Record<string, unknown>): MessageTemplate {
 }
 
 function rowToBibleReading(row: Record<string, unknown>): BibleReading {
+  // The deployed table has no `day` column, so `row.day` is always undefined
+  // and every card used to render "Day 1". The title carries the day in the
+  // church's existing rows ("Day 1", "Day 2"), so read it from there until the
+  // column is added.
+  const title = String(row.title || "");
+  const fromTitle = Number((/day\s*(\d+)/i.exec(title) || [])[1] || 0);
+  const day = Number(row.day || row.day_number || fromTitle || 1);
   return {
     id: String(row.id),
-    title: String(row.title || `Day ${row.day || 1}`),
-    day: Number(row.day || 1),
+    title: title || `Day ${day}`,
+    day,
     date: String(row.date || row.created_at || ""),
     readings: String(row.reading || row.readings || ""),
     reflection: String(row.reflection || row.theme || ""),

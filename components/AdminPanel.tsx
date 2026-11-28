@@ -646,6 +646,9 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
             <TextArea name="locationAddressZh" label="Full address (中文) — the version that resolves in local map apps. Verify the street characters." defaultValue={db.settings.locationAddressZh || ""} />
             <TextArea name="mission" label="Mission" defaultValue={db.settings.mission} />
             <TextArea name="vision" label="Vision" defaultValue={db.settings.vision} />
+            <TextArea name="aboutHistory" label="About page: our story" defaultValue={db.settings.aboutHistory || ""} />
+            <TextArea name="aboutBeliefs" label="About page: what we believe" defaultValue={db.settings.aboutBeliefs || ""} />
+            <TextArea name="aboutPastors" label="About page: pastors and leadership" defaultValue={db.settings.aboutPastors || ""} />
             <Field name="telegramChannel" label="Telegram channel" defaultValue={db.settings.telegramChannel} />
             <Field name="whatsappGroup" label="WhatsApp group" defaultValue={db.settings.whatsappGroup} />
             {/* What each offering QR encodes, so the code can be tapped as well

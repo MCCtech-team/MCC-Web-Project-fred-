@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 
 const menuItems = [
   { label: "Home", href: "/", detail: "Return to the cinematic welcome." },
+  { label: "About", href: "/about", detail: "Our story, what we believe, and who leads us." },
   { label: "Events", href: "/events", detail: "Services, prayer, meetings, and church calendar." },
   { label: "Departments", href: "/departments", detail: "Choir, media, welfare, and ministry teams." },
   { label: "Bible Plan", href: "/bible-plan", detail: "Daily readings, affirmation, and action rhythm." },
@@ -15,7 +16,7 @@ const menuItems = [
   { label: "Visit", href: "/visit", detail: "Service times, location, and visitor follow-up." }
 ];
 
-const navPreview = menuItems.slice(0, 7);
+const navPreview = menuItems;
 
 export function HeroBackdrop() {
   const prefersReducedMotion = useReducedMotion();

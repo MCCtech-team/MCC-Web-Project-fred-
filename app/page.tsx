@@ -15,7 +15,7 @@ import { MapLink } from "@/components/MapLink";
 import { CHURCH_FULL_NAME, CHURCH_NAME, CHURCH_SHORT_NAME } from "@/lib/churchLinks";
 import { CopyField } from "@/components/CopyField";
 import { paymentAction, paymentMethodLabel } from "@/lib/paymentLinks";
-import { HeroBackdrop, HeroMenu } from "@/components/HeroExperience";
+import { HeroBackdrop, HeroMenu, HeroQuickActions } from "@/components/HeroExperience";
 import { GeneratedQrCode } from "@/components/GeneratedQrCode";
 import { StatusBadge } from "@/components/StatusBadge";
 import { LiftCard, Reveal } from "@/components/MotionPrimitives";
@@ -106,10 +106,15 @@ export default async function HomePage() {
             <p className="font-sans-ui text-legible mt-4 max-w-xl text-lg leading-7 text-white md:mt-6 md:text-2xl md:leading-[1.35]">
               {heroSection?.body || "A TRAINING GROUND FOR CHRISTIAN LEADERS"}
             </p>
-            {/* The AI bar and the three quick-action buttons used to sit here.
-                They now live in the floating Q&A launcher at the bottom-left of
-                every page, so the hero is the church's welcome and nothing
-                else. */}
+            {/* The church asked for the two visitor routes to be reachable
+                from the opening screen, not only from the menu. */}
+            <HeroQuickActions
+              actions={[
+                { label: "Plan Your Visit", href: "/visit", icon: "visit" },
+                { label: "I'm New Here", href: "/first-timer", icon: "ministry" },
+                { label: "Ask for prayer", href: "/visit", icon: "prayer" }
+              ]}
+            />
           </Reveal>
 
           <div className="h-2 w-full md:h-10" aria-hidden="true" />
@@ -391,6 +396,7 @@ export default async function HomePage() {
             <h3 className="text-xs font-black uppercase tracking-[0.18em] text-white/55">Church links</h3>
             {/* min-h-11: these were 24px tall, under the 44px a thumb needs. */}
             <div className="mt-3 grid grid-cols-2 text-white/70 md:grid-cols-1">
+              <a href="/about" className="focus-ring flex min-h-11 items-center transition-colors duration-200 hover:text-white">About</a>
               <a href="/events" className="focus-ring flex min-h-11 items-center transition-colors duration-200 hover:text-white">Events</a>
               <a href="/departments" className="focus-ring flex min-h-11 items-center transition-colors duration-200 hover:text-white">Departments</a>
               <a href="/bible-plan" className="focus-ring flex min-h-11 items-center transition-colors duration-200 hover:text-white">Bible Plan</a>

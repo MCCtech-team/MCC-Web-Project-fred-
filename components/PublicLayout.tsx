@@ -1,12 +1,15 @@
 import type { ReactNode } from "react";
+import { ArrowLeft } from "lucide-react";
 import { ScrollHeader } from "./ScrollHeader";
 import { FloatingChat } from "./FloatingChat";
 import { ChurchSocials } from "./ChurchSocials";
 import { CHURCH_FULL_NAME, CHURCH_NAME } from "@/lib/churchLinks";
 import { BackButton } from "./BackButton";
+import { CookieSettings } from "./CookieSettings";
 
 const navLinks = [
   ["Home", "/"],
+  ["About", "/about"],
   ["Events", "/events"],
   ["Departments", "/departments"],
   ["Bible Plan", "/bible-plan"],
@@ -100,6 +103,17 @@ export function PageHero({ eyebrow, title, text }: { eyebrow: string; title: str
       />
       <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-white/10 to-transparent" aria-hidden="true" />
       <div className="relative z-10 mx-auto max-w-7xl">
+        {/* Every public page except the homepage renders this hero, so this is
+            the one place a "Back to Home" control reaches all of them at once.
+            A plain anchor: the destination is fixed and the server renders it,
+            so no client JavaScript is needed to leave a sub page. */}
+        <a
+          href="/"
+          className="focus-ring mb-6 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 font-sans-ui text-sm font-semibold text-white transition-[background-color,border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-white/50 hover:bg-white/20 active:scale-[0.97]"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Back to Home
+        </a>
         {/* Says what this place is, on every page, above the page's own label. */}
         <p className="font-sans-ui text-xs font-black uppercase tracking-[0.24em] text-white/70 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
           {CHURCH_NAME}
@@ -176,6 +190,7 @@ export function PublicFooter({ text }: { text?: string }) {
             <a className="focus-ring inline-flex min-h-11 items-center font-semibold text-white/80 transition-colors duration-200 hover:text-white" href="/accessibility">
               Accessibility
             </a>
+            <CookieSettings />
           </div>
         </div>
       </div>
