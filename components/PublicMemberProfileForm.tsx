@@ -62,9 +62,9 @@ export function PublicMemberProfileForm() {
         <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="whatsapp" type="tel" inputMode="tel" placeholder="WhatsApp number" aria-label="WhatsApp number" />
         <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="email" type="email" placeholder="Email" aria-label="Email" autoComplete="email" />
         <select className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="gender" aria-label="Gender" defaultValue="">
-          <option value="">Gender</option>
-          <option value="female">Female</option>
+          <option value="" disabled>Select gender</option>
           <option value="male">Male</option>
+          <option value="female">Female</option>
         </select>
       </div>
       <div className="grid gap-3 md:grid-cols-2">

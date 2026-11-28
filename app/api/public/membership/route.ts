@@ -11,7 +11,9 @@ const MemberProfileSchema = z.object({
   phone: z.string().max(50).optional(),
   whatsapp: z.string().max(50).optional(),
   email: z.string().trim().email().max(254).optional().or(z.literal("")),
-  gender: z.string().max(40).optional(),
+  // The church asked for these two and nothing else. Enforced here as well as
+  // in the form, so a crafted request cannot store another value.
+  gender: z.enum(["male", "female"]).optional().or(z.literal("")),
   address: z.string().max(240).optional(),
   departmentInterest: z.string().max(120).optional(),
   growthGroupInterest: z.string().max(120).optional(),
