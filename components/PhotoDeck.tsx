@@ -6,10 +6,10 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { AlbumPhoto } from "@/lib/album";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-const OUT_MS = 240;
-const IN_MS = 240;
+const OUT_MS = 260;
+const IN_MS = 260;
 
-type Phase = "idle" | "out" | "in" | "settle" | "return";
+type Phase = "idle" | "out" | "return";
 
 /**
  * One photograph at a time, with the next two waiting behind it.
@@ -36,17 +36,6 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
   }, []);
 
   useEffect(() => {
-    if (phase === "in") {
-      const frame = window.requestAnimationFrame(() => setPhase("settle"));
-      return () => window.cancelAnimationFrame(frame);
-    }
-    if (phase === "settle") {
-      const timer = window.setTimeout(() => {
-        setPhase("idle");
-        busy.current = false;
-      }, IN_MS);
-      return () => window.clearTimeout(timer);
-    }
     if (phase === "return") {
       const timer = window.setTimeout(() => {
         setPhase("idle");
@@ -74,11 +63,16 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
     busy.current = true;
     setDirection(delta >= 0 ? 1 : -1);
     setPhase("out");
-    const timer = window.setTimeout(() => {
+    const swap = window.setTimeout(() => {
+      // Changing the key remounts the card at the stack position, so the new
+      // photograph can only enter from there.
       setIndex((current) => (current + delta + count) % count);
-      setPhase("in");
+      setPhase("idle");
     }, OUT_MS);
-    timers.current.push(timer);
+    const release = window.setTimeout(() => {
+      busy.current = false;
+    }, OUT_MS + IN_MS);
+    timers.current.push(swap, release);
   }
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -95,9 +89,7 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
   const animate =
     phase === "out"
       ? { x: direction > 0 ? -340 : 340, y: 0, scale: 1, rotate: direction > 0 ? -8 : 8, opacity: 0 }
-      : phase === "in"
-        ? { x: 0, y: 28, scale: 0.94, rotate: 0, opacity: 1 }
-        : { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 };
+      : { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 };
 
   const transition =
     phase === "out"
@@ -106,11 +98,9 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
           ease: EASE,
           opacity: { delay: reduced ? 0 : 0.12, duration: reduced ? 0 : 0.12 }
         }
-      : phase === "in"
-        ? { duration: 0 }
-        : phase === "return"
-          ? { duration: reduced ? 0 : 0.3, ease: EASE }
-          : { duration: reduced ? 0 : 0.24, ease: EASE };
+      : phase === "return"
+        ? { duration: reduced ? 0 : 0.3, ease: EASE }
+        : { duration: reduced ? 0 : 0.24, ease: EASE };
 
   return (
     <div className="mx-auto w-full max-w-[26rem]">
@@ -133,7 +123,9 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
         )}
 
         <motion.button
+          key={index}
           type="button"
+          initial={reduced ? false : { x: 0, y: 28, scale: 0.94, rotate: 0, opacity: 1 }}
           animate={animate}
           transition={transition}
           drag={count > 1 ? "x" : false}
