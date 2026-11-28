@@ -62,7 +62,15 @@ export function AlbumGallery({ photos }: { photos: AlbumPhoto[] }) {
                 {group.photos.length} {group.photos.length === 1 ? "photograph" : "photographs"}
               </p>
             </div>
-            <div className="mt-5 columns-2 gap-4 md:columns-3">
+            <div
+              className={
+                group.photos.length === 1
+                  ? "mt-5 grid max-w-2xl gap-4"
+                  : group.photos.length === 2
+                    ? "mt-5 grid gap-4 sm:grid-cols-2"
+                    : "mt-5 columns-2 gap-4 md:columns-3"
+              }
+            >
               {group.photos.map((photo) => {
                 const index = photos.indexOf(photo);
                 return (
