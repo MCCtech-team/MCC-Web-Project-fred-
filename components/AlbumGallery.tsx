@@ -82,7 +82,6 @@ export function AlbumGallery({ photos }: { photos: AlbumPhoto[] }) {
                         setOpenAt(index);
                       }}
                       className="focus-ring block w-full rounded-[1.2rem]"
-                      aria-label={`Open photograph: ${photo.caption}`}
                     >
                       <img
                         src={photo.thumb}
