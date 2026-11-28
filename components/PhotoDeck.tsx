@@ -11,12 +11,13 @@ const variants = {
   // The next card is already visible in the stack. It rises from that
   // position instead of fading in over the card that is leaving, so two
   // photographs are never blended in the same place.
-  enter: { y: 28, scale: 0.94, opacity: 1 },
-  center: { x: 0, y: 0, scale: 1, opacity: 1, rotate: 0 },
+  enter: { y: 28, scale: 0.94, opacity: 1, zIndex: 1 },
+  center: { x: 0, y: 0, scale: 1, opacity: 1, rotate: 0, zIndex: 2 },
   exit: (direction: number) => ({
     x: direction > 0 ? -340 : 340,
     rotate: direction > 0 ? -8 : 8,
     opacity: 0,
+    zIndex: 3,
     transition: {
       duration: 0.36,
       ease: EASE,
