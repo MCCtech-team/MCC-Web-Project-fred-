@@ -1,11 +1,21 @@
 "use client";
 
 import { useRef, useState, type KeyboardEvent } from "react";
-import { motion, useAnimationControls, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { AlbumPhoto } from "@/lib/album";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+
+const variants = {
+  enter: (direction: number) => ({ x: direction > 0 ? 160 : -160, opacity: 0, scale: 0.97 }),
+  center: { x: 0, opacity: 1, scale: 1, rotate: 0 },
+  exit: (direction: number) => ({
+    x: direction > 0 ? -320 : 320,
+    rotate: direction > 0 ? -8 : 8,
+    opacity: 0
+  })
+};
 
 /**
  * One photograph at a time, with the next two waiting behind it.
@@ -17,9 +27,8 @@ const EASE = [0.22, 1, 0.36, 1] as const;
  */
 export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
   const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
   const reduced = useReducedMotion();
-  const controls = useAnimationControls();
-  const animating = useRef(false);
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
 
   if (!photos.length) return null;
@@ -29,37 +38,20 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
   const next = count > 1 ? photos[(index + 1) % count] : null;
   const afterNext = count > 2 ? photos[(index + 2) % count] : null;
 
-  async function go(delta: number) {
-    if (animating.current || count < 2) return;
-    animating.current = true;
-
-    if (!reduced) {
-      await controls.start({
-        x: delta > 0 ? -300 : 300,
-        rotate: delta > 0 ? -8 : 8,
-        opacity: 0,
-        transition: { duration: 0.24, ease: EASE }
-      });
-    }
-
+  function go(delta: number) {
+    if (count < 2) return;
+    setDirection(delta >= 0 ? 1 : -1);
     setIndex((current) => (current + delta + count) % count);
-
-    if (!reduced) {
-      controls.set({ x: delta > 0 ? 150 : -150, rotate: 0, opacity: 0 });
-      await controls.start({ x: 0, opacity: 1, transition: { duration: 0.24, ease: EASE } });
-    }
-
-    animating.current = false;
   }
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === "ArrowLeft") {
       event.preventDefault();
-      void go(-1);
+      go(-1);
     }
     if (event.key === "ArrowRight") {
       event.preventDefault();
-      void go(1);
+      go(1);
     }
   };
 
@@ -83,51 +75,54 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
           />
         )}
 
-        <motion.button
-          type="button"
-          animate={controls}
-          drag={count > 1 ? "x" : false}
-          dragConstraints={{ left: 0, right: 0 }}
-          dragElastic={0.6}
-          dragSnapToOrigin={false}
-          onPointerDown={(event) => {
-            pointerStart.current = { x: event.clientX, y: event.clientY };
-          }}
-          onDragEnd={(_, info) => {
-            if (info.offset.x < -70) {
-              void go(1);
-            } else if (info.offset.x > 70) {
-              void go(-1);
-            } else {
-              void controls.start({ x: 0, transition: { type: "spring", stiffness: 340, damping: 32 } });
-            }
-          }}
-          onClick={(event) => {
-            // A pointer that travelled is a drag, not a tap. Keyboard clicks
-            // report detail 0 and are never suppressed.
-            const start = pointerStart.current;
-            if (event.detail > 0 && start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 6) return;
-            void go(1);
-          }}
-          onKeyDown={onKeyDown}
-          aria-label="Show next photograph. Drag left or right, or use the arrow keys."
-          className="focus-ring absolute inset-0 block cursor-grab touch-pan-y overflow-hidden rounded-[1.4rem] bg-smoke shadow-[0_14px_30px_rgba(23,23,23,0.14)] active:cursor-grabbing"
-        >
-          <img
-            src={top.src}
-            alt={top.alt}
-            width={top.width}
-            height={top.height}
-            draggable={false}
-            className="pointer-events-none h-full w-full select-none object-cover"
-          />
-        </motion.button>
+        <AnimatePresence initial={false} custom={direction}>
+          <motion.button
+            key={top.src}
+            type="button"
+            custom={direction}
+            variants={reduced ? undefined : variants}
+            initial={reduced ? false : "enter"}
+            animate={reduced ? { opacity: 1 } : "center"}
+            exit={reduced ? { opacity: 0 } : "exit"}
+            transition={{ duration: reduced ? 0 : 0.34, ease: EASE }}
+            drag={count > 1 ? "x" : false}
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.6}
+            dragSnapToOrigin
+            onPointerDown={(event) => {
+              pointerStart.current = { x: event.clientX, y: event.clientY };
+            }}
+            onDragEnd={(_, info) => {
+              if (info.offset.x < -70) go(1);
+              else if (info.offset.x > 70) go(-1);
+            }}
+            onClick={(event) => {
+              // A pointer that travelled is a drag, not a tap. Keyboard clicks
+              // report detail 0 and are never suppressed.
+              const start = pointerStart.current;
+              if (event.detail > 0 && start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 6) return;
+              go(1);
+            }}
+            onKeyDown={onKeyDown}
+            aria-label="Show next photograph. Drag left or right, or use the arrow keys."
+            className="focus-ring absolute inset-0 block cursor-grab touch-pan-y overflow-hidden rounded-[1.4rem] bg-smoke shadow-[0_14px_30px_rgba(23,23,23,0.14)] active:cursor-grabbing"
+          >
+            <img
+              src={top.src}
+              alt={top.alt}
+              width={top.width}
+              height={top.height}
+              draggable={false}
+              className="pointer-events-none h-full w-full select-none object-cover"
+            />
+          </motion.button>
+        </AnimatePresence>
       </div>
 
       <div className="mt-12 flex items-center justify-between gap-3">
         <button
           type="button"
-          onClick={() => void go(-1)}
+          onClick={() => go(-1)}
           onKeyDown={onKeyDown}
           aria-label="Previous photograph"
           className="focus-ring grid h-11 w-11 place-items-center rounded-full border border-moss/20 text-moss transition-colors duration-200 hover:bg-moss hover:text-white"
@@ -139,7 +134,7 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
         </p>
         <button
           type="button"
-          onClick={() => void go(1)}
+          onClick={() => go(1)}
           onKeyDown={onKeyDown}
           aria-label="Next photograph"
           className="focus-ring grid h-11 w-11 place-items-center rounded-full border border-moss/20 text-moss transition-colors duration-200 hover:bg-moss hover:text-white"
