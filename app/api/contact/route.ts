@@ -39,12 +39,26 @@ export async function POST(request: Request) {
   // Stored and marked, never discarded, and never allowed to send mail.
   const flagged = looksAutomated(body.data);
 
+  const { website: _website, mosaic_check: _trap, ...inquiry } = body.data;
+  void _website;
+  void _trap;
+
+  // Only the write can turn this into a failure. Once the row exists, the
+  // person is told the truth even if the notification cannot be scheduled, and
+  // that is exactly the fault that used to return 503 after saving.
+  let saved: Awaited<ReturnType<typeof createVisitorInquiry>>;
   try {
-    const { website: _website, mosaic_check: _trap, ...inquiry } = body.data;
-    void _website;
-    void _trap;
-    const saved = await createVisitorInquiry({ ...inquiry, flagged });
-    if (!flagged) {
+    saved = await createVisitorInquiry({ ...inquiry, flagged });
+  } catch (error) {
+    console.error("[contact] save failed:", error);
+    return NextResponse.json(
+      { ok: false, persistence: "failed", error: "Your message could not be saved. Please try again or contact the church office." },
+      { status: 503 }
+    );
+  }
+
+  if (!flagged) {
+    try {
       after(() =>
         sendSubmissionEmails({
           kind: "visit",
@@ -57,13 +71,10 @@ export async function POST(request: Request) {
           submittedAt: saved.createdAt
         })
       );
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      console.error("[notify-failed] contact:", detail);
     }
-  } catch (error) {
-    console.error("[contact] save failed:", error);
-    return NextResponse.json(
-      { ok: false, persistence: "failed", error: "Your message could not be saved. Please try again or contact the church office." },
-      { status: 503 }
-    );
   }
 
   return NextResponse.json({

@@ -42,15 +42,28 @@ export async function POST(request: Request) {
   // Stored and marked, never discarded. See the membership route for why.
   const flagged = looksAutomated(body.data);
 
+  const { website: _website, mosaic_check: _trap, ...submission } = body.data;
+  void _website;
+  void _trap;
+
+  // Only the write can turn this into a failure. See the contact route for the
+  // false 503 that a notification fault used to cause after a successful save.
+  let saved: Awaited<ReturnType<typeof createFirstTimerSubmission>>;
   try {
-    const { website: _website, mosaic_check: _trap, ...submission } = body.data;
-    void _website;
-    void _trap;
     // The response deliberately does not echo the saved row. The person typed
     // it, so it is not a leak to them, but returning PII in a response body is
     // needless exposure to logs and intermediaries.
-    const saved = await createFirstTimerSubmission({ ...submission, flagged });
-    if (!flagged) {
+    saved = await createFirstTimerSubmission({ ...submission, flagged });
+  } catch (error) {
+    console.error("[first-timer] save failed:", error);
+    return NextResponse.json(
+      { ok: false, error: "Your details could not be saved. Please try again or contact the church office." },
+      { status: 503 }
+    );
+  }
+
+  if (!flagged) {
+    try {
       after(() =>
         sendSubmissionEmails({
           kind: "first_timer",
@@ -63,16 +76,14 @@ export async function POST(request: Request) {
           submittedAt: saved.createdAt
         })
       );
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      console.error("[notify-failed] first-timer:", detail);
     }
-    return NextResponse.json({
-      ok: true,
-      message: "Thank you. Your details have been sent to the MCC follow-up team."
-    });
-  } catch (error) {
-    console.error("[first-timer] save failed:", error);
-    return NextResponse.json(
-      { ok: false, error: "Your details could not be saved. Please try again or contact the church office." },
-      { status: 503 }
-    );
   }
+
+  return NextResponse.json({
+    ok: true,
+    message: "Thank you. Your details have been sent to the MCC follow-up team."
+  });
 }

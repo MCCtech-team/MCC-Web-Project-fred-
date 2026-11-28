@@ -62,14 +62,27 @@ export async function POST(request: Request) {
   // had been saved. It is stored, marked for review, and never triggers mail.
   const flagged = looksAutomated(body.data);
 
+  const { website: _website, mosaic_check: _trap, ...submission } = body.data;
+  void _website;
+  void _trap;
+
+  // Only the write can turn this into a failure. See the contact route for the
+  // false 503 that a notification fault used to cause after a successful save.
+  let saved: Awaited<ReturnType<typeof createMemberProfileSubmission>>;
   try {
-    const { website: _website, mosaic_check: _trap, ...submission } = body.data;
-    void _website;
-    void _trap;
-    const saved = await createMemberProfileSubmission({ ...submission, flagged });
-    // A duplicate is the same person sending the form twice. They already got
-    // the welcome, and a second one reads as a system talking to itself.
-    if (!saved.duplicate && !flagged) {
+    saved = await createMemberProfileSubmission({ ...submission, flagged });
+  } catch (error) {
+    console.error("[membership] save failed:", error);
+    return NextResponse.json(
+      { ok: false, error: "Your profile could not be saved. Please try again or contact the church office." },
+      { status: 503 }
+    );
+  }
+
+  // A duplicate is the same person sending the form twice. They already got
+  // the welcome, and a second one reads as a system talking to itself.
+  if (!saved.duplicate && !flagged) {
+    try {
       after(() =>
         sendSubmissionEmails({
           kind: "membership",
@@ -82,13 +95,11 @@ export async function POST(request: Request) {
           submittedAt: saved.member.createdAt
         })
       );
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      console.error("[notify-failed] membership:", detail);
     }
-    return NextResponse.json(received);
-  } catch (error) {
-    console.error("[membership] save failed:", error);
-    return NextResponse.json(
-      { ok: false, error: "Your profile could not be saved. Please try again or contact the church office." },
-      { status: 503 }
-    );
   }
+
+  return NextResponse.json(received);
 }
