@@ -58,9 +58,11 @@ export default async function AboutPage() {
       </section>
 
       <section className="px-4 py-16 md:px-6 md:py-24">
-        <div className="mx-auto max-w-3xl">
-          <p className="font-sans-ui text-xs font-black uppercase tracking-[0.16em] text-cedar">Our story</p>
-          <h2 className="mt-3 text-3xl font-black leading-tight text-ink md:text-4xl">Write-up is coming soon.</h2>
+        <div className="mx-auto max-w-7xl">
+          <div className="max-w-3xl">
+            <p className="font-sans-ui text-xs font-black uppercase tracking-[0.16em] text-cedar">Our story</p>
+            <h2 className="mt-3 text-3xl font-black leading-tight text-ink md:text-4xl">Write-up is coming soon.</h2>
+          </div>
         </div>
       </section>
 
