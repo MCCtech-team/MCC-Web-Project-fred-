@@ -33,7 +33,7 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
             src={afterNext.thumb}
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 h-full w-full translate-y-8 scale-[0.90] rounded-[1.4rem] border border-white/60 object-cover opacity-70"
+            className="absolute inset-0 h-full w-full translate-y-10 scale-x-[0.90] rounded-[1.4rem] border border-white/60 object-cover opacity-70"
           />
         )}
         {next && (
@@ -41,7 +41,7 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
             src={next.thumb}
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 h-full w-full translate-y-4 scale-[0.95] rounded-[1.4rem] border border-white/70 object-cover opacity-90"
+            className="absolute inset-0 h-full w-full translate-y-5 scale-x-[0.94] rounded-[1.4rem] border border-white/70 object-cover opacity-90"
           />
         )}
 
@@ -62,7 +62,7 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
         </AnimatePresence>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-12 flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
           onClick={advance}
