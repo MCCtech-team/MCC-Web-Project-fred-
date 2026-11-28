@@ -37,7 +37,7 @@ export const socialLinks: ChurchLink[] = [
   {
     key: "instagram",
     label: "Instagram",
-    href: "https://www.instagram.com/mosaicchristian",
+    href: "https://www.instagram.com/mcc_mosaic/",
     detail: "Church life in pictures"
   },
   {
