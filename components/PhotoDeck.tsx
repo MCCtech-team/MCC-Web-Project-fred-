@@ -49,7 +49,7 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
   const [order, setOrder] = useState<number[]>(() => photos.map((_, index) => index));
   const [direction, setDirection] = useState(1);
   const reduced = useReducedMotion();
-  const topRef = useRef<HTMLButtonElement>(null);
+  const cardRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
   const keepFocus = useRef(false);
 
@@ -69,9 +69,12 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
   useEffect(() => {
     if (!keepFocus.current) return;
     keepFocus.current = false;
-    const frame = window.requestAnimationFrame(() => topRef.current?.focus());
+    const frame = window.requestAnimationFrame(() => {
+      const next = photos[order[0]];
+      cardRefs.current.get(next.src)?.focus();
+    });
     return () => window.cancelAnimationFrame(frame);
-  }, [order]);
+  }, [order, photos]);
 
   if (!photos.length) return null;
 
@@ -79,7 +82,8 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
 
   function go(delta: number) {
     if (count < 2) return;
-    keepFocus.current = document.activeElement === topRef.current;
+    const current = photos[order[0]];
+    keepFocus.current = document.activeElement === cardRefs.current.get(current.src);
     setDirection(delta >= 0 ? 1 : -1);
     setOrder((current) =>
       delta >= 0
@@ -111,7 +115,10 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
             return (
               <motion.button
                 key={photo.src}
-                ref={isTop ? topRef : undefined}
+                ref={(element) => {
+                  if (element) cardRefs.current.set(photo.src, element);
+                  else cardRefs.current.delete(photo.src);
+                }}
                 type="button"
                 custom={direction}
                 variants={cardVariants}
