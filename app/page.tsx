@@ -62,11 +62,6 @@ export default async function HomePage() {
   const resourcesSection = section("resources");
   const footerSection = section("footer_platform");
   const settings = data.settings;
-  const activeFirstTimerForm = data.customForms.find((form) =>
-    form.formType === "first_timer" &&
-    (!settings.homepageFirstTimerFormId || form.id === settings.homepageFirstTimerFormId)
-  ) || data.customForms.find((form) => form.formType === "first_timer");
-  const showFirstTimerForm = settings.showFirstTimerOnHomepage !== false && String(settings.showFirstTimerOnHomepage) !== "false" && Boolean(activeFirstTimerForm);
   // The check-in code is permanent, so this no longer waits for a gathering to
   // be published. It used to: the QR vanished from the homepage unless an admin
   // had remembered to open a session that morning, which is exactly the step
@@ -111,7 +106,7 @@ export default async function HomePage() {
             <HeroQuickActions
               actions={[
                 { label: "Plan Your Visit", href: "/visit", icon: "visit" },
-                { label: "I'm New Here", href: "/first-timer", icon: "ministry" },
+                { label: "I'm New Here", href: "/membership/create", icon: "ministry" },
                 { label: "Ask for prayer", href: "/visit", icon: "prayer" }
               ]}
             />
@@ -174,7 +169,7 @@ export default async function HomePage() {
               label="I&rsquo;m New Here"
               text="Tell us a little about yourself&mdash;we&rsquo;d love to welcome you and help you get connected."
               cta="Get Connected"
-              href={showFirstTimerForm && activeFirstTimerForm ? `/first-timer/${activeFirstTimerForm.qrToken}` : "/first-timer"}
+              href="/membership/create"
             />
             <ConnectAction
               icon={<Users />}

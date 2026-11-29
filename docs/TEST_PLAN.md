@@ -7,7 +7,7 @@ Public:
 1. Homepage loads and shows **Connect With Mosaic Live**.
 2. **Create Member Profile** opens `/membership/create`.
 3. Public member profile submission saves privately and appears in admin after Supabase migration is applied.
-4. First-timer CTA opens active first-timer QR/form when configured; otherwise it opens `/first-timer`.
+4. **I'm New Here** opens `/membership/create` from both the hero and the Connect section, whether or not a first-timer form is configured.
 5. Attendance CTA appears as active only when an active attendance session is configured.
 6. Chatbot answers known questions warmly from approved Mosaic data.
 7. Unknown chatbot questions return the safe follow-up response and enter AI review.
