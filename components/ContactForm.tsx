@@ -22,7 +22,6 @@ export function ContactForm() {
           name: form.get("name"),
           email: form.get("email"),
           phone: form.get("phone"),
-          inquiryType: form.get("inquiryType"),
           message: form.get("message"),
           mosaic_check: form.get("mosaic_check")
         })
@@ -52,11 +51,6 @@ export function ContactForm() {
       <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="name" placeholder="Name" aria-label="Name" autoComplete="name" required />
       <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="email" type="email" placeholder="Email" aria-label="Email" autoComplete="email" required />
       <input className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="phone" placeholder="Phone or WhatsApp (optional)" aria-label="Phone or WhatsApp, optional" autoComplete="tel" />
-      <select className="focus-ring rounded-2xl border border-moss/15 px-4 py-3" name="inquiryType" aria-label="Reason for contact" defaultValue="visit">
-        <option value="visit">I want to visit</option>
-        <option value="prayer">I want prayer</option>
-        <option value="general">General question</option>
-      </select>
       <textarea className="focus-ring min-h-28 rounded-2xl border border-moss/15 px-4 py-3" name="message" placeholder="How can the church help?" aria-label="How can the church help?" required />
       {/* Honeypot: hidden from people and assistive technology, tempting to bots. */}
       <div className="hidden" aria-hidden="true">

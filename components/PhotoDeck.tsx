@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { AlbumPhoto } from "@/lib/album";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
-const OUT_MS = 260;
-const IN_MS = 260;
+/** The soft bounce: enough overshoot to feel like a card, not a wobble. */
+const SPRING = { type: "spring", stiffness: 260, damping: 18, mass: 0.9 } as const;
 
 function preloadImage(src: string) {
   if (typeof window === "undefined") return;
@@ -16,94 +15,77 @@ function preloadImage(src: string) {
   if (typeof image.decode === "function") void image.decode().catch(() => {});
 }
 
-type Phase = "idle" | "out" | "return";
+const cardVariants: Variants = {
+  top: { x: 0, y: 0, scale: 1, opacity: 1, rotate: 0, zIndex: 3 },
+  one: { x: 0, y: 28, scale: 0.94, opacity: 0.9, rotate: 0, zIndex: 2 },
+  two: { x: 0, y: 56, scale: 0.9, opacity: 0.7, rotate: 0, zIndex: 1 },
+  /** Where a newly added back card starts before fading in. */
+  back: { x: 0, y: 56, scale: 0.9, opacity: 0, rotate: 0, zIndex: 1 },
+  leave: (direction: number) => ({
+    x: direction > 0 ? -380 : 380,
+    y: -6,
+    rotate: direction > 0 ? -10 : 10,
+    opacity: 0,
+    zIndex: 4,
+    transition: {
+      type: "spring",
+      stiffness: 220,
+      damping: 22,
+      mass: 0.9,
+      opacity: { delay: 0.16, duration: 0.18 }
+    }
+  })
+};
 
 /**
  * One photograph at a time, with the next two waiting behind it.
  *
- * There is a single card, not two animated ones. It leaves in the direction
- * of travel, the photograph changes while it is out of sight, and the new card
- * rises from the position the stack already showed. That way two full-size
- * photographs are never on screen at once, which is what made the swap look
- * like a double exposure.
+ * Three cards stay mounted and spring between stack positions. The top card
+ * leaves; the card that was behind it keeps its element and its loaded image,
+ * and rises to the front with a soft overshoot. Nothing is remounted mid-swap,
+ * so the deck never flickers or grows a blank card.
  */
 export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
-  const [index, setIndex] = useState(0);
+  const [order, setOrder] = useState<number[]>(() => photos.map((_, index) => index));
   const [direction, setDirection] = useState(1);
-  const [phase, setPhase] = useState<Phase>("idle");
   const reduced = useReducedMotion();
+  const topRef = useRef<HTMLButtonElement>(null);
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
-  const cardRef = useRef<HTMLButtonElement>(null);
-  const busy = useRef(false);
-  const timers = useRef<number[]>([]);
+  const keepFocus = useRef(false);
 
-  useEffect(() => {
-    return () => {
-      timers.current.forEach((timer) => window.clearTimeout(timer));
-    };
-  }, []);
-
-  // Warm the next three photographs as soon as a card is in place, so a
-  // swap never has to fetch or decode a large WebP mid-animation.
+  // Warm the next photographs as the stack rotates.
   useEffect(() => {
     if (!photos.length) return;
     const total = photos.length;
-    for (let step = 1; step <= 3; step += 1) {
-      const photo = photos[(index + step) % total];
+    for (let step = 0; step < 4; step += 1) {
+      const photo = photos[order[step] % total];
       preloadImage(photo.src);
       preloadImage(photo.thumb);
     }
-  }, [index, photos]);
+  }, [order, photos]);
 
+  // The card at the top is a different element after a rotation. If the person
+  // was driving with the keyboard, move focus to the new top card.
   useEffect(() => {
-    if (phase === "return") {
-      const timer = window.setTimeout(() => {
-        setPhase("idle");
-        busy.current = false;
-      }, 320);
-      return () => window.clearTimeout(timer);
-    }
-  }, [phase]);
+    if (!keepFocus.current) return;
+    keepFocus.current = false;
+    const frame = window.requestAnimationFrame(() => topRef.current?.focus());
+    return () => window.cancelAnimationFrame(frame);
+  }, [order]);
 
   if (!photos.length) return null;
 
   const count = photos.length;
-  const top = photos[index];
-  const next = count > 1 ? photos[(index + 1) % count] : null;
-  const afterNext = count > 2 ? photos[(index + 2) % count] : null;
-
-  function refocusCard() {
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => cardRef.current?.focus());
-    });
-  }
 
   function go(delta: number) {
-    if (busy.current || count < 2) return;
-    // The card remounts at the swap, which drops focus. Put it back if the
-    // person was driving with the arrow keys.
-    const keepFocus = document.activeElement === cardRef.current;
-
-    if (reduced) {
-      setIndex((current) => (current + delta + count) % count);
-      if (keepFocus) refocusCard();
-      return;
-    }
-
-    busy.current = true;
+    if (count < 2) return;
+    keepFocus.current = document.activeElement === topRef.current;
     setDirection(delta >= 0 ? 1 : -1);
-    setPhase("out");
-    const swap = window.setTimeout(() => {
-      // Changing the key remounts the card at the stack position, so the new
-      // photograph can only enter from there.
-      setIndex((current) => (current + delta + count) % count);
-      setPhase("idle");
-      if (keepFocus) refocusCard();
-    }, OUT_MS);
-    const release = window.setTimeout(() => {
-      busy.current = false;
-    }, OUT_MS + IN_MS);
-    timers.current.push(swap, release);
+    setOrder((current) =>
+      delta >= 0
+        ? [...current.slice(1), current[0]]
+        : [current[current.length - 1], ...current.slice(0, -1)]
+    );
   }
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -117,90 +99,78 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
     }
   };
 
-  const animate =
-    phase === "out"
-      ? { x: direction > 0 ? -340 : 340, y: 0, scale: 1, rotate: direction > 0 ? -8 : 8, opacity: 0 }
-      : { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 };
-
-  const transition =
-    phase === "out"
-      ? {
-          duration: reduced ? 0 : 0.24,
-          ease: EASE,
-          opacity: { delay: reduced ? 0 : 0.12, duration: reduced ? 0 : 0.12 }
-        }
-      : phase === "return"
-        ? { duration: reduced ? 0 : 0.3, ease: EASE }
-        : { duration: reduced ? 0 : 0.24, ease: EASE };
+  const topPosition = order[0];
 
   return (
     <div className="mx-auto w-full max-w-[26rem]">
       <div className="relative aspect-[4/5]">
-        {afterNext && (
-          <img
-            src={afterNext.thumb}
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 h-full w-full translate-y-14 scale-x-[0.90] rounded-[1.4rem] border border-white/60 object-cover opacity-70"
-          />
-        )}
-        {next && (
-          <img
-            src={next.thumb}
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 h-full w-full translate-y-7 scale-x-[0.94] rounded-[1.4rem] border border-white/70 object-cover opacity-90"
-          />
-        )}
-
-        <motion.button
-          ref={cardRef}
-          key={index}
-          type="button"
-          initial={reduced ? false : { x: 0, y: 28, scale: 0.94, rotate: 0, opacity: 1 }}
-          animate={animate}
-          transition={transition}
-          drag={count > 1 ? "x" : false}
-          dragConstraints={{ left: 0, right: 0 }}
-          dragElastic={0.6}
-          dragSnapToOrigin={false}
-          onPointerDown={(event) => {
-            pointerStart.current = { x: event.clientX, y: event.clientY };
-          }}
-          onDragEnd={(_, info) => {
-            if (info.offset.x < -70) {
-              go(1);
-            } else if (info.offset.x > 70) {
-              go(-1);
-            } else if (!busy.current) {
-              busy.current = true;
-              setPhase("return");
-            }
-          }}
-          onClick={(event) => {
-            // A pointer that travelled is a drag, not a tap. Keyboard clicks
-            // report detail 0 and are never suppressed.
-            const start = pointerStart.current;
-            if (event.detail > 0 && start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 6) return;
-            go(1);
-          }}
-          onKeyDown={onKeyDown}
-          aria-label="Show next photograph. Drag left or right, or use the arrow keys."
-          style={{ backgroundImage: `url(${top.thumb})`, backgroundSize: "cover", backgroundPosition: "top center" }}
-          className="focus-ring absolute inset-0 block cursor-grab touch-pan-y overflow-hidden rounded-[1.4rem] bg-smoke shadow-[0_14px_30px_rgba(23,23,23,0.14)] active:cursor-grabbing"
-        >
-          <img
-            src={top.src}
-            alt={top.alt}
-            width={top.width}
-            height={top.height}
-            draggable={false}
-            className="pointer-events-none h-full w-full select-none object-cover"
-          />
-        </motion.button>
+        <AnimatePresence initial={false} custom={direction}>
+          {order.slice(0, 3).map((photoIndex, position) => {
+            const photo = photos[photoIndex];
+            const isTop = position === 0;
+            return (
+              <motion.button
+                key={photo.src}
+                ref={isTop ? topRef : undefined}
+                type="button"
+                custom={direction}
+                variants={cardVariants}
+                initial={reduced ? false : "back"}
+                animate={reduced ? { x: 0, y: position * 28, scale: 1 - position * 0.06, opacity: position === 0 ? 1 : position === 1 ? 0.9 : 0.7, rotate: 0, zIndex: 3 - position } : position === 0 ? "top" : position === 1 ? "one" : "two"}
+                exit={reduced ? { opacity: 0 } : "leave"}
+                transition={reduced ? { duration: 0 } : SPRING}
+                drag={isTop && count > 1 ? "x" : false}
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.6}
+                dragSnapToOrigin
+                onPointerDown={
+                  isTop
+                    ? (event) => {
+                        pointerStart.current = { x: event.clientX, y: event.clientY };
+                      }
+                    : undefined
+                }
+                onDragEnd={
+                  isTop
+                    ? (_, info) => {
+                        if (info.offset.x < -80) go(1);
+                        else if (info.offset.x > 80) go(-1);
+                      }
+                    : undefined
+                }
+                onClick={
+                  isTop
+                    ? (event) => {
+                        const start = pointerStart.current;
+                        if (event.detail > 0 && start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 6) return;
+                        go(1);
+                      }
+                    : undefined
+                }
+                onKeyDown={isTop ? onKeyDown : undefined}
+                tabIndex={isTop ? 0 : -1}
+                aria-hidden={isTop ? undefined : true}
+                aria-label={isTop ? "Show next photograph. Drag left or right, or use the arrow keys." : undefined}
+                style={{ backgroundImage: `url(${photo.thumb})`, backgroundSize: "cover", backgroundPosition: "top center" }}
+                className={`focus-ring absolute inset-0 block overflow-hidden rounded-[1.4rem] bg-smoke shadow-[0_14px_30px_rgba(23,23,23,0.14)] ${
+                  isTop ? "cursor-grab touch-pan-y active:cursor-grabbing" : "pointer-events-none"
+                }`}
+              >
+                <img
+                  src={photo.src}
+                  alt={isTop ? photo.alt : ""}
+                  width={photo.width}
+                  height={photo.height}
+                  draggable={false}
+                  className="pointer-events-none h-full w-full select-none object-cover"
+                />
+              </motion.button>
+            );
+          })}
+        </AnimatePresence>
       </div>
 
-      <div className="mt-12 flex items-center justify-between gap-3">
+      <div className="mt-16 flex items-center justify-between gap-3">
         <button
           type="button"
           onClick={() => go(-1)}
@@ -211,7 +181,7 @@ export function PhotoDeck({ photos }: { photos: AlbumPhoto[] }) {
           <ChevronLeft size={20} aria-hidden="true" />
         </button>
         <p aria-live="polite" className="font-sans-ui text-xs uppercase tracking-[0.12em] text-stone">
-          Photograph {index + 1} of {count}
+          Photograph {topPosition + 1} of {count}
         </p>
         <button
           type="button"
