@@ -66,7 +66,10 @@ export async function POST(request: Request) {
           fullName: inquiry.name,
           email: inquiry.email,
           phone: inquiry.phone,
-          inquiryType: inquiry.inquiryType,
+          // The form no longer asks for a reason, so a new submission is
+          // stored as `general` but must not tell the reader we inferred one.
+          // A cached page that still sends visit/prayer keeps its old email.
+          inquiryType: inquiry.inquiryType === "general" ? undefined : inquiry.inquiryType,
           message: inquiry.message,
           submittedAt: saved.createdAt
         })

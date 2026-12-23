@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MOSAIC Christian Community — 5-minute walkthrough</title>
+<style>
+  :root{
+    --ivory:#F7F3EA;
+    --paper:#FFFCF6;
+    --ink:#171717;
+    --charcoal:#222220;
+    --teal:#33889C;
+    --deep:#1F5866;
+    --brass:#C6A15B;
+    --gold:#DFB34A;
+    --stone:#6A665E;
+    --smoke:#E8E3D8;
+    --pewter:#A6A198;
+    --champagne:#F3DFB9;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#d9d3c6}
+  body{font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,sans-serif;-webkit-font-smoothing:antialiased}
+  .slide{
+    position:relative;width:1920px;height:1080px;overflow:hidden;
+    background:var(--ivory);color:var(--ink);
+    background-image:radial-gradient(1200px 700px at 8% -10%, rgba(198,161,91,.10), rgba(198,161,91,0) 62%);
+  }
+  .serif{font-family:Georgia,"Times New Roman",serif}
+
+  /* masthead + footer */
+  .hdr{position:absolute;left:120px;right:120px;top:56px;display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:18px}
+  .brand img{width:48px;height:48px;display:block}
+  .brand span{font-size:13px;letter-spacing:.26em;text-transform:uppercase;color:var(--stone);font-weight:600}
+  .sec{font-size:13px;letter-spacing:.26em;text-transform:uppercase;color:var(--teal);font-weight:700}
+  .sec i{font-style:normal;color:var(--brass);margin-right:14px}
+  .ftr{position:absolute;left:120px;right:120px;bottom:46px;display:flex;align-items:center;justify-content:space-between;
+       font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--pewter)}
+  .ftr .rule{flex:1;height:1px;background:var(--smoke);margin:0 28px}
+  .pg{font-family:Georgia,serif;letter-spacing:.12em;color:var(--stone)}
+  /* slides with a full-bleed panel keep chrome inside the text column */
+  .narrow-chrome .hdr{right:auto;width:800px}
+  .narrow-chrome .ftr{right:auto;width:800px}
+
+  /* type */
+  .eyebrow{font-size:14px;letter-spacing:.3em;text-transform:uppercase;color:var(--teal);font-weight:700}
+  h1{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:76px;line-height:1.03;letter-spacing:-.018em;color:var(--ink)}
+  h1 em{font-style:italic;font-weight:400;color:var(--deep)}
+  .lead{font-size:24px;line-height:1.62;color:#3d3d38;font-weight:400}
+  .small{font-size:16px;line-height:1.55;color:var(--stone)}
+  .micro{font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--pewter);font-weight:600}
+
+  /* steps */
+  .steps{position:relative;padding-left:64px}
+  .steps::before{content:"";position:absolute;left:15px;top:16px;bottom:22px;width:1px;background:linear-gradient(180deg,var(--brass),var(--smoke))}
+  .step{position:relative;padding:0 0 28px}
+  .step:last-child{padding-bottom:0}
+  .step::before{content:"";position:absolute;left:-54px;top:9px;width:11px;height:11px;border-radius:50%;background:var(--ivory);border:2px solid var(--brass)}
+  .step .n{font-family:Georgia,serif;font-size:15px;color:var(--brass);letter-spacing:.14em;display:block;margin-bottom:4px}
+  .step h3{font-size:24px;font-weight:650;line-height:1.25;color:var(--ink);letter-spacing:-.005em}
+  .step p{font-size:17.5px;line-height:1.5;color:var(--stone);margin-top:5px;max-width:560px}
+  .steps.tight .step{padding-bottom:20px}
+  .steps.tight .step h3{font-size:23px}
+  .steps.tight .step p{font-size:17px}
+
+  /* images */
+  .shot{border:1px solid #e2dbcb;background:#fff;border-radius:14px;overflow:hidden;
+        box-shadow:0 30px 60px rgba(31,88,102,.14), 0 2px 6px rgba(23,23,23,.05)}
+  .shot img{display:block;width:100%}
+  .bleed{position:absolute;top:0;right:0;bottom:0;width:960px;overflow:hidden;border-left:1px solid rgba(23,23,23,.10)}
+  .bleed img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+  .shotlabel{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--pewter);font-weight:600}
+  .phone{background:#1b1b19;border-radius:46px;padding:13px;box-shadow:0 44px 90px rgba(23,23,23,.26), inset 0 0 0 1px rgba(255,255,255,.14)}
+  .phone img{display:block;width:100%;border-radius:34px}
+
+  /* rows and cards */
+  .factrow{display:flex;gap:22px;align-items:flex-start;padding:20px 0;border-top:1px solid var(--smoke)}
+  .factrow:last-child{border-bottom:1px solid var(--smoke)}
+  .factrow .k{width:190px;flex:none;font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--teal);font-weight:700;padding-top:4px}
+  .factrow .v{font-size:17.5px;line-height:1.5;color:#3d3d38}
+  .factrow .v b{font-weight:650;color:var(--ink)}
+  .qrbox{background:#fff;border:1px solid #e2dbcb;border-radius:16px;padding:16px;box-shadow:0 22px 44px rgba(31,88,102,.10)}
+  .qrbox img{display:block;width:100%}
+
+  /* flow diagram */
+  .flowcard{background:rgba(255,255,255,.66);border:1px solid var(--smoke);border-radius:14px;padding:20px 24px}
+  .flowcard .micro{color:var(--teal);margin-bottom:8px}
+  .flowcard .t{font-size:22px;font-weight:650;color:var(--ink);line-height:1.3}
+  .flowcard .s{font-size:16px;color:var(--stone);margin-top:4px;line-height:1.45}
+  .flowarrow{height:34px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .flowarrow .line{width:1px;height:26px;background:var(--brass);opacity:.8}
+  .flowarrow .tip{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:7px solid var(--brass)}
+
+  /* dark slide */
+  .slide.dark{background:#1F5866;background-image:radial-gradient(900px 600px at 85% 8%, rgba(198,161,91,.18), rgba(198,161,91,0) 60%);color:var(--ivory)}
+  .slide.dark h1{color:var(--ivory)}
+  .slide.dark .eyebrow{color:var(--champagne)}
+  .slide.dark .lead{color:rgba(247,243,234,.82)}
+  .slide.dark .ftr{color:rgba(247,243,234,.45)}
+  .slide.dark .ftr .rule{background:rgba(247,243,234,.18)}
+  .slide.dark .pg{color:rgba(247,243,234,.6)}
+  .slide.dark .brand span{color:rgba(247,243,234,.72)}
+
+  /* photo slides */
+  .photo{position:absolute;inset:0}
+  .photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .scrim{position:absolute;inset:0;background:
+     linear-gradient(90deg, rgba(10,20,23,.965) 0%, rgba(10,20,23,.93) 34%, rgba(10,20,23,.62) 58%, rgba(10,20,23,.34) 82%, rgba(10,20,23,.5) 100%),
+     linear-gradient(0deg, rgba(10,20,23,.72) 0%, rgba(10,20,23,0) 42%)}
+
+  .hair{height:1px;background:var(--smoke)}
+  .brasshair{height:2px;background:var(--brass);border:0}
+
+  /* contents */
+  .toc-row{display:grid;grid-template-columns:58px 1fr 70px;align-items:center;gap:20px;padding:27px 0;border-top:1px solid var(--smoke)}
+  .toc-row:last-child{border-bottom:1px solid var(--smoke)}
+  .toc-n{font-family:Georgia,serif;font-size:15px;letter-spacing:.14em;color:var(--brass)}
+  .toc-t{font-family:Georgia,"Times New Roman",serif;font-size:40px;line-height:1.14;color:var(--ink);letter-spacing:-.012em}
+  .toc-s{font-size:16px;color:var(--stone);margin-top:7px;line-height:1.4}
+  .toc-p{font-family:Georgia,serif;font-size:16px;color:var(--pewter);text-align:right;letter-spacing:.1em}
+</style>
+</head>
+<body>
+
+<!-- ============ 01 · COVER ============ -->
+<section class="slide" data-name="01-cover">
+  <div class="photo"><img src="../../Images/presentation/church-exterior.png" alt=""></div>
+  <div class="scrim"></div>
+
+  <div class="hdr" style="top:64px">
+    <div class="brand">
+      <img src="../../Images/presentation/logo-mark.png" alt="">
+      <span style="color:rgba(247,243,234,.80)">MOSAIC Christian Community</span>
+    </div>
+    <div class="micro" style="color:rgba(247,243,234,.58)">A five-minute walkthrough</div>
+  </div>
+
+  <div style="position:absolute;left:120px;top:326px">
+    <div class="serif" style="font-size:186px;line-height:.92;color:#F7F3EA;letter-spacing:.005em;font-weight:700">MOSAIC</div>
+    <div style="font-size:31px;letter-spacing:.44em;text-transform:uppercase;color:#F3DFB9;margin-top:30px;font-weight:600">Christian Community</div>
+    <div class="brasshair" style="width:132px;margin:44px 0 34px"></div>
+    <div style="font-size:30px;line-height:1.5;color:rgba(247,243,234,.94);max-width:700px;font-weight:300">
+      The church, online — and on the phone in your pocket.
+    </div>
+  </div>
+
+  <div style="position:absolute;left:120px;bottom:80px">
+    <div class="micro" style="color:rgba(247,243,234,.52);margin-bottom:12px">The address</div>
+    <div class="serif" style="font-size:40px;color:#E7C27B;letter-spacing:.01em">www.mosaiclive.org</div>
+  </div>
+
+  <div style="position:absolute;right:120px;bottom:86px;text-align:right">
+    <div class="micro" style="color:rgba(247,243,234,.52);margin-bottom:12px">Sunday service</div>
+    <div style="font-size:22px;color:rgba(247,243,234,.92)">12:00 PM · Changchun, Jilin</div>
+  </div>
+</section>
+
+<!-- ============ 02 · CONTENTS ============ -->
+<section class="slide" data-name="02-contents">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec">Contents</div>
+  </div>
+
+  <div style="position:absolute;left:120px;top:250px;width:600px">
+    <div class="eyebrow" style="margin-bottom:26px">In five minutes</div>
+    <h1>What we’ll<br>cover.</h1>
+    <div class="brasshair" style="width:96px;margin:44px 0 34px"></div>
+    <p class="lead" style="font-size:21px;max-width:520px">
+      The order is the order a person meets it: the address first, then belonging,
+      then Sunday, then giving — and finally a place for it on the phone.
+    </p>
+  </div>
+
+  <div style="position:absolute;left:820px;top:186px;width:980px">
+    <div class="toc-row">
+      <div class="toc-n">01</div>
+      <div><div class="toc-t">The homepage</div><div class="toc-s">One address for everything · www.mosaiclive.org</div></div>
+      <div class="toc-p">03</div>
+    </div>
+    <div class="toc-row">
+      <div class="toc-n">02</div>
+      <div><div class="toc-t">Membership</div><div class="toc-s">From the first tap to Send — and what happens next</div></div>
+      <div class="toc-p">05</div>
+    </div>
+    <div class="toc-row">
+      <div class="toc-n">03</div>
+      <div><div class="toc-t">Attendance</div><div class="toc-s">The Sunday check-in, two letters at a time</div></div>
+      <div class="toc-p">09</div>
+    </div>
+    <div class="toc-row">
+      <div class="toc-n">04</div>
+      <div><div class="toc-t">Giving</div><div class="toc-s">Alipay, from the card to the confirmation</div></div>
+      <div class="toc-p">12</div>
+    </div>
+    <div class="toc-row">
+      <div class="toc-n">05</div>
+      <div><div class="toc-t">Home screen</div><div class="toc-s">Saved beside the other apps, on iPhone and Android</div></div>
+      <div class="toc-p">14</div>
+    </div>
+  </div>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">02 / 16</span></div>
+</section>
+
+<!-- ============ 03 · THE HOMEPAGE ============ -->
+<section class="slide narrow-chrome" data-name="03-one-address">
+  <div class="bleed"><img src="../../Images/presentation/home-desktop-top.png" alt=""></div>
+
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>01</i>The homepage</div>
+  </div>
+
+  <div style="position:absolute;left:120px;top:224px;width:700px">
+    <div class="eyebrow" style="margin-bottom:26px">One address</div>
+    <h1>Everything begins<br>with one link.</h1>
+    <p class="lead" style="margin-top:30px;max-width:640px">
+      No app to install. No account to create. Open the address and the whole church is there:
+      this week’s times, the way to the building, the verse we are sitting with, the giving codes,
+      and a door into membership.
+    </p>
+
+    <div style="margin-top:44px;display:flex;align-items:center;gap:34px">
+      <div class="qrbox" style="width:150px;padding:12px"><img src="../../Images/presentation/site-qr.png" alt="QR code for www.mosaiclive.org"></div>
+      <div>
+        <div class="serif" style="font-size:44px;color:var(--ink);letter-spacing:-.01em">www.mosaiclive.org</div>
+        <div class="small" style="margin-top:6px">Scan to open, or type it. Any phone, tablet or computer.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">03 / 16</span></div>
+</section>
+
+<!-- ============ 03 · ON A PHONE ============ -->
+<section class="slide" data-name="04-on-a-phone">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>01</i>The homepage</div>
+  </div>
+
+  <div style="position:absolute;left:120px;top:200px;width:690px">
+    <div class="eyebrow" style="margin-bottom:26px">On a phone</div>
+    <h1>Built for one<br>hand and a thumb.</h1>
+    <p class="lead" style="margin-top:26px">
+      The times, the address and a one-tap map, the week’s verse, the check-in code and the giving
+      codes all fold onto a single small screen — no pinch, no zoom, no hunting.
+    </p>
+  </div>
+
+  <div style="position:absolute;left:120px;top:632px;width:700px">
+    <div class="factrow">
+      <div class="k">Weekly gatherings</div>
+      <div class="v">Sunday Bible Study <b>11:30 AM</b> · Sunday Service <b>12:00 PM</b> · Saturday Morning Glory <b>7:30 AM</b></div>
+    </div>
+    <div class="factrow">
+      <div class="k">Location</div>
+      <div class="v">Yunyou Road Christian Church, Living Water Hall — Northwest Gate, Caizhi Street, Changchun.
+        <div class="micro" style="margin-top:8px;color:var(--teal)">Copy · Open in Maps</div>
+      </div>
+    </div>
+    <div class="factrow">
+      <div class="k">One scroll lower</div>
+      <div class="v">The check-in code and the giving codes sit in the same row, so the two things a visitor needs on a Sunday are next to each other.</div>
+    </div>
+  </div>
+
+  <div class="phone" style="position:absolute;left:1110px;top:150px;width:352px">
+    <img src="../../Images/presentation/home-mobile-top.png" alt="">
+  </div>
+
+  <div style="position:absolute;left:1552px;top:250px;width:248px">
+    <div class="micro" style="color:var(--teal);margin-bottom:14px">On the screen</div>
+    <p class="small" style="line-height:1.7;color:#3d3d38">
+      The logo, top left — one tap home from any page.<br><br>
+      The menu, one tap away.<br><br>
+      A Q&amp;A button floating within reach on every screen.
+    </p>
+  </div>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">04 / 16</span></div>
+</section>
+
+<!-- ============ 04 · WHY MEMBERSHIP ============ -->
+<section class="slide" data-name="05-why-membership">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>02</i>Membership</div>
+  </div>
+
+  <div style="position:absolute;left:120px;top:300px;width:600px">
+    <div class="eyebrow" style="margin-bottom:26px">A place in the family</div>
+    <h1>Why membership<br>matters.</h1>
+    <div class="brasshair" style="width:96px;margin-top:44px"></div>
+  </div>
+
+  <div style="position:absolute;left:860px;top:292px;width:940px">
+    <div class="serif" style="font-size:52px;line-height:1.42;color:var(--ink);letter-spacing:-.008em">
+      “Becoming a member is how we know who is part of this family,
+      <em style="color:var(--deep)">so nobody is missed.</em>”
+    </div>
+    <p class="lead" style="margin-top:40px;font-size:23px">
+      It lets us reach you about services, gatherings and changes, check in when you have been away,
+      and pray with you when you need it.
+    </p>
+    <p class="lead" style="margin-top:22px;font-size:23px">
+      It also helps us care for the church as a whole — knowing our members well enough to connect you
+      with a growth group, a ministry that fits you, and people who will walk alongside you.
+    </p>
+    <div class="micro" style="margin-top:36px">The words on mosaiclive.org/membership</div>
+  </div>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">05 / 16</span></div>
+</section>
+
+<!-- ============ 06 · THE CARD THAT OPENS IT ============ -->
+<section class="slide" data-name="06-join-entry">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>02</i>Membership</div>
+  </div>
+
+  <div style="position:absolute;left:120px;top:226px;width:740px">
+    <div class="eyebrow" style="margin-bottom:24px">Step one</div>
+    <h1 style="font-size:68px">It starts with<br>one card.</h1>
+    <p class="lead" style="margin-top:30px;max-width:670px">
+      Under <b>Connect With MCC</b> on the homepage, one card is the door to membership. It says what
+      the form is for, and gives one button: <b>Become a Member</b>.
+    </p>
+    <p class="lead" style="margin-top:22px;max-width:670px">
+      No form buried in a chat, no separate app. The button opens the membership page itself.
+    </p>
+    <div style="margin-top:42px;padding-top:28px;border-top:1px solid var(--smoke)">
+      <div class="micro" style="color:var(--teal)">The path</div>
+      <div class="serif" style="font-size:25px;color:var(--ink);margin-top:14px;line-height:1.45">
+        Homepage › Connect With MCC › Join the Mosaic Family
+      </div>
+    </div>
+  </div>
+
+  <div style="position:absolute;left:1220px;top:120px;width:400px">
+    <img src="../../Images/presentation/join-card-mobile.png" alt=""
+         style="display:block;width:100%;border-radius:20px;box-shadow:0 34px 70px rgba(31,88,102,.18), 0 2px 8px rgba(23,23,23,.06)">
+  </div>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">06 / 16</span></div>
+</section>
+
+<!-- ============ 07 · MEMBERSHIP STEPS ============ -->
+<section class="slide" data-name="07-join-steps">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>02</i>Membership</div>
+  </div>
+
+  <div style="position:absolute;left:120px;top:196px;width:660px">
+    <div class="eyebrow" style="margin-bottom:24px">Steps two to five</div>
+    <h1 style="font-size:64px">About two minutes,<br>start to finish.</h1>
+  </div>
+
+  <div style="position:absolute;left:120px;top:452px;width:700px">
+    <div class="steps tight">
+      <div class="step"><span class="n">02</span><h3>Choose your connection</h3><p>The form opens on “I’d like to become a member”.</p></div>
+      <div class="step"><span class="n">03</span><h3>Tell us who you are</h3><p>Name, phone, WhatsApp, email, gender, address.</p></div>
+      <div class="step"><span class="n">04</span><h3>Say where you’d serve</h3><p>Department, growth group, baptism status — and anything else.</p></div>
+      <div class="step"><span class="n">05</span><h3>Send My Information</h3><p>One tap. No password, no account.</p></div>
+    </div>
+  </div>
+
+  <div style="position:absolute;left:1000px;top:206px;width:800px">
+    <div class="shot"><img src="../../Images/presentation/join-form-empty.png" alt=""></div>
+    <div class="shotlabel" style="margin-top:14px">mosaiclive.org/membership/create</div>
+  </div>
+
+  <div class="ftr"><span>At least one of phone, WhatsApp or email, so the team can reach you.</span><span class="rule"></span><span class="pg">07 / 16</span></div>
+</section>
+
+<!-- ============ 06 · AFTER SEND (DARK) ============ -->
+<section class="slide dark" data-name="08-after-send">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec" style="color:var(--champagne)"><i>02</i>Membership</div>
+  </div>
+
+  <div style="position:absolute;left:120px;top:286px;width:1000px">
+    <div class="eyebrow" style="margin-bottom:26px">What happens next</div>
+    <h1 style="font-size:74px">Then a person<br>reads it.</h1>
+    <div class="serif" style="font-size:38px;line-height:1.5;color:#F3DFB9;margin-top:38px">
+      “Your profile has been submitted. The church team will review and follow up if needed.”
+    </div>
+    <div class="micro" style="margin-top:14px;color:rgba(243,223,185,.6)">The message the form shows after “Send My Information”</div>
+    <p class="lead" style="margin-top:34px;max-width:900px;font-size:22px">
+      That is the whole promise, and the form keeps it: your details stay with the church team and are
+      never shown on this website. Membership is a request a person answers — not an account the
+      software hands out.
+    </p>
+  </div>
+
+  <div style="position:absolute;left:1196px;top:300px;width:596px">
+    <div style="padding:28px 0;border-top:1px solid rgba(247,243,234,.22)">
+      <div class="micro" style="color:var(--champagne)">Where it goes</div>
+      <div style="font-size:21px;line-height:1.5;color:rgba(247,243,234,.92);margin-top:10px">A member profile the church team reviews.</div>
+    </div>
+    <div style="padding:28px 0;border-top:1px solid rgba(247,243,234,.22)">
+      <div class="micro" style="color:var(--champagne)">What it asks</div>
+      <div style="font-size:21px;line-height:1.5;color:rgba(247,243,234,.92);margin-top:10px">Only what the church needs to care for you.</div>
+    </div>
+    <div style="padding:28px 0;border-top:1px solid rgba(247,243,234,.22);border-bottom:1px solid rgba(247,243,234,.22)">
+      <div class="micro" style="color:var(--champagne)">What it never does</div>
+      <div style="font-size:21px;line-height:1.5;color:rgba(247,243,234,.92);margin-top:10px">Publish your details on this website.</div>
+    </div>
+  </div>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">08 / 16</span></div>
+</section>
+
+<!-- ============ 07 · ATTENDANCE CODE ============ -->
+<section class="slide" data-name="09-one-code">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>03</i>Attendance</div>
+  </div>
+
+  <div style="position:absolute;left:120px;top:232px;width:820px">
+    <div class="eyebrow" style="margin-bottom:26px">The permanent code</div>
+    <h1>One code.<br>No session<br>to remember.</h1>
+    <p class="lead" style="margin-top:34px;max-width:720px">
+      The check-in code is printed once — on the screen, on a card, on the door — and reused every
+      Sunday. Behind it the site keeps a rolling four-hour window: a scan joins the service that is
+      running now, then the window closes itself.
+    </p>
+    <div style="margin-top:42px;display:flex;gap:64px">
+      <div><div class="micro" style="color:var(--teal)">The code says</div><div class="serif" style="font-size:26px;margin-top:8px">Scan or tap to check in</div></div>
+      <div><div class="micro" style="color:var(--teal)">It opens</div><div class="serif" style="font-size:26px;margin-top:8px">/checkin</div></div>
+    </div>
+    <p class="small" style="margin-top:36px;max-width:700px;line-height:1.65">
+      The QR is built from the path, not a hard-coded hostname, so it always follows the church’s own
+      domain rather than an old deployment.
+    </p>
+  </div>
+
+  <div style="position:absolute;left:1120px;top:174px;width:560px">
+    <div class="shot"><img src="../../Images/presentation/attendance-card.png" alt=""></div>
+  </div>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">09 / 16</span></div>
+</section>
+
+<!-- ============ 08 · CHECK IN STEPS 1-3 ============ -->
+<section class="slide" data-name="10-check-in">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>03</i>Attendance</div>
+  </div>
+
+  <div style="position:absolute;left:120px;top:196px;width:700px">
+    <div class="eyebrow" style="margin-bottom:24px">At the door</div>
+    <h1 style="font-size:66px">Two letters<br>is enough.</h1>
+    <p class="lead" style="margin-top:26px;max-width:640px">
+      The page asks for two letters of any of your names — first, last or middle — and answers as you type.
+    </p>
+  </div>
+
+  <div style="position:absolute;left:120px;top:590px;width:730px">
+    <div class="steps">
+      <div class="step"><span class="n">01</span><h3>Scan the code</h3><p>Or tap it, if the code is on the phone already in your hand.</p></div>
+      <div class="step"><span class="n">02</span><h3>Type two letters</h3><p>Any part of any of your names. “Welcome. Find your name below and we’ll mark you present.”</p></div>
+      <div class="step"><span class="n">03</span><h3>Tap your row</h3><p>Your name appears with the phone number partly hidden.</p></div>
+    </div>
+  </div>
+
+  <div class="phone" style="position:absolute;left:1200px;top:120px;width:420px">
+    <img src="../../Images/presentation/checkin-w470.png" alt="">
+  </div>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">10 / 16</span></div>
+</section>
+
+<!-- ============ 09 · IS THIS YOU ============ -->
+<section class="slide" data-name="11-is-this-you">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>03</i>Attendance</div>
+  </div>
+
+  <div style="position:absolute;left:120px;top:250px;width:780px">
+    <div class="eyebrow" style="margin-bottom:24px">The last two steps</div>
+    <h1 style="font-size:76px">“Is this you?”</h1>
+    <div class="serif" style="font-size:31px;line-height:1.5;color:var(--deep);margin-top:32px">
+      “Part of the name is hidden on purpose.<br>Check the last four digits before you confirm.”
+    </div>
+    <p class="lead" style="margin-top:26px;max-width:700px;font-size:20px">
+      Marking the wrong person present is a mistake neither they nor the church would want,
+      so the site asks one question before it writes anything down.
+    </p>
+
+    <div style="margin-top:44px;padding:26px 30px;border:1px solid var(--smoke);border-radius:16px;background:rgba(255,255,255,.55);max-width:640px">
+      <div class="micro" style="color:var(--teal)">No account, no login</div>
+      <div style="font-size:19px;line-height:1.55;color:#3d3d38;margin-top:8px">
+        A visitor checks in from the page itself. Nothing is installed, and nobody has to remember a password on a Sunday.
+      </div>
+    </div>
+  </div>
+
+  <div style="position:absolute;left:1010px;top:330px;width:790px">
+    <div class="steps">
+      <div class="step"><span class="n">04</span><h3>Confirm</h3><p>One question, one button. A keyboard user lands on it automatically.</p></div>
+      <div class="step"><span class="n">05</span><h3>Recorded</h3><p>Marked present for the service that is running. The window closes itself after four hours.</p></div>
+      <div class="step" style="padding-top:6px"><span class="n" style="letter-spacing:.18em">VISITOR</span><h3>Not on the list?</h3><p>“I cannot find my name” opens a first-timer form — a name, and a phone or email if they have one — so a visitor is still recorded.</p></div>
+    </div>
+    <div style="margin-top:34px;padding-left:2px">
+      <div class="micro" style="color:var(--teal);margin-bottom:10px">What the row shows</div>
+      <div style="font-size:19px;line-height:1.55;color:#3d3d38;max-width:700px">
+        A shortened name and four digits — <b>•••• 1234</b>. The rest is never drawn on the screen.
+      </div>
+    </div>
+  </div>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">11 / 16</span></div>
+</section>
+
+<!-- ============ 10 · ALIPAY CARD ============ -->
+<section class="slide" data-name="12-alipay-card">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>04</i>Offering</div>
+  </div>
+
+  <div style="position:absolute;left:120px;top:232px;width:800px">
+    <div class="eyebrow" style="margin-bottom:26px">The card</div>
+    <h1>Giving sits beside<br>the service.</h1>
+    <p class="lead" style="margin-top:30px;max-width:680px">
+      The Alipay code is one card in the Giving row, next to WeChat and this week’s verse.
+      The card is the church’s own receive code — the website displays it and nothing more.
+    </p>
+
+    <div style="margin-top:46px">
+      <div class="factrow"><div class="k">On the card</div><div class="v"><b>Tap to open Alipay</b> — a real Alipay address, so the tap lands on the payment screen exactly as scanning would.</div></div>
+      <div class="factrow"><div class="k">Under it</div><div class="v">“Scan with Alipay to give.”</div></div>
+      <div class="factrow"><div class="k">On this site</div><div class="v">No payment is processed, and no amount is ever seen.</div></div>
+    </div>
+  </div>
+
+  <div style="position:absolute;left:1140px;top:166px;width:540px">
+    <div class="shot"><img src="../../Images/presentation/alipay-card.png" alt=""></div>
+  </div>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">12 / 16</span></div>
+</section>
+
+<!-- ============ 11 · ALIPAY STEPS ============ -->
+<section class="slide" data-name="13-alipay-steps">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>04</i>Offering</div>
+  </div>
+
+  <div style="position:absolute;left:120px;top:196px;width:760px">
+    <div class="eyebrow" style="margin-bottom:24px">The full process</div>
+    <h1 style="font-size:68px">Tap. Confirm. Give.</h1>
+  </div>
+
+  <div style="position:absolute;left:120px;top:430px;width:800px">
+    <div class="steps">
+      <div class="step"><span class="n">01</span><h3>Find “Offering — Alipay”</h3><p>In the Giving row on the homepage.</p></div>
+      <div class="step"><span class="n">02</span><h3>Tap “Tap to open Alipay”</h3><p>The stored link is a genuine Alipay address; the tap opens the payment screen.</p></div>
+      <div class="step"><span class="n">03</span><h3>Confirm in Alipay</h3><p>Enter the amount, then approve with your password or Face ID.</p></div>
+      <div class="step"><span class="n">04</span><h3>Done — the church receives it</h3><p>No payment is processed on this website. The site never sees the amount or your account.</p></div>
+    </div>
+  </div>
+
+  <div style="position:absolute;left:1020px;top:214px;width:470px">
+    <div class="flowcard">
+      <div class="micro">On this website</div>
+      <div class="t">Offering — Alipay</div>
+      <div class="s">One card in the Giving row.</div>
+    </div>
+    <div class="flowarrow"><div class="line"></div><div class="tip"></div></div>
+    <div class="flowcard">
+      <div class="micro">In Alipay</div>
+      <div class="t">Amount, then approval</div>
+      <div class="s">Password or Face ID. Nothing is typed on the website.</div>
+    </div>
+    <div class="flowarrow"><div class="line"></div><div class="tip"></div></div>
+    <div class="flowcard" style="border-color:rgba(198,161,91,.55)">
+      <div class="micro">The church</div>
+      <div class="t">Receives the gift</div>
+      <div class="s">The site records nothing about it.</div>
+    </div>
+  </div>
+
+  <div style="position:absolute;left:1020px;top:812px;width:760px;padding-top:20px;border-top:1px solid var(--smoke)">
+    <p class="small" style="font-size:16.5px;color:var(--stone);max-width:700px">
+      On a laptop, scan the code with the Alipay app instead — same payment, one step earlier.
+      The site’s own words: <span style="color:var(--ink)">“No payment is processed here — these are the church’s own codes.”</span>
+    </p>
+  </div>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">13 / 16</span></div>
+</section>
+
+<!-- ============ 12 · HOME SCREEN IPHONE ============ -->
+<section class="slide" data-name="14-home-screen-iphone">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>05</i>Home screen</div>
+  </div>
+
+  <div style="position:absolute;left:120px;top:196px;width:700px">
+    <div class="eyebrow" style="margin-bottom:24px">On iPhone</div>
+    <h1 style="font-size:64px">Four taps and<br>it lives there.</h1>
+    <p class="lead" style="margin-top:24px;max-width:640px;font-size:22px">
+      The icon is already in place — a 180-pixel apple-touch-icon served by the site itself,
+      with the mosaic dove on it.
+    </p>
+  </div>
+
+  <div style="position:absolute;left:120px;top:530px;width:730px">
+    <div class="steps">
+      <div class="step"><span class="n">01</span><h3>Open the site in Safari</h3><p>www.mosaiclive.org — Safari, not a social app’s browser.</p></div>
+      <div class="step"><span class="n">02</span><h3>Tap Share</h3><p>The square with the arrow, in the toolbar.</p></div>
+      <div class="step"><span class="n">03</span><h3>Tap “Add to Home Screen”</h3><p>Scroll the share sheet if you don’t see it.</p></div>
+      <div class="step"><span class="n">04</span><h3>Tap “Add”</h3><p>Top right. The icon appears with your other apps.</p></div>
+    </div>
+  </div>
+
+  <div style="position:absolute;left:1060px;top:236px;width:680px;text-align:center">
+    <div style="display:inline-block;padding:56px 64px 48px;border-radius:40px;background:rgba(255,255,255,.6);border:1px solid var(--smoke)">
+      <img src="../../Images/presentation/home-icon.png" alt="" style="width:240px;height:240px;border-radius:54px;display:block;box-shadow:0 28px 56px rgba(23,23,23,.20)">
+      <div style="margin-top:26px;font-size:20px;color:var(--ink);font-weight:600">MOSAIC</div>
+      <div class="micro" style="margin-top:6px">On the home screen</div>
+    </div>
+    <div class="micro" style="margin-top:24px;color:var(--teal)">Safari › Share › Add to Home Screen</div>
+  </div>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">14 / 16</span></div>
+</section>
+
+<!-- ============ 13 · HOME SCREEN ANDROID ============ -->
+<section class="slide" data-name="15-home-screen-android">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>05</i>Home screen</div>
+  </div>
+
+  <div style="position:absolute;left:120px;top:196px;width:700px">
+    <div class="eyebrow" style="margin-bottom:24px">On Android</div>
+    <h1 style="font-size:64px">Chrome takes<br>one menu.</h1>
+    <p class="lead" style="margin-top:24px;max-width:620px;font-size:22px">
+      The wording differs from iPhone by one lowercase letter. Same tile, same place,
+      same live site.
+    </p>
+  </div>
+
+  <div style="position:absolute;left:120px;top:530px;width:730px">
+    <div class="steps">
+      <div class="step"><span class="n">01</span><h3>Open the site in Chrome</h3><p>www.mosaiclive.org</p></div>
+      <div class="step"><span class="n">02</span><h3>Tap the three-dot menu</h3><p>Top right of the screen.</p></div>
+      <div class="step"><span class="n">03</span><h3>Tap “Add to Home screen”</h3><p>Chrome’s wording: lowercase “screen”.</p></div>
+      <div class="step"><span class="n">04</span><h3>Tap “Add”</h3><p>It lands beside your other apps.</p></div>
+    </div>
+  </div>
+
+  <div style="position:absolute;left:1010px;top:290px;width:790px">
+    <div style="padding:40px 44px 34px;border-radius:24px;background:rgba(255,255,255,.62);border:1px solid var(--smoke)">
+      <div class="micro" style="color:var(--teal);margin-bottom:16px">What this is — and is not</div>
+      <p style="font-size:22px;line-height:1.6;color:#2f2f2b;max-width:660px">
+        A shortcut to the live site, not an offline copy. It opens the current site every time,
+        so it is never out of date.
+      </p>
+      <div style="margin-top:30px">
+        <div class="factrow" style="padding:18px 0">
+          <div class="k" style="width:250px">Not an offline copy</div>
+          <div class="v">It needs a connection, like any website.</div>
+        </div>
+        <div class="factrow" style="padding:18px 0">
+          <div class="k" style="width:250px">No download</div>
+          <div class="v">Nothing is installed on the phone.</div>
+        </div>
+        <div class="factrow" style="padding:18px 0">
+          <div class="k" style="width:250px">Always current</div>
+          <div class="v">It opens today’s site, not a frozen copy.</div>
+        </div>
+        <div class="factrow" style="padding:18px 0;border-bottom:none">
+          <div class="k" style="width:250px">Same icon</div>
+          <div class="v">The mosaic dove, at 512 pixels square.</div>
+        </div>
+      </div>
+    </div>
+    <div class="micro" style="margin-top:24px;color:var(--teal);text-align:center">Chrome › Menu › Add to Home screen</div>
+  </div>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">15 / 16</span></div>
+</section>
+
+<!-- ============ 14 · CLOSE ============ -->
+<section class="slide" data-name="16-close">
+  <div class="photo"><img src="../../Images/presentation/church-exterior.png" alt=""></div>
+  <div class="scrim"></div>
+
+  <div class="hdr" style="top:64px">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span style="color:rgba(247,243,234,.80)">MOSAIC Christian Community</span></div>
+    <div class="micro" style="color:rgba(247,243,234,.58)">Thank you</div>
+  </div>
+
+  <div style="position:absolute;left:120px;top:322px;width:900px">
+    <div class="serif" style="font-size:112px;line-height:1.02;color:#F7F3EA;font-weight:700;letter-spacing:-.015em">
+      One link.<br><span style="font-style:italic;font-weight:400;color:#F3DFB9">One family.</span>
+    </div>
+    <div class="brasshair" style="width:120px;margin:46px 0 34px"></div>
+    <div style="font-size:28px;line-height:1.55;color:rgba(247,243,234,.92);max-width:640px">
+      Homepage, membership, attendance and giving — one address, and no one has to be taught how to use it.
+    </div>
+    <div class="serif" style="font-size:38px;color:#E7C27B;margin-top:44px">www.mosaiclive.org</div>
+  </div>
+
+  <div style="position:absolute;right:120px;bottom:120px;text-align:center">
+    <div class="qrbox" style="width:220px;padding:16px;background:#F7F3EA;border-color:rgba(247,243,234,.5);box-shadow:0 26px 60px rgba(10,20,23,.45)"><img src="../../Images/presentation/site-qr.png" alt=""></div>
+    <div class="micro" style="margin-top:16px;color:rgba(247,243,234,.62)">Scan to open</div>
+  </div>
+
+  <div style="position:absolute;left:120px;bottom:78px;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:rgba(247,243,234,.58)">
+    Changchun, Jilin · Sundays 12:00 PM
+  </div>
+</section>
+
+</body>
+</html>

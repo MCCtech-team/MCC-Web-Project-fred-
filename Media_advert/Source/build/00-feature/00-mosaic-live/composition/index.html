@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>One address for the church</title>
+    <script src="assets/gsap.min.js"></script>
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="ui.css" />
+    <script src="kit.js"></script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0"
+         data-width="1920" data-height="1080" data-duration="21.4">
+      <div class="clip" id="s01" data-composition-id="s01"
+           data-composition-src="compositions/s01.html"
+           data-start="0" data-duration="4.6" data-track-index="0"
+           data-width="1920" data-height="1080"></div>
+      <div class="clip" id="s02" data-composition-id="s02"
+           data-composition-src="compositions/s02.html"
+           data-start="4.6" data-duration="5.2" data-track-index="1"
+           data-width="1920" data-height="1080"></div>
+      <div class="clip" id="s03" data-composition-id="s03"
+           data-composition-src="compositions/s03.html"
+           data-start="9.8" data-duration="7.4" data-track-index="2"
+           data-width="1920" data-height="1080"></div>
+      <div class="clip" id="s04" data-composition-id="s04"
+           data-composition-src="compositions/s04.html"
+           data-start="17.2" data-duration="4.2" data-track-index="3"
+           data-width="1920" data-height="1080"></div>
+    </div>
+    <script>
+      KIT.whenReady(function () {
+        var tl = gsap.timeline({ paused: true });
+        tl.to({}, { duration: 21.4 }, 0);
+        window.__timelines["main"] = tl;
+      });
+    </script>
+  </body>
+</html>

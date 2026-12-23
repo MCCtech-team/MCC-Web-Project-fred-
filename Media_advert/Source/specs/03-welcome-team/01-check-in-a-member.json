@@ -1,0 +1,118 @@
+{
+  "slug": "03-welcome-team/01-check-in-a-member",
+  "role": "Welcome team",
+  "title": "Check in a member",
+  "mode": "rebuild",
+  "demo": "MOSAIC Christian Community public site",
+  "sampleChip": true,
+  "nav": "Home",
+  "claim": "A welcome at the door.",
+  "caption": "The check-in page opens on the device at the welcome table. A member types two letters of any of their names, and the list finds them. The names on the list are partly hidden on purpose. Tap the right person, check the last four digits of the phone number, and confirm. The kiosk records the attendance and shows a confirmation. If someone is new, they can leave a name and check in as a first timer.",
+  "scenes": [
+    {
+      "kind": "title",
+      "duration": 5,
+      "eyebrow": "Check in",
+      "claim": "A welcome at the door.",
+      "foot": "mosaiclive.org/checkin"
+    },
+    {
+      "kind": "statement",
+      "duration": 6.5,
+      "eyebrow": "At the welcome table",
+      "title": "Find your name. Tap it.",
+      "lede": "The list is partly hidden on purpose. Check the last four digits of the phone number before you confirm.",
+      "facts": [
+        {
+          "k": "No account",
+          "v": "Members tap their name; they do not sign in."
+        },
+        {
+          "k": "Partly hidden",
+          "v": "Names are shortened on screen, on purpose."
+        }
+      ]
+    },
+    {
+      "kind": "phone",
+      "duration": 10,
+      "section": "Welcome team",
+      "eyebrow": "The search",
+      "title": "Start with two letters.",
+      "lede": "Type at least two letters. Any part of your name works.",
+      "screen": "search",
+      "sample": true
+    },
+    {
+      "kind": "phone",
+      "duration": 11,
+      "section": "Welcome team",
+      "eyebrow": "The list",
+      "title": "Names are partly hidden.",
+      "lede": "Tap your name. Names are partly hidden to keep the list private.",
+      "screen": "results",
+      "sample": true
+    },
+    {
+      "kind": "phone",
+      "duration": 11.5,
+      "section": "Welcome team",
+      "eyebrow": "The confirmation",
+      "title": "Check the last four digits.",
+      "lede": "Part of the name is hidden on purpose. Check the last four digits before you confirm.",
+      "screen": "confirm",
+      "sample": true
+    },
+    {
+      "kind": "phone",
+      "duration": 9,
+      "section": "Welcome team",
+      "eyebrow": "Checked in",
+      "title": "Attendance recorded.",
+      "lede": "The kiosk confirms on screen, and the church team sees the record.",
+      "screen": "done",
+      "sample": true
+    },
+    {
+      "kind": "phone",
+      "duration": 10,
+      "section": "Welcome team",
+      "eyebrow": "Someone new",
+      "title": "First time with us?",
+      "lede": "Leave your name and we will say hello properly.",
+      "screen": "fallback",
+      "sample": true
+    },
+    {
+      "kind": "statement",
+      "duration": 6.5,
+      "tone": "dark",
+      "eyebrow": "What it records",
+      "title": "Who was present, and when.",
+      "lede": "The kiosk saves an attendance record for the church team. The list is not published.",
+      "facts": [
+        {
+          "k": "The phone number",
+          "v": "Only the last four digits appear on screen."
+        },
+        {
+          "k": "First timers",
+          "v": "A name left at the door is recorded too."
+        }
+      ]
+    },
+    {
+      "kind": "recap",
+      "duration": 11,
+      "eyebrow": "Three steps",
+      "items": [
+        "Open mosaiclive.org/checkin at the welcome table.",
+        "Ask the member to type two letters of their name.",
+        "Check the last four digits before you confirm."
+      ]
+    }
+  ],
+  "published": "welcome-team/01-check-in-a-member",
+  "posterAt": 4.2,
+  "route": "/checkin"
+}

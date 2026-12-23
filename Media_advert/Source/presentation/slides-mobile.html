@@ -1,0 +1,1418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MOSAIC · A phone, step by step</title>
+<style>
+  :root{
+    --ivory:#F7F3EA; --paper:#FFFCF6; --ink:#171717; --charcoal:#222220;
+    --teal:#33889C; --deep:#1F5866; --brass:#C6A15B; --gold:#DFB34A;
+    --stone:#6A665E; --smoke:#E8E3D8; --pewter:#A6A198; --champagne:#F3DFB9;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#d9d3c6}
+  body{font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,sans-serif;-webkit-font-smoothing:antialiased}
+  .slide{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--ivory);color:var(--ink);
+    background-image:radial-gradient(1200px 700px at 8% -10%, rgba(198,161,91,.10), rgba(198,161,91,0) 62%)}
+  .serif{font-family:Georgia,"Times New Roman",serif}
+
+  /* chrome */
+  .hdr{position:absolute;left:120px;right:120px;top:46px;display:flex;align-items:center;justify-content:space-between;z-index:20}
+  .brand{display:flex;align-items:center;gap:16px}
+  .brand img{width:44px;height:44px;display:block}
+  .brand span{font-size:12.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--stone);font-weight:600}
+  .sec{font-size:12.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--teal);font-weight:700}
+  .sec i{font-style:normal;color:var(--brass);margin-right:12px}
+  .ftr{position:absolute;left:120px;right:120px;bottom:22px;display:flex;align-items:center;justify-content:space-between;
+       font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--pewter);z-index:20}
+  .ftr .rule{flex:1;height:1px;background:var(--smoke);margin:0 26px}
+  .pg{font-family:Georgia,serif;letter-spacing:.12em;color:var(--stone)}
+
+  /* type */
+  .eyebrow{font-size:13.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--teal);font-weight:700}
+  .eyebrow.after{color:var(--brass)}
+  h1{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:64px;line-height:1.05;letter-spacing:-.018em;color:var(--ink)}
+  .lead{font-size:24px;line-height:1.58;color:#3d3d38}
+  .note{margin-top:30px;padding-top:22px;border-top:1px solid var(--smoke);font-size:16.5px;line-height:1.55;color:var(--stone);max-width:720px}
+  .note b{color:var(--ink);font-weight:650}
+  .micro{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--pewter);font-weight:600}
+  .chip{display:inline-flex;align-items:center;gap:10px;padding:9px 16px;border:1px solid var(--smoke);border-radius:999px;
+        background:#fff;font-size:14px;color:var(--stone);margin-bottom:22px}
+  .chip b{color:var(--ink);font-weight:650}
+
+  /* copy column */
+  .step-copy{position:absolute;left:880px;top:214px;width:910px}
+  .step-copy h1{max-width:820px}
+  .step-copy .lead{margin-top:26px;max-width:760px}
+  .step-no{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .step-no .dot{width:9px;height:9px;border-radius:50%;background:var(--brass)}
+  .step-no .t{font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--pewter);font-weight:700}
+
+  /* device */
+  .phone{position:absolute;left:300px;top:110px;width:436px;height:920px;padding:10px;border-radius:66px;background:#0e0e0d;
+    box-shadow:0 50px 100px rgba(23,23,23,.26), 0 4px 14px rgba(23,23,23,.12), inset 0 0 0 1px rgba(255,255,255,.13);z-index:4}
+  .phone .screen{position:relative;width:416px;height:900px;border-radius:56px;overflow:hidden;background:#000}
+  .phone .screen>img.site{display:block;width:100%;height:100%;object-fit:cover}
+  .mock{position:absolute;inset:0;width:390px;height:844px;transform:scale(1.066667);transform-origin:top left}
+
+  /* annotation overlay */
+  .arrows{position:absolute;inset:0;width:1920px;height:1080px;z-index:12;pointer-events:none}
+
+  /* contents */
+  .toc-row{display:grid;grid-template-columns:70px 1fr 90px;align-items:center;gap:22px;padding:26px 0;border-top:1px solid var(--smoke)}
+  .toc-row:last-child{border-bottom:1px solid var(--smoke)}
+  .toc-n{font-family:Georgia,serif;font-size:15px;letter-spacing:.14em;color:var(--brass)}
+  .toc-t{font-family:Georgia,"Times New Roman",serif;font-size:38px;line-height:1.12;color:var(--ink);letter-spacing:-.012em}
+  .toc-s{font-size:16px;color:var(--stone);margin-top:6px;line-height:1.4}
+  .toc-p{font-family:Georgia,serif;font-size:16px;color:var(--pewter);text-align:right;letter-spacing:.1em}
+
+  /* cover */
+  .photo{position:absolute;inset:0}
+  .photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .scrim{position:absolute;inset:0;background:
+     linear-gradient(90deg, rgba(10,20,23,.965) 0%, rgba(10,20,23,.93) 36%, rgba(10,20,23,.60) 62%, rgba(10,20,23,.30) 84%, rgba(10,20,23,.55) 100%),
+     linear-gradient(0deg, rgba(10,20,23,.72) 0%, rgba(10,20,23,0) 42%)}
+  .slide.dark{background:#1F5866;background-image:radial-gradient(900px 600px at 85% 8%, rgba(198,161,91,.18), rgba(198,161,91,0) 60%);color:var(--ivory)}
+  .slide.dark h1{color:var(--ivory)}
+  .slide.dark .eyebrow{color:var(--champagne)}
+  .slide.dark .lead{color:rgba(247,243,234,.84)}
+  .slide.dark .ftr{color:rgba(247,243,234,.45)}
+  .slide.dark .ftr .rule{background:rgba(247,243,234,.18)}
+  .slide.dark .pg{color:rgba(247,243,234,.6)}
+  .slide.dark .brand span{color:rgba(247,243,234,.72)}
+
+  /* comparison table */
+  .cmp{display:grid;grid-template-columns:220px 300px 1fr;border-top:1px solid var(--smoke)}
+  .cmp>div{padding:24px 20px;border-bottom:1px solid var(--smoke);font-size:17px;line-height:1.45;color:#3d3d38}
+  .cmp .h{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--teal);font-weight:700;padding-top:26px}
+  .cmp .k{font-weight:650;color:var(--ink)}
+  .cmp .v b{color:var(--ink)}
+
+  /* ------------------------------------------------------------------
+     iOS mock
+  ------------------------------------------------------------------ */
+  .ios{background:#fff;color:#111;font-family:-apple-system,"SF Pro Text","Segoe UI",sans-serif}
+  .ios .status{position:absolute;left:0;right:0;top:0;height:54px;display:flex;align-items:flex-end;justify-content:space-between;
+    padding:0 26px 8px;font-weight:600;font-size:16px;color:#111;z-index:9}
+  .ios .status .sys{display:flex;align-items:center;gap:6px}
+  .ios .status svg{display:block;fill:currentColor}
+  .ios .status .wifi{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .ios .wall{position:absolute;inset:0;background:
+      radial-gradient(420px 340px at 78% 8%, rgba(198,161,91,.55), rgba(198,161,91,0) 62%),
+      radial-gradient(520px 520px at 12% 92%, rgba(51,136,156,.55), rgba(51,136,156,0) 60%),
+      linear-gradient(160deg,#20535f 0%,#2f7c8d 48%,#9fae9f 100%)}
+  .ios .sitewrap{position:absolute;left:0;top:54px;width:390px;height:790px;overflow:hidden;background:#F7F3EA}
+  .ios .sitewrap img{display:block;width:390px;height:790px;object-fit:cover}
+  .ios .bar{position:absolute;left:12px;right:12px;bottom:30px;height:52px;border-radius:26px;
+    background:rgba(250,250,248,.86);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+    box-shadow:0 10px 30px rgba(0,0,0,.16), inset 0 0 0 .5px rgba(0,0,0,.12);
+    display:flex;align-items:center;padding:0 6px;z-index:8}
+  .ios .bar .back{width:40px;height:40px;display:grid;place-items:center;color:#0a84ff}
+  .ios .bar .url{flex:1;text-align:center;font-size:15px;font-weight:500;color:#1c1c1e;letter-spacing:.005em}
+  .ios .bar .dots{width:44px;height:44px;display:grid;place-items:center;color:#1c1c1e}
+  .ios .dots i{display:block;width:4px;height:4px;border-radius:50%;background:currentColor;margin:0 1.6px}
+  .ios .dots span{display:flex}
+  .ios .homebar{position:absolute;left:125px;bottom:8px;width:140px;height:5px;border-radius:3px;background:rgba(0,0,0,.85);z-index:9}
+  .ios .menu{position:absolute;right:12px;bottom:92px;width:252px;background:rgba(252,252,250,.98);border-radius:20px;
+    box-shadow:0 24px 60px rgba(0,0,0,.30), inset 0 0 0 .5px rgba(0,0,0,.08);padding:6px;z-index:9}
+  .ios .menu .row{display:flex;align-items:center;gap:13px;height:48px;padding:0 12px;font-size:16.5px;border-radius:12px}
+  .ios .menu .row+.row{border-top:.5px solid rgba(0,0,0,.07)}
+  .ios .menu .row.hot{background:rgba(198,161,91,.20)}
+  .ios .dim{position:absolute;inset:0;background:rgba(0,0,0,.36);z-index:7}
+  .ios .sheet{position:absolute;left:0;right:0;bottom:0;background:#F7F7F7;border-radius:34px 34px 0 0;z-index:8;
+    box-shadow:0 -12px 44px rgba(0,0,0,.20)}
+  .ios .grab{width:36px;height:5px;border-radius:3px;background:#c6c6c8;margin:8px auto 0}
+  .ios .sheethead{display:flex;align-items:center;gap:11px;padding:14px 18px 10px}
+  .ios .sheethead img{width:38px;height:38px;border-radius:9px;display:block}
+  .ios .sheethead .t1{font-size:14.5px;font-weight:600;line-height:1.2}
+  .ios .sheethead .t2{font-size:11.5px;color:#8e8e93;margin-top:2px}
+  .ios .xbtn{margin-left:auto;width:28px;height:28px;border-radius:50%;background:#e4e4e6;display:grid;place-items:center;color:#7c7c80;font-size:15px}
+  .ios .approw{display:flex;gap:20px;padding:8px 18px 14px}
+  .ios .approw .a{width:62px;text-align:center}
+  .ios .approw .a .ic{width:54px;height:54px;border-radius:14px;margin:0 auto 6px;display:grid;place-items:center;color:#fff;font-size:20px;font-weight:700}
+  .ios .approw .a .lb{font-size:10.5px;color:#3a3a3c;line-height:1.2}
+  .ios .divider{height:.5px;background:rgba(0,0,0,.12);margin:0 18px}
+  .ios .act{display:flex;align-items:center;gap:14px;height:46px;padding:0 20px;font-size:15.5px;color:#1c1c1e}
+  .ios .act .ic{width:22px;color:#7c7c80;flex:none;display:grid;place-items:center}
+  .ios .act.hot{background:rgba(198,161,91,.22)}
+  .ios .act.muted{color:#8e8e93;font-size:14px}
+  .ios .scrollbar{position:absolute;right:5px;top:330px;width:3px;height:92px;border-radius:2px;background:rgba(0,0,0,.16)}
+  .ios .sheet.short{height:262px}
+  .ios .sheetbar{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 8px;font-size:16.5px}
+  .ios .sheetbar .cn{color:#0a84ff}
+  .ios .sheetbar .ti{font-weight:600;font-size:16.5px}
+  .ios .sheetbar .ad{color:#0a84ff;font-weight:600}
+  .ios .preview{margin:10px 18px 0;background:#fff;border-radius:14px;padding:12px;display:flex;align-items:center;gap:13px}
+  .ios .preview img{width:52px;height:52px;border-radius:12px;display:block}
+  .ios .preview .nm{font-size:16px;border-bottom:1px solid #d9d9de;padding:2px 0 5px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ios .preview .nm em{font-style:normal;color:#c7c7cc;padding:0 1px}
+  .ios .toggle{margin:14px 18px 0;background:#fff;border-radius:14px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
+  .ios .toggle .tl{font-size:16px}
+  .ios .toggle .ts{font-size:12px;color:#8e8e93;margin-top:3px}
+  .ios .sw{width:51px;height:31px;border-radius:16px;background:#34c759;position:relative;flex:none}
+  .ios .sw::after{content:"";position:absolute;right:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .ios .grid{position:absolute;left:27px;right:27px;top:104px;display:grid;grid-template-columns:repeat(4,60px);column-gap:22px;row-gap:22px;z-index:5}
+  .ios .app{width:60px;text-align:center}
+  .ios .app .ic{width:60px;height:60px;border-radius:14px;display:grid;place-items:center;color:#fff;font-size:24px;font-weight:700;
+    box-shadow:0 6px 14px rgba(0,0,0,.18)}
+  .ios .app .lb{margin-top:5px;font-size:10.5px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ios .app.off .ic{background:rgba(255,255,255,.16);backdrop-filter:blur(6px)}
+  .ios .app.mosaic .ic{background:#F7F3EA;padding:0;overflow:hidden}
+  .ios .app.mosaic .ic img{width:60px;height:60px;display:block}
+  .ios .dock{position:absolute;left:18px;right:18px;bottom:26px;height:82px;border-radius:28px;background:rgba(255,255,255,.18);
+    backdrop-filter:blur(18px);display:flex;align-items:center;justify-content:space-around;padding:0 14px}
+  .ios .dock .ic{width:58px;height:58px;border-radius:13px;display:grid;place-items:center;color:#fff;font-size:22px;font-weight:700}
+
+  /* ------------------------------------------------------------------
+     Android mock
+  ------------------------------------------------------------------ */
+  .android{background:#fff;color:#111;font-family:Roboto,"Segoe UI",sans-serif}
+  .android .status{position:absolute;left:0;right:0;top:0;height:34px;padding-top:9px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 16px;font-size:11.5px;font-weight:600;color:#1f1f1f;z-index:9}
+  .android .status .sys{display:flex;align-items:center;gap:5px}
+  .android .status svg{display:block;fill:currentColor}
+  .android .status .wifi{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+  .android .toolbar{position:absolute;left:0;right:0;top:30px;height:56px;background:#FBFBFB;border-bottom:1px solid #E4E4E6;z-index:8}
+  .android .addr{position:absolute;left:10px;top:38px;width:266px;height:40px;border-radius:20px;background:#EFF1F3;display:flex;align-items:center;gap:8px;padding:0 14px;z-index:9}
+  .android .addr .l{width:13px;height:13px;border:1.6px solid #5f6368;border-radius:3px;position:relative}
+  .android .addr .l::after{content:"";position:absolute;left:2px;top:3px;width:5px;height:6px;border:1.4px solid #5f6368;border-radius:2px;border-bottom-color:transparent}
+  .android .addr .u{font-size:14.5px;color:#1f1f1f}
+  .android .tabs{position:absolute;left:284px;top:38px;width:40px;height:40px;display:grid;place-items:center;z-index:9}
+  .android .tabs .sq{width:19px;height:19px;border:2px solid #3c4043;border-radius:4px;display:grid;place-items:center;font-size:10px;font-weight:700;color:#3c4043}
+  .android .more{position:absolute;left:328px;top:38px;width:44px;height:40px;display:grid;place-items:center;z-index:9;color:#3c4043}
+  .android .more i{display:block;width:4px;height:4px;border-radius:50%;background:currentColor;margin:1.8px 0}
+  .android .content{position:absolute;left:0;top:86px;width:390px;height:758px;overflow:hidden;background:#F7F3EA}
+  .android .content img{display:block;width:390px;height:758px;object-fit:cover}
+  .android .nav{position:absolute;left:0;right:0;bottom:0;height:24px;background:#fff;z-index:9}
+  .android .nav .pill{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:108px;height:4px;border-radius:2px;background:#1f1f1f}
+  .android .dim{position:absolute;inset:0;background:rgba(0,0,0,.32);z-index:10}
+  .android .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;z-index:11;
+    box-shadow:0 -10px 40px rgba(0,0,0,.20);padding:0 0 12px}
+  .android .gsheet .grab{width:32px;height:4px;border-radius:2px;background:#dadce0;margin:8px auto 2px}
+  .android .shortcuts{display:flex;justify-content:space-between;padding:12px 18px 10px}
+  .android .shortcuts .s{width:58px;text-align:center}
+  .android .shortcuts .c{width:44px;height:44px;border-radius:50%;background:#F1F3F4;margin:0 auto 6px;display:grid;place-items:center;color:#3c4043;font-size:17px}
+  .android .shortcuts .l{font-size:10.5px;color:#3c4043;line-height:1.15}
+  .android .line{height:1px;background:#e8eaed;margin:0 0 2px}
+  .android .arow{display:flex;align-items:center;gap:16px;height:46px;padding:0 20px;font-size:15px;color:#202124}
+  .android .arow .ic{width:22px;color:#5f6368;display:grid;place-items:center;flex:none}
+  .android .arow.hot{background:rgba(198,161,91,.20)}
+  .android .dialog{position:absolute;left:35px;top:290px;width:320px;background:#fff;border-radius:26px;z-index:12;padding:24px 22px 16px;
+    box-shadow:0 26px 70px rgba(0,0,0,.30)}
+  .android .dialog h3{font-size:20px;font-weight:600;color:#202124}
+  .android .dialog .dr{display:flex;align-items:center;gap:14px;margin-top:20px}
+  .android .dialog .dr img{width:42px;height:42px;border-radius:8px}
+  .android .dialog .dr .fld{flex:1;border-bottom:1.5px solid #1a73e8;padding:2px 0 6px;font-size:14.5px;color:#202124;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .android .dialog .hint{font-size:12px;color:#5f6368;margin-top:12px;line-height:1.4}
+  .android .dialog .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+  .android .dialog .btns .b{font-size:14px;font-weight:600;color:#1a73e8;padding:9px 14px;border-radius:20px}
+  .android .dialog .btns .b.solid{background:#1a73e8;color:#fff}
+  .android .ghome{position:absolute;inset:0;background:
+      radial-gradient(420px 320px at 80% 12%, rgba(198,161,91,.55), rgba(198,161,91,0) 65%),
+      radial-gradient(420px 420px at 10% 88%, rgba(51,136,156,.55), rgba(51,136,156,0) 62%),
+      linear-gradient(165deg,#1d4d58 0%,#2f7c8d 50%,#7c8f86 100%)}
+  .android .clock{position:absolute;left:26px;top:70px;color:#fff}
+  .android .clock .t{font-size:58px;font-weight:300;letter-spacing:-.02em;line-height:1}
+  .android .clock .d{font-size:14px;opacity:.92;margin-top:6px}
+  .android .agrid{position:absolute;left:34px;right:34px;top:270px;display:grid;grid-template-columns:repeat(4,56px);column-gap:22px;row-gap:24px}
+  .android .ag{width:56px;text-align:center}
+  .android .ag .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#fff;font-size:22px;font-weight:700;box-shadow:0 5px 12px rgba(0,0,0,.16);position:relative}
+  .android .ag .lb{margin-top:5px;font-size:10.5px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .android .ag.mosaic .ic{background:#F7F3EA;padding:0;overflow:visible}
+  .android .ag.mosaic .ic img{width:56px;height:56px;border-radius:16px;display:block}
+  .android .ag.mosaic .badge{position:absolute;right:-6px;bottom:-5px;width:20px;height:20px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  .android .ag.mosaic .badge span{width:12px;height:12px;border-radius:50%;border:2.4px solid #1a73e8;border-top-color:#34a853;border-right-color:#fbbc05;border-bottom-color:#ea4335}
+  .android .search{position:absolute;left:22px;right:22px;bottom:60px;height:48px;border-radius:24px;background:rgba(255,255,255,.94);
+    display:flex;align-items:center;gap:12px;padding:0 18px;font-size:14px;color:#5f6368}
+  .android .search .g{width:18px;height:18px;border-radius:50%;background:conic-gradient(from 45deg,#4285f4,#ea4335,#fbbc05,#34a853,#4285f4)}
+  .android .gnav{position:absolute;left:0;right:0;bottom:0;height:26px;background:rgba(255,255,255,.14)}
+  .android .gnav .pill{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);width:108px;height:4px;border-radius:2px;background:rgba(255,255,255,.9)}
+
+  /* alipay illustration */
+  .ali{background:#F4F6F8;font-family:Roboto,"Segoe UI",sans-serif}
+  .ali .top{position:absolute;left:0;right:0;top:0;height:118px;background:#1677FF;color:#fff;display:flex;align-items:flex-end;padding:0 20px 14px;gap:14px}
+  .ali .ast{position:absolute;left:26px;right:24px;top:22px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;color:#fff}
+  .ali .ast .sys{display:flex;align-items:center;gap:5px}
+  .ali .ast svg{display:block;fill:#fff}
+  .ali .top .bk{font-size:22px;line-height:1}
+  .ali .top .ti{font-size:18px;font-weight:600}
+  .ali .card{margin:132px 14px 0;background:#fff;border-radius:16px;padding:18px}
+  .ali .card .lbl{font-size:12px;color:#8a8f99}
+  .ali .card .amt{font-size:42px;font-weight:600;color:#111;margin-top:6px;letter-spacing:-.02em}
+  .ali .card .amtn{font-size:13px;color:#ff7a00;margin-top:8px}
+  .ali .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 14px 0;background:#fff;border-radius:16px;padding:10px}
+  .ali .keypad div{height:46px;display:grid;place-items:center;font-size:20px;color:#1a1a1a;border-radius:8px}
+  .ali .pay{position:absolute;left:14px;right:14px;bottom:76px;height:52px;border-radius:26px;background:#1677FF;color:#fff;
+    display:grid;place-items:center;font-size:17px;font-weight:600}
+  .ali .fnote{position:absolute;left:0;right:0;bottom:32px;text-align:center;font-size:10.5px;color:#8a8f99}
+
+  .caption{position:absolute;left:880px;bottom:96px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--pewter)}
+
+  .closing{position:absolute;left:120px;top:300px;width:900px}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ 01 · COVER ═══════════ -->
+<section class="slide" data-name="01-cover">
+  <div class="photo"><img src="../../Images/presentation/church-exterior.png" alt=""></div>
+  <div class="scrim"></div>
+
+  <div class="hdr" style="top:56px">
+    <div class="brand">
+      <img src="../../Images/presentation/logo-mark.png" alt="">
+      <span style="color:rgba(247,243,234,.80)">MOSAIC Christian Community</span>
+    </div>
+    <div class="micro" style="color:rgba(247,243,234,.58)">Companion to the five-minute walkthrough</div>
+  </div>
+
+  <div style="position:absolute;left:120px;top:300px;width:660px">
+    <div class="serif" style="font-size:150px;line-height:.92;color:#F7F3EA;letter-spacing:.005em;font-weight:700">MOSAIC</div>
+    <div style="font-size:26px;letter-spacing:.42em;text-transform:uppercase;color:#F3DFB9;margin-top:26px;font-weight:600">Christian Community</div>
+    <div style="width:132px;height:2px;background:#C6A15B;margin:40px 0 30px"></div>
+    <div class="serif" style="font-size:52px;line-height:1.16;color:#F7F3EA">A phone,<br>step by step.</div>
+    <div style="font-size:24px;line-height:1.55;color:rgba(247,243,234,.86);max-width:560px;margin-top:24px">
+      Every screen a visitor meets, in order, with the tap marked.
+    </div>
+  </div>
+
+  <div style="position:absolute;left:120px;bottom:74px">
+    <div class="micro" style="color:rgba(247,243,234,.52);margin-bottom:12px">The address</div>
+    <div class="serif" style="font-size:38px;color:#E7C27B;letter-spacing:.01em">www.mosaiclive.org</div>
+  </div>
+
+  <div class="phone" style="left:1210px;top:150px;width:396px;height:836px;padding:9px;border-radius:60px">
+    <div class="screen" style="width:378px;height:818px;border-radius:51px">
+      <img class="site" src="../../Images/walkthrough/final/home-hero.png" alt="">
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 02 · CONTENTS ═══════════ -->
+<section class="slide" data-name="02-contents">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>00</i>Contents</div>
+  </div>
+
+  <div style="position:absolute;left:120px;top:176px;width:760px">
+    <div class="eyebrow">Five chapters</div>
+    <h1 style="font-size:72px;margin-top:20px;line-height:1.02">The whole journey,<br>on one small screen.</h1>
+    <p class="lead" style="margin-top:26px;max-width:640px">Each chapter follows one task a visitor actually does. The arrows mark the exact control to tap.</p>
+  </div>
+
+  <div style="position:absolute;left:1010px;top:176px;width:790px">
+    <div class="toc-row"><div class="toc-n">01</div><div><div class="toc-t">The homepage</div><div class="toc-s">Open the address, then scroll to the Connect cards</div></div><div class="toc-p">03</div></div>
+    <div class="toc-row"><div class="toc-n">02</div><div><div class="toc-t">Membership</div><div class="toc-s">The card, the form, and the confirmation message</div></div><div class="toc-p">05</div></div>
+    <div class="toc-row"><div class="toc-n">03</div><div><div class="toc-t">Attendance</div><div class="toc-s">The code, the search, the last four digits</div></div><div class="toc-p">09</div></div>
+    <div class="toc-row"><div class="toc-n">04</div><div><div class="toc-t">Offering</div><div class="toc-s">The Alipay button and what follows it</div></div><div class="toc-p">15</div></div>
+    <div class="toc-row"><div class="toc-n">05</div><div><div class="toc-t">The home screen</div><div class="toc-s">iPhone first, then Android, kept separate</div></div><div class="toc-p">18</div></div>
+    <div style="margin-top:26px;display:flex;gap:14px;align-items:center">
+      <div class="micro" style="color:var(--teal)">Every frame</div>
+      <div style="font-size:15.5px;color:var(--stone)">captured at 390 pixels wide, the width of an iPhone</div>
+    </div>
+  </div>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">02 / 28</span></div>
+</section>
+
+<!-- ═══════════ 03 · HOMEPAGE TOP ═══════════ -->
+<section class="slide" data-name="03-home-top">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>01</i>The homepage</div>
+  </div>
+
+  <div class="phone" style="left:300px;top:110px">
+    <div class="screen"><img class="site" src="../../Images/walkthrough/final/home-hero.png" alt=""></div>
+  </div>
+
+  <div class="step-copy">
+    <div class="step-no"><span class="dot"></span><span class="t">Step 1 of 2</span></div>
+    <div class="eyebrow">Open the address</div>
+    <h1 style="margin-top:18px">Start at the top.</h1>
+    <p class="lead">Type <b>mosaiclive.org</b> into the phone's browser. The page opens on the name, the next gathering, and the address.</p>
+    <p class="note"><b>Nothing to install.</b> The site is one address. Every screen in this walkthrough sits behind it.</p>
+  </div>
+
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">03 / 28</span></div>
+</section>
+
+<!-- ═══════════ 04 · HOMEPAGE CONNECT ═══════════ -->
+<section class="slide" data-name="04-home-connect">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>01</i>The homepage · step 2</div>
+  </div>
+
+  <div class="phone" style="left:300px;top:110px">
+    <div class="screen"><img class="site" src="../../Images/walkthrough/final/home-connect.png" alt=""></div>
+  </div>
+
+  <div class="step-copy">
+    <div class="step-no"><span class="dot"></span><span class="t">Scroll · stop here</span></div>
+    <div class="eyebrow">Connect With MCC</div>
+    <h1 style="margin-top:18px">The card on the right.</h1>
+    <p class="lead">Keep scrolling past the gatherings and the departments. Under <b>Connect With MCC</b>, the second card is <b>Join the Mosaic Family</b>.</p>
+    <p class="note">The whole card opens the form. The button underneath it says <b>Become a Member</b>.</p>
+  </div>
+
+  <svg class="arrows" viewBox="0 0 1920 1080">
+    <defs>
+      <marker id="a4" viewBox="0 0 24 24" markerWidth="17" markerHeight="17" refX="6" refY="12" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M2,2 L21,12 L2,22 L7,12 Z" fill="#C6A15B"/>
+      </marker>
+    </defs>
+    <rect x="537.2" y="731.6" width="158.9" height="68.2" rx="34" fill="none" stroke="#FFFCF6" stroke-width="6" opacity=".9"/>
+    <rect x="537.2" y="731.6" width="158.9" height="68.2" rx="34" fill="none" stroke="#C6A15B" stroke-width="3.5"/>
+    <path d="M860,741.7 C 815,749.7 783.05,729.7 706.1,765.7" fill="none" stroke="#C6A15B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#a4)"/>
+  </svg>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">04 / 28</span></div>
+</section>
+
+<!-- ═══════════ 05 · AFTER THE TAP ═══════════ -->
+<section class="slide" data-name="05-mem-landing">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>02</i>Membership · after the tap</div>
+  </div>
+
+  <div class="phone" style="left:300px;top:110px">
+    <div class="screen"><img class="site" src="../../Images/walkthrough/final/mem-landing.png" alt=""></div>
+  </div>
+
+  <div class="step-copy">
+    <div class="chip">You tapped <b>Become a Member</b></div>
+    <div class="eyebrow after">This is what appears</div>
+    <h1 style="margin-top:18px">The form opens in the same tab.</h1>
+    <p class="lead">The page is titled <b>Join the Mosaic family</b>. Below it, <b>Why Membership Matters</b> explains what the church does with your details.</p>
+    <p class="note">Nothing to install and no account to create. The form sits below that explanation.</p>
+  </div>
+
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">05 / 28</span></div>
+</section>
+
+<!-- ═══════════ 06 · MEMBERSHIP FORM TOP ═══════════ -->
+<section class="slide" data-name="06-mem-form-top">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>02</i>Membership · step 1</div>
+  </div>
+
+  <div class="phone" style="left:300px;top:110px">
+    <div class="screen"><img class="site" src="../../Images/walkthrough/final/mem-form-top.png" alt=""></div>
+  </div>
+
+  <div class="step-copy">
+    <div class="step-no"><span class="dot"></span><span class="t">Scroll to the form</span></div>
+    <div class="eyebrow">Your connection</div>
+    <h1 style="margin-top:18px">Start with the first box.</h1>
+    <p class="lead">It asks what you are asking for: already a member, a first visit, a return visit, or a request to join. Then your name and phone.</p>
+    <p class="note">Two number fields, on purpose. One for calls, one for WhatsApp. They are often different numbers.</p>
+  </div>
+
+  <svg class="arrows" viewBox="0 0 1920 1080">
+    <defs>
+      <marker id="a6" viewBox="0 0 24 24" markerWidth="17" markerHeight="17" refX="6" refY="12" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M2,2 L21,12 L2,22 L7,12 Z" fill="#C6A15B"/>
+      </marker>
+    </defs>
+    <rect x="346.3" y="427.6" width="343.5" height="60.8" rx="14" fill="none" stroke="#FFFCF6" stroke-width="6" opacity=".9"/>
+    <rect x="346.3" y="427.6" width="343.5" height="60.8" rx="14" fill="none" stroke="#C6A15B" stroke-width="3.5"/>
+    <path d="M860,434.0 C 815,442.0 779.9,422.0 699.8,458.0" fill="none" stroke="#C6A15B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#a6)"/>
+  </svg>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">06 / 28</span></div>
+</section>
+
+<!-- ═══════════ 07 · MEMBERSHIP FORM BOTTOM ═══════════ -->
+<section class="slide" data-name="07-mem-form-bottom">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>02</i>Membership · step 2</div>
+  </div>
+
+  <div class="phone" style="left:300px;top:110px">
+    <div class="screen"><img class="site" src="../../Images/walkthrough/final/mem-form-bottom.png" alt=""></div>
+  </div>
+
+  <div class="step-copy">
+    <div class="step-no"><span class="dot"></span><span class="t">Keep scrolling</span></div>
+    <div class="eyebrow">The rest of the form</div>
+    <h1 style="margin-top:18px">Fill what applies. Skip the rest.</h1>
+    <p class="lead">Address, department interest, growth group, baptism, and a box for anything else. Only the full name is required.</p>
+    <p class="note">The button at the bottom reads <b>Send My Information</b>. Your details go to the church team and are never shown on the site.</p>
+  </div>
+
+  <svg class="arrows" viewBox="0 0 1920 1080">
+    <defs>
+      <marker id="a7" viewBox="0 0 24 24" markerWidth="17" markerHeight="17" refX="6" refY="12" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M2,2 L21,12 L2,22 L7,12 Z" fill="#C6A15B"/>
+      </marker>
+    </defs>
+    <rect x="346.3" y="427.6" width="343.5" height="61.8" rx="30" fill="none" stroke="#FFFCF6" stroke-width="6" opacity=".9"/>
+    <rect x="346.3" y="427.6" width="343.5" height="61.8" rx="30" fill="none" stroke="#C6A15B" stroke-width="3.5"/>
+    <path d="M860,434.5 C 815,442.5 779.9,422.5 699.8,458.5" fill="none" stroke="#C6A15B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#a7)"/>
+  </svg>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">07 / 28</span></div>
+</section>
+
+<!-- ═══════════ 08 · MEMBERSHIP SENT ═══════════ -->
+<section class="slide" data-name="08-mem-sent">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>02</i>Membership · result</div>
+  </div>
+
+  <div class="phone" style="left:300px;top:110px">
+    <div class="screen"><img class="site" src="../../Images/walkthrough/final/mem-sent.png" alt=""></div>
+  </div>
+
+  <div class="step-copy">
+    <div class="chip">You tapped <b>Send My Information</b></div>
+    <div class="eyebrow after">This is what appears</div>
+    <h1 style="margin-top:18px">A line under the button.</h1>
+    <p class="lead">“Thank you. We have received your details and someone from the church will be in touch to welcome you.”</p>
+    <p class="note">No account is created and nothing is published. The team reads the submission and follows up directly.</p>
+  </div>
+
+  <svg class="arrows" viewBox="0 0 1920 1080">
+    <defs>
+      <marker id="a8" viewBox="0 0 24 24" markerWidth="17" markerHeight="17" refX="6" refY="12" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M2,2 L21,12 L2,22 L7,12 Z" fill="#C6A15B"/>
+      </marker>
+    </defs>
+    <rect x="346.3" y="583.3" width="343.5" height="74.6" rx="14" fill="none" stroke="#FFFCF6" stroke-width="6" opacity=".9"/>
+    <rect x="346.3" y="583.3" width="343.5" height="74.6" rx="14" fill="none" stroke="#C6A15B" stroke-width="3.5"/>
+    <path d="M860,596.5999999999999 C 815,604.5999999999999 779.9,584.5999999999999 699.8,620.5999999999999" fill="none" stroke="#C6A15B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#a8)"/>
+  </svg>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">08 / 28</span></div>
+</section>
+
+<!-- ═══════════ 09 · ATTENDANCE CODE ═══════════ -->
+<section class="slide" data-name="09-attend-code">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>03</i>Attendance</div>
+  </div>
+
+  <div class="phone" style="left:300px;top:110px">
+    <div class="screen"><img class="site" src="../../Images/walkthrough/final/home-checkin.png" alt=""></div>
+  </div>
+
+  <div class="step-copy">
+    <div class="step-no"><span class="dot"></span><span class="t">Where the code lives</span></div>
+    <div class="eyebrow">This Week</div>
+    <h1 style="margin-top:18px">One code, two ways in.</h1>
+    <p class="lead">The check-in code sits at the bottom of the <b>This Week</b> card. At the door, scan it with the camera. On your own phone, tap it.</p>
+    <p class="note"><b>Same page either way.</b> Nothing else on the site records attendance.</p>
+  </div>
+
+  <svg class="arrows" viewBox="0 0 1920 1080">
+    <defs>
+      <marker id="a9" viewBox="0 0 24 24" markerWidth="17" markerHeight="17" refX="6" refY="12" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M2,2 L21,12 L2,22 L7,12 Z" fill="#C6A15B"/>
+      </marker>
+    </defs>
+    <rect x="400.7" y="423.9" width="234.7" height="268.7" rx="16" fill="none" stroke="#FFFCF6" stroke-width="6" opacity=".9"/>
+    <rect x="400.7" y="423.9" width="234.7" height="268.7" rx="16" fill="none" stroke="#C6A15B" stroke-width="3.5"/>
+    <path d="M860,500 C 815,508 752.7,505.125 645.4,558.25" fill="none" stroke="#C6A15B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#a9)"/>
+  </svg>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">09 / 28</span></div>
+</section>
+
+<!-- ═══════════ 10 · CHECK-IN START ═══════════ -->
+<section class="slide" data-name="10-check-start">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>03</i>Attendance · step 1</div>
+  </div>
+
+  <div class="phone" style="left:300px;top:110px">
+    <div class="screen"><img class="site" src="../../Images/walkthrough/final/check-start.png" alt=""></div>
+  </div>
+
+  <div class="step-copy">
+    <div class="step-no"><span class="dot"></span><span class="t">Two letters</span></div>
+    <div class="eyebrow">Find your name</div>
+    <h1 style="margin-top:18px">Type two letters.</h1>
+    <p class="lead">Any two letters from any part of your name. The list appears as you type, and narrows with every letter after that.</p>
+    <p class="note">One letter is not enough. The page says so under the box, and waits.</p>
+  </div>
+
+  <svg class="arrows" viewBox="0 0 1920 1080">
+    <defs>
+      <marker id="a10" viewBox="0 0 24 24" markerWidth="17" markerHeight="17" refX="6" refY="12" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M2,2 L21,12 L2,22 L7,12 Z" fill="#C6A15B"/>
+      </marker>
+    </defs>
+    <path d="M860,370.55 C 815,378.55 778.3,358.55 696.6,394.55" fill="none" stroke="#C6A15B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#a10)"/>
+  </svg>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">10 / 28</span></div>
+</section>
+
+<!-- ═══════════ 11 · CHECK-IN RESULTS ═══════════ -->
+<section class="slide" data-name="11-check-results">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>03</i>Attendance · step 2</div>
+  </div>
+
+  <div class="phone" style="left:300px;top:110px">
+    <div class="screen"><img class="site" src="../../Images/walkthrough/final/check-results.png" alt=""></div>
+  </div>
+
+  <div class="step-copy">
+    <div class="step-no"><span class="dot"></span><span class="t">Pick a row</span></div>
+    <div class="eyebrow">The shortlist</div>
+    <h1 style="margin-top:18px">Tap the row that is you.</h1>
+    <p class="lead">Each row shows part of the name and the last four digits of the phone number. Nothing else about a person is on this screen.</p>
+    <p class="note">Example rows are shown here. On the day, the list is your church family.</p>
+  </div>
+
+  <svg class="arrows" viewBox="0 0 1920 1080">
+    <defs>
+      <marker id="a11" viewBox="0 0 24 24" markerWidth="17" markerHeight="17" refX="6" refY="12" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M2,2 L21,12 L2,22 L7,12 Z" fill="#C6A15B"/>
+      </marker>
+    </defs>
+    <rect x="352.7" y="440.4" width="330.7" height="70.4" rx="12" fill="none" stroke="#FFFCF6" stroke-width="6" opacity=".9"/>
+    <rect x="352.7" y="440.4" width="330.7" height="70.4" rx="12" fill="none" stroke="#C6A15B" stroke-width="3.5"/>
+    <path d="M860,451.59999999999997 C 815,459.59999999999997 776.7,439.59999999999997 693.4,475.59999999999997" fill="none" stroke="#C6A15B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#a11)"/>
+  </svg>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">11 / 28</span></div>
+</section>
+
+<!-- ═══════════ 12 · CHECK-IN CONFIRM ═══════════ -->
+<section class="slide" data-name="12-check-confirm">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>03</i>Attendance · step 3</div>
+  </div>
+
+  <div class="phone" style="left:300px;top:110px">
+    <div class="screen"><img class="site" src="../../Images/walkthrough/final/check-confirm.png" alt=""></div>
+  </div>
+
+  <div class="step-copy">
+    <div class="step-no"><span class="dot"></span><span class="t">Before anything is saved</span></div>
+    <div class="eyebrow">Is this you?</div>
+    <h1 style="margin-top:18px">Check the last four digits.</h1>
+    <p class="lead">The name is shortened and the number is cut to four digits, so the person confirming can check without the whole roster being on display.</p>
+    <p class="note">Wrong row? Tap <b>Not me</b>. The list comes back and nothing is recorded.</p>
+  </div>
+
+  <svg class="arrows" viewBox="0 0 1920 1080">
+    <defs>
+      <marker id="a12" viewBox="0 0 24 24" markerWidth="17" markerHeight="17" refX="6" refY="12" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M2,2 L21,12 L2,22 L7,12 Z" fill="#C6A15B"/>
+      </marker>
+    </defs>
+    <rect x="346.3" y="925.1" width="343.5" height="61.8" rx="30" fill="none" stroke="#FFFCF6" stroke-width="6" opacity=".9"/>
+    <rect x="346.3" y="925.1" width="343.5" height="61.8" rx="30" fill="none" stroke="#C6A15B" stroke-width="3.5"/>
+    <path d="M860,900 C 815,908 779.9,904.0 699.8,956.0" fill="none" stroke="#C6A15B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#a12)"/>
+  </svg>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">12 / 28</span></div>
+</section>
+
+<!-- ═══════════ 13 · CHECK-IN DONE ═══════════ -->
+<section class="slide" data-name="13-check-done">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>03</i>Attendance · result</div>
+  </div>
+
+  <div class="phone" style="left:300px;top:110px">
+    <div class="screen"><img class="site" src="../../Images/walkthrough/final/check-done.png" alt=""></div>
+  </div>
+
+  <div class="step-copy">
+    <div class="chip">You tapped <b>Yes, check me in</b></div>
+    <div class="eyebrow after">This is what appears</div>
+    <h1 style="margin-top:18px">You are checked in.</h1>
+    <p class="lead">One line confirms it. If the church has giving codes switched on, they appear underneath for anyone who wants to give before leaving.</p>
+    <p class="note">No password, no account, no app. The record goes to the church's attendance list.</p>
+  </div>
+
+  <svg class="arrows" viewBox="0 0 1920 1080">
+    <defs>
+      <marker id="a13" viewBox="0 0 24 24" markerWidth="17" markerHeight="17" refX="6" refY="12" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M2,2 L21,12 L2,22 L7,12 Z" fill="#C6A15B"/>
+      </marker>
+    </defs>
+    <rect x="349.5" y="397.8" width="337.1" height="46.9" rx="8" fill="none" stroke="#FFFCF6" stroke-width="6" opacity=".9"/>
+    <rect x="349.5" y="397.8" width="337.1" height="46.9" rx="8" fill="none" stroke="#C6A15B" stroke-width="3.5"/>
+    <path d="M860,397.25 C 815,405.25 778.3,385.25 696.6,421.25" fill="none" stroke="#C6A15B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#a13)"/>
+  </svg>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">13 / 28</span></div>
+</section>
+
+<!-- ═══════════ 14 · FIRST TIMER ═══════════ -->
+<section class="slide" data-name="14-check-firsttime">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>03</i>Attendance · first visit</div>
+  </div>
+
+  <div class="phone" style="left:300px;top:110px">
+    <div class="screen"><img class="site" src="../../Images/walkthrough/final/check-firsttime.png" alt=""></div>
+  </div>
+
+  <div class="step-copy">
+    <div class="step-no"><span class="dot"></span><span class="t">If the list has no match</span></div>
+    <div class="eyebrow">First time with us?</div>
+    <h1 style="margin-top:18px">Not on the list yet?</h1>
+    <p class="lead">Tap <b>I cannot find my name</b> under the search card. A short form opens: name, then a phone or WeChat number if you want a reply.</p>
+    <p class="note">This is the only place a first-time visitor is added at the door. The follow-up team sees it after the service.</p>
+  </div>
+
+  <svg class="arrows" viewBox="0 0 1920 1080">
+    <defs>
+      <marker id="a14" viewBox="0 0 24 24" markerWidth="17" markerHeight="17" refX="6" refY="12" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M2,2 L21,12 L2,22 L7,12 Z" fill="#C6A15B"/>
+      </marker>
+    </defs>
+    <rect x="429" y="511.9" width="177.9" height="68.2" rx="22" fill="none" stroke="#FFFCF6" stroke-width="6" opacity=".9"/>
+    <rect x="429" y="511.9" width="177.9" height="68.2" rx="22" fill="none" stroke="#C6A15B" stroke-width="3.5"/>
+    <path d="M860,522.0 C 815,530.0 738.45,510.0 616.9,546.0" fill="none" stroke="#C6A15B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#a14)"/>
+  </svg>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">14 / 28</span></div>
+</section>
+
+<!-- ═══════════ 15 · GIVING CARD ═══════════ -->
+<section class="slide" data-name="15-give-card">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>04</i>Offering</div>
+  </div>
+
+  <div class="phone" style="left:300px;top:110px">
+    <div class="screen"><img class="site" src="../../Images/walkthrough/final/home-giving.png" alt=""></div>
+  </div>
+
+  <div class="step-copy">
+    <div class="step-no"><span class="dot"></span><span class="t">Do not scan your own screen</span></div>
+    <div class="eyebrow">The Alipay card</div>
+    <h1 style="margin-top:18px">Giving has its own card.</h1>
+    <p class="lead">Two codes sit side by side, one for WeChat and one for Alipay. On the Alipay card, the black button carries the payment into the app.</p>
+    <p class="note">The button reads <b>Tap to open Alipay</b>. The code above it is for a printed screen or a friend's phone.</p>
+  </div>
+
+  <svg class="arrows" viewBox="0 0 1920 1080">
+    <defs>
+      <marker id="a15" viewBox="0 0 24 24" markerWidth="17" markerHeight="17" refX="6" refY="12" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M2,2 L21,12 L2,22 L7,12 Z" fill="#C6A15B"/>
+      </marker>
+    </defs>
+    <rect x="537.2" y="443.1" width="158.9" height="72.5" rx="34" fill="none" stroke="#FFFCF6" stroke-width="6" opacity=".9"/>
+    <rect x="537.2" y="443.1" width="158.9" height="72.5" rx="34" fill="none" stroke="#C6A15B" stroke-width="3.5"/>
+    <path d="M860,455.35 C 815,463.35 783.05,443.35 706.1,479.35" fill="none" stroke="#C6A15B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#a15)"/>
+  </svg>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">15 / 28</span></div>
+</section>
+
+<!-- ═══════════ 16 · ALIPAY HANDOFF ═══════════ -->
+<section class="slide" data-name="16-give-handoff">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>04</i>Offering · step 2</div>
+  </div>
+
+  <div class="phone" style="left:300px;top:110px">
+    <div class="screen"><img class="site" src="../../Images/walkthrough/alipay-web.png" alt=""></div>
+  </div>
+
+  <div class="step-copy">
+    <div class="chip">You tapped <b>Tap to open Alipay</b></div>
+    <div class="eyebrow after">This is what appears</div>
+    <h1 style="margin-top:18px">Alipay takes the handoff.</h1>
+    <p class="lead">Alipay's own page opens, offering <b>Open Alipay</b>. Tap it and the app comes forward on the payment screen.</p>
+    <p class="note">If the app is not on the phone, the same page offers <b>Download Alipay</b> instead. Nothing is charged on this page.</p>
+  </div>
+
+  <svg class="arrows" viewBox="0 0 1920 1080">
+    <defs>
+      <marker id="a16" viewBox="0 0 24 24" markerWidth="17" markerHeight="17" refX="6" refY="12" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M2,2 L21,12 L2,22 L7,12 Z" fill="#C6A15B"/>
+      </marker>
+    </defs>
+    <rect x="346.3" y="393" width="344.5" height="71.4" rx="30" fill="none" stroke="#FFFCF6" stroke-width="6" opacity=".9"/>
+    <rect x="346.3" y="393" width="344.5" height="71.4" rx="30" fill="none" stroke="#C6A15B" stroke-width="3.5"/>
+    <path d="M860,404.7 C 815,412.7 780.4,392.7 700.8,428.7" fill="none" stroke="#C6A15B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#a16)"/>
+  </svg>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">16 / 28</span></div>
+</section>
+
+<!-- ═══════════ 17 · ALIPAY INSIDE ═══════════ -->
+<section class="slide" data-name="17-give-inside">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>04</i>Offering · step 3</div>
+  </div>
+
+  <div class="phone" style="left:300px;top:110px">
+    <div class="screen">
+      <div class="mock ali">
+        <div class="top"><div class="ast"><span>9:41</span><span class="sys"><svg width="16" height="11" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="22" height="11" viewBox="0 0 25 12"><rect x="0.7" y="0.7" width="21" height="10.6" rx="3" fill="none" stroke="#fff" stroke-width="1.2" opacity=".7"/><rect x="2.4" y="2.4" width="17" height="7.2" rx="1.8"/></svg></span></div><span class="bk">‹</span><span class="ti">Payment</span></div>
+        <div class="card">
+          <div class="lbl">Paying</div>
+          <div style="font-size:17px;font-weight:600;margin-top:3px">MOSAIC Christian Community</div>
+          <div class="lbl" style="margin-top:16px">Amount</div>
+          <div class="amt">¥ 100.00</div>
+          <div class="amtn">Offering</div>
+        </div>
+        <div class="keypad">
+          <div>1</div><div>2</div><div>3</div>
+          <div>4</div><div>5</div><div>6</div>
+          <div>7</div><div>8</div><div>9</div>
+          <div>.</div><div>0</div><div>⌫</div>
+        </div>
+        <div class="pay">Pay ¥ 100.00</div>
+        <div class="fnote">Example amount. Illustrated screen.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-copy">
+    <div class="step-no"><span class="dot"></span><span class="t">Inside Alipay</span></div>
+    <div class="eyebrow">Amount, then confirm</div>
+    <h1 style="margin-top:18px">The amount is typed there.</h1>
+    <p class="lead">The website hands the payment over and stops. The giver types the amount in Alipay and approves it with the payment password or Face ID.</p>
+    <p class="note"><b>The church receives the gift.</b> The website never processes it, never sees it, and stores no card or account details.</p>
+  </div>
+
+  <svg class="arrows" viewBox="0 0 1920 1080">
+    <defs>
+      <marker id="a17" viewBox="0 0 24 24" markerWidth="17" markerHeight="17" refX="6" refY="12" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M2,2 L21,12 L2,22 L7,12 Z" fill="#C6A15B"/>
+      </marker>
+    </defs>
+    <rect x="324.9" y="883.7" width="386.1" height="55.5" rx="16" fill="none" stroke="#FFFCF6" stroke-width="6" opacity=".9"/>
+    <rect x="324.9" y="883.7" width="386.1" height="55.5" rx="16" fill="none" stroke="#C6A15B" stroke-width="3.5"/>
+    <path d="M860,866 C 815,874 790.5,864.725 721.0,911.45" fill="none" stroke="#C6A15B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#a17)"/>
+  </svg>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">17 / 28</span></div>
+</section>
+
+<!-- ═══════════ 18 · iOS SAFARI ═══════════ -->
+<section class="slide" data-name="18-ios-safari">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>05</i>Home screen · iPhone</div>
+  </div>
+
+  <div class="phone" style="left:300px;top:110px">
+    <div class="screen">
+      <div class="mock ios">
+        <div class="sitewrap"><img src="../../Images/walkthrough/home-ios-content.png" alt=""></div>
+        <div class="status">
+          <div>9:41</div>
+          <div class="sys">
+            <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+            <svg class="wifi" width="17" height="12" viewBox="0 0 17 12"><path d="M1 4.2a10.5 10.5 0 0115 0"/><path d="M4 7a6.4 6.4 0 019 0"/><path d="M7 9.8a2.4 2.4 0 013 0"/></svg>
+            <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.7" y="0.7" width="21" height="10.6" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".45"/><rect x="2.4" y="2.4" width="17" height="7.2" rx="1.8"/><path d="M23.4 4.2v3.6c1.4-.4 1.8-1 1.8-1.8s-.4-1.4-1.8-1.8z" opacity=".5"/></svg>
+          </div>
+        </div>
+        <div class="bar">
+          <div class="back"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 L3 10 L10 18"/></svg></div>
+          <div class="url">mosaiclive.org</div>
+          <div class="dots"><span><i></i><i></i><i></i></span></div>
+        </div>
+        <div class="homebar"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-copy">
+    <div class="step-no"><span class="dot"></span><span class="t">iPhone · step 1 of 4</span></div>
+    <div class="eyebrow">Safari · the bottom bar</div>
+    <h1 style="margin-top:18px">Share sits behind •••.</h1>
+    <p class="lead">Open the site in Safari. The bar at the bottom holds the address, and the <b>•••</b> button sits at its right end. That button is the way to Share.</p>
+    <p class="note"><b>Chrome on iPhone has no Add to Home Screen.</b> Use Safari for this chapter.</p>
+  </div>
+
+  <svg class="arrows" viewBox="0 0 1920 1080">
+    <defs>
+      <marker id="a18" viewBox="0 0 24 24" markerWidth="17" markerHeight="17" refX="6" refY="12" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M2,2 L21,12 L2,22 L7,12 Z" fill="#C6A15B"/>
+      </marker>
+    </defs>
+    <rect x="659.9" y="937.1" width="46.9" height="46.9" rx="16" fill="none" stroke="#FFFCF6" stroke-width="6" opacity=".9"/>
+    <rect x="659.9" y="937.1" width="46.9" height="46.9" rx="16" fill="none" stroke="#C6A15B" stroke-width="3.5"/>
+    <path d="M860,936.5500000000001 C 815,944.5500000000001 788.4,924.5500000000001 716.8,960.5500000000001" fill="none" stroke="#C6A15B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#a18)"/>
+  </svg>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">18 / 28</span></div>
+</section>
+
+<!-- ═══════════ 19 · iOS MENU ═══════════ -->
+<section class="slide" data-name="19-ios-menu">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>05</i>Home screen · iPhone · step 2</div>
+  </div>
+
+  <div class="phone" style="left:300px;top:110px">
+    <div class="screen">
+      <div class="mock ios">
+        <div class="sitewrap"><img src="../../Images/walkthrough/home-ios-content.png" alt=""></div>
+        <div class="status">
+          <div>9:41</div>
+          <div class="sys">
+            <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+            <svg class="wifi" width="17" height="12" viewBox="0 0 17 12"><path d="M1 4.2a10.5 10.5 0 0115 0"/><path d="M4 7a6.4 6.4 0 019 0"/><path d="M7 9.8a2.4 2.4 0 013 0"/></svg>
+            <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.7" y="0.7" width="21" height="10.6" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".45"/><rect x="2.4" y="2.4" width="17" height="7.2" rx="1.8"/><path d="M23.4 4.2v3.6c1.4-.4 1.8-1 1.8-1.8s-.4-1.4-1.8-1.8z" opacity=".5"/></svg>
+          </div>
+        </div>
+        <div class="dim"></div>
+        <div class="menu">
+          <div class="row hot">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1c1c1e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M5 14v5a1 1 0 001 1h12a1 1 0 001-1v-5"/></svg>
+            Share
+          </div>
+          <div class="row">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1c1c1e" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h9a3 3 0 013 3v15H8a2 2 0 01-2-2V3z"/><path d="M6 16h12"/></svg>
+            Bookmarks
+          </div>
+          <div class="row">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1c1c1e" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="10" height="12" rx="2"/><rect x="11" y="8" width="10" height="12" rx="2"/></svg>
+            Tabs
+          </div>
+        </div>
+        <div class="bar">
+          <div class="back"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 L3 10 L10 18"/></svg></div>
+          <div class="url">mosaiclive.org</div>
+          <div class="dots"><span><i></i><i></i><i></i></span></div>
+        </div>
+        <div class="homebar"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-copy">
+    <div class="step-no"><span class="dot"></span><span class="t">iPhone · step 2 of 4</span></div>
+    <div class="eyebrow">The ••• menu</div>
+    <h1 style="margin-top:18px">Tap Share.</h1>
+    <p class="lead">The menu opens above the bar. Share is the first row, marked with a square and an arrow pointing up.</p>
+    <p class="note">Bookmarks and Tabs live in the same menu. Share is the one this chapter needs.</p>
+  </div>
+
+  <svg class="arrows" viewBox="0 0 1920 1080">
+    <defs>
+      <marker id="a19" viewBox="0 0 24 24" markerWidth="17" markerHeight="17" refX="6" refY="12" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M2,2 L21,12 L2,22 L7,12 Z" fill="#C6A15B"/>
+      </marker>
+    </defs>
+    <rect x="450.8" y="762.1" width="256" height="51.2" rx="14" fill="none" stroke="#FFFCF6" stroke-width="6" opacity=".9"/>
+    <rect x="450.8" y="762.1" width="256" height="51.2" rx="14" fill="none" stroke="#C6A15B" stroke-width="3.5"/>
+    <path d="M860,763.7 C 815,771.7 788.4,751.7 716.8,787.7" fill="none" stroke="#C6A15B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#a19)"/>
+  </svg>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">19 / 28</span></div>
+</section>
+
+<!-- ═══════════ 20 · iOS SHARE SHEET ═══════════ -->
+<section class="slide" data-name="20-ios-share">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>05</i>Home screen · iPhone · step 3</div>
+  </div>
+
+  <div class="phone" style="left:300px;top:110px">
+    <div class="screen">
+      <div class="mock ios">
+        <div class="sitewrap"><img src="../../Images/walkthrough/home-ios-content.png" alt=""></div>
+        <div class="status">
+          <div>9:41</div>
+          <div class="sys">
+            <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+            <svg class="wifi" width="17" height="12" viewBox="0 0 17 12"><path d="M1 4.2a10.5 10.5 0 0115 0"/><path d="M4 7a6.4 6.4 0 019 0"/><path d="M7 9.8a2.4 2.4 0 013 0"/></svg>
+            <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.7" y="0.7" width="21" height="10.6" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".45"/><rect x="2.4" y="2.4" width="17" height="7.2" rx="1.8"/><path d="M23.4 4.2v3.6c1.4-.4 1.8-1 1.8-1.8s-.4-1.4-1.8-1.8z" opacity=".5"/></svg>
+          </div>
+        </div>
+        <div class="dim"></div>
+        <div class="sheet" style="height:620px">
+          <div class="grab"></div>
+          <div class="sheethead">
+            <img src="../../Images/walkthrough/app-icon-180.png" alt="">
+            <div><div class="t1">MOSAIC Christian Community</div><div class="t2">mosaiclive.org</div></div>
+            <div class="xbtn">✕</div>
+          </div>
+          <div class="approw">
+            <div class="a"><div class="ic" style="background:#5AC8FA">⌁</div><div class="lb">AirDrop</div></div>
+            <div class="a"><div class="ic" style="background:#34C759">✆</div><div class="lb">Messages</div></div>
+            <div class="a"><div class="ic" style="background:#0A84FF">✉</div><div class="lb">Mail</div></div>
+            <div class="a"><div class="ic" style="background:#8E8E93">•••</div><div class="lb">More</div></div>
+          </div>
+          <div class="divider"></div>
+          <div class="act"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="3" width="8" height="10" rx="1.5"/><rect x="5" y="9" width="14" height="12" rx="2"/></svg></span>Copy</div>
+          <div class="act"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h5l2-3 4 6 2-3h5"/></svg></span>Add to Reading List</div>
+          <div class="act"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9a3 3 0 013 3v15H8a2 2 0 01-2-2V3z"/></svg></span>Add Bookmark</div>
+          <div class="act hot"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg></span>Add to Home Screen</div>
+          <div class="act"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="8" width="12" height="8" rx="1"/><path d="M8 8V5h8v3M7 16v3h10v-3"/></svg></span>Print</div>
+          <div class="act"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span>Find on Page</div>
+          <div class="act muted">Edit Actions…</div>
+          <div class="scrollbar"></div>
+        </div>
+        <div class="homebar"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-copy">
+    <div class="step-no"><span class="dot"></span><span class="t">iPhone · step 3 of 4</span></div>
+    <div class="eyebrow">The share sheet</div>
+    <h1 style="margin-top:18px">Scroll to Add to Home Screen.</h1>
+    <p class="lead">The action list holds more than fits on one screen, so scroll if you do not see it. Add to Home Screen sits near the middle of the list.</p>
+    <p class="note"><b>If it is missing:</b> scroll to the very bottom, tap <b>Edit Actions</b>, and add Add to Home Screen there.</p>
+  </div>
+
+  <svg class="arrows" viewBox="0 0 1920 1080">
+    <defs>
+      <marker id="a20" viewBox="0 0 24 24" markerWidth="17" markerHeight="17" refX="6" refY="12" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M2,2 L21,12 L2,22 L7,12 Z" fill="#C6A15B"/>
+      </marker>
+    </defs>
+    <rect x="312" y="689.6" width="412" height="45.1" rx="12" fill="none" stroke="#FFFCF6" stroke-width="6" opacity=".9"/>
+    <rect x="312" y="689.6" width="412" height="45.1" rx="12" fill="none" stroke="#C6A15B" stroke-width="3.5"/>
+    <path d="M860,688.15 C 815,696.15 797.0,676.15 734,712.15" fill="none" stroke="#C6A15B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#a20)"/>
+  </svg>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">20 / 28</span></div>
+</section>
+
+<!-- ═══════════ 21 · iOS ADD SHEET ═══════════ -->
+<section class="slide" data-name="21-ios-addsheet">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>05</i>Home screen · iPhone · step 4</div>
+  </div>
+
+  <div class="phone" style="left:300px;top:110px">
+    <div class="screen">
+      <div class="mock ios">
+        <div class="sitewrap"><img src="../../Images/walkthrough/home-ios-content.png" alt=""></div>
+        <div class="status">
+          <div>9:41</div>
+          <div class="sys">
+            <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+            <svg class="wifi" width="17" height="12" viewBox="0 0 17 12"><path d="M1 4.2a10.5 10.5 0 0115 0"/><path d="M4 7a6.4 6.4 0 019 0"/><path d="M7 9.8a2.4 2.4 0 013 0"/></svg>
+            <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.7" y="0.7" width="21" height="10.6" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".45"/><rect x="2.4" y="2.4" width="17" height="7.2" rx="1.8"/><path d="M23.4 4.2v3.6c1.4-.4 1.8-1 1.8-1.8s-.4-1.4-1.8-1.8z" opacity=".5"/></svg>
+          </div>
+        </div>
+        <div class="dim"></div>
+        <div class="sheet short">
+          <div class="sheetbar"><span class="cn">Cancel</span><span class="ti">Add to Home Screen</span><span class="ad">Add</span></div>
+          <div class="preview">
+            <img src="../../Images/walkthrough/app-icon-180.png" alt="">
+            <div class="nm">MOSAIC<em>|</em></div>
+          </div>
+          <div class="toggle">
+            <div><div class="tl">Open as Web App</div><div class="ts">Opens full screen, like an app</div></div>
+            <div class="sw"></div>
+          </div>
+        </div>
+        <div class="homebar"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-copy">
+    <div class="step-no"><span class="dot"></span><span class="t">iPhone · the last screen</span></div>
+    <div class="eyebrow">Open as Web App</div>
+    <h1 style="margin-top:18px">Leave the switch on. Tap Add.</h1>
+    <p class="lead">iOS 26 offers this switch for every site, and it starts on. On means the icon opens full screen, without Safari's bars. The name can be shortened first.</p>
+    <p class="note">Tap <b>Add</b> at the top right. To back out, tap <b>Cancel</b> at the top left.</p>
+  </div>
+
+  <svg class="arrows" viewBox="0 0 1920 1080">
+    <defs>
+      <marker id="a21" viewBox="0 0 24 24" markerWidth="17" markerHeight="17" refX="6" refY="12" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M2,2 L21,12 L2,22 L7,12 Z" fill="#C6A15B"/>
+      </marker>
+    </defs>
+    <rect x="657.6" y="750" width="61" height="43.5" rx="12" fill="none" stroke="#FFFCF6" stroke-width="6" opacity=".9"/>
+    <rect x="657.6" y="750" width="61" height="43.5" rx="12" fill="none" stroke="#C6A15B" stroke-width="3.5"/>
+    <path d="M860,747.75 C 815,755.75 794.3,735.75 728.6,771.75" fill="none" stroke="#C6A15B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#a21)"/>
+    <circle cx="731" cy="752" r="14" fill="#C6A15B"/><text x="731" y="757" font-size="14.5" font-weight="700" fill="#FFFCF6" text-anchor="middle" font-family="Segoe UI">1</text>
+    <rect x="638.3" y="921.4" width="48.4" height="27.1" rx="24" fill="none" stroke="#FFFCF6" stroke-width="6" opacity=".9"/>
+    <rect x="638.3" y="921.4" width="48.4" height="27.1" rx="24" fill="none" stroke="#C6A15B" stroke-width="3.5"/>
+    <path d="M860,906 C 815,914 778.3499999999999,896.4749999999999 696.6999999999999,934.9499999999999" fill="none" stroke="#C6A15B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#a21)"/>
+    <circle cx="700" cy="962" r="14" fill="#C6A15B"/><text x="700" y="967" font-size="14.5" font-weight="700" fill="#FFFCF6" text-anchor="middle" font-family="Segoe UI">2</text>
+  </svg>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">21 / 28</span></div>
+</section>
+
+<!-- ═══════════ 22 · iOS HOME SCREEN ═══════════ -->
+<section class="slide" data-name="22-ios-home">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>05</i>Home screen · iPhone · result</div>
+  </div>
+
+  <div class="phone" style="left:300px;top:110px">
+    <div class="screen">
+      <div class="mock ios">
+        <div class="wall"></div>
+        <div class="status" style="color:#fff;z-index:6">
+          <div>9:41</div>
+          <div class="sys">
+            <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+            <svg class="wifi" width="17" height="12" viewBox="0 0 17 12"><path d="M1 4.2a10.5 10.5 0 0115 0"/><path d="M4 7a6.4 6.4 0 019 0"/><path d="M7 9.8a2.4 2.4 0 013 0"/></svg>
+            <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.7" y="0.7" width="21" height="10.6" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".45"/><rect x="2.4" y="2.4" width="17" height="7.2" rx="1.8"/><path d="M23.4 4.2v3.6c1.4-.4 1.8-1 1.8-1.8s-.4-1.4-1.8-1.8z" opacity=".5"/></svg>
+          </div>
+        </div>
+        <div class="grid">
+          <div class="app"><div class="ic" style="background:#0A84FF">✉</div><div class="lb">Mail</div></div>
+          <div class="app"><div class="ic" style="background:#1B7FE0">◉</div><div class="lb">Safari</div></div>
+          <div class="app"><div class="ic" style="background:#34C759">✆</div><div class="lb">Messages</div></div>
+          <div class="app"><div class="ic" style="background:linear-gradient(140deg,#F7C948,#E86A5A)">✿</div><div class="lb">Photos</div></div>
+          <div class="app"><div class="ic" style="background:#8E8E93">♪</div><div class="lb">Music</div></div>
+          <div class="app mosaic"><div class="ic"><img src="../../Images/walkthrough/app-icon-180.png" alt=""></div><div class="lb">MOSAIC</div></div>
+          <div class="app"><div class="ic" style="background:#30B0C7">➤</div><div class="lb">Maps</div></div>
+          <div class="app"><div class="ic" style="background:#1C1C1E">◷</div><div class="lb">Clock</div></div>
+          <div class="app"><div class="ic" style="background:#636366">⚙</div><div class="lb">Settings</div></div>
+          <div class="app"><div class="ic" style="background:#3A3A3C">◉</div><div class="lb">Camera</div></div>
+          <div class="app"><div class="ic" style="background:#FFD60A;color:#7a5b00">✎</div><div class="lb">Notes</div></div>
+          <div class="app"><div class="ic" style="background:#FF3B30">▦</div><div class="lb">Calendar</div></div>
+        </div>
+        <div class="dock">
+          <div class="ic" style="background:#34C759">✆</div>
+          <div class="ic" style="background:#0A84FF">✉</div>
+          <div class="ic" style="background:#1B7FE0">◉</div>
+          <div class="ic" style="background:#8E8E93">♪</div>
+        </div>
+        <div class="homebar" style="background:rgba(255,255,255,.9)"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-copy">
+    <div class="chip">You tapped <b>Add</b></div>
+    <div class="eyebrow after">What you get</div>
+    <h1 style="margin-top:18px">It sits with your apps.</h1>
+    <p class="lead">The mosaic icon opens the site full screen, without Safari's bars, and keeps its own place in the app switcher.</p>
+    <p class="note"><b>Still the live site.</b> Open it and you see today's page. A change on the site shows up on the icon, with nothing to update.</p>
+  </div>
+
+  <svg class="arrows" viewBox="0 0 1920 1080">
+    <defs>
+      <marker id="a22" viewBox="0 0 24 24" markerWidth="17" markerHeight="17" refX="6" refY="12" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M2,2 L21,12 L2,22 L7,12 Z" fill="#C6A15B"/>
+      </marker>
+    </defs>
+    <rect x="422.3" y="332.6" width="72" height="90.2" rx="20" fill="none" stroke="#FFFCF6" stroke-width="6" opacity=".9"/>
+    <rect x="422.3" y="332.6" width="72" height="90.2" rx="20" fill="none" stroke="#C6A15B" stroke-width="3.5"/>
+    <path d="M860,318 C 815,326 682.15,323.85 504.3,377.70000000000005" fill="none" stroke="#C6A15B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#a22)"/>
+  </svg>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">22 / 28</span></div>
+</section>
+
+<!-- ═══════════ 23 · ANDROID CHROME ═══════════ -->
+<section class="slide" data-name="23-android-chrome">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>05</i>Home screen · Android</div>
+  </div>
+
+  <div class="phone" style="left:300px;top:110px">
+    <div class="screen">
+      <div class="mock android">
+        <div class="content"><img src="../../Images/walkthrough/home-android-content.png" alt=""></div>
+        <div class="toolbar"></div>
+        <div class="addr"><span class="l"></span><span class="u">mosaiclive.org</span></div>
+        <div class="tabs"><span class="sq">1</span></div>
+        <div class="more"><span><i></i><i></i><i></i></span></div>
+        <div class="status">
+          <div>9:41</div>
+          <div class="sys">
+            <svg width="15" height="10" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+            <svg class="wifi" width="14" height="10" viewBox="0 0 17 12"><path d="M1 4.2a10.5 10.5 0 0115 0"/><path d="M4 7a6.4 6.4 0 019 0"/><path d="M7 9.8a2.4 2.4 0 013 0"/></svg>
+            <svg width="20" height="10" viewBox="0 0 25 12"><rect x="0.7" y="0.7" width="21" height="10.6" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".45"/><rect x="2.4" y="2.4" width="17" height="7.2" rx="1.8"/></svg>
+          </div>
+        </div>
+        <div class="nav"><div class="pill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-copy">
+    <div class="step-no"><span class="dot"></span><span class="t">Android · step 1 of 4</span></div>
+    <div class="eyebrow">Chrome · the top bar</div>
+    <h1 style="margin-top:18px">Start at the three dots.</h1>
+    <p class="lead">Open the site in Chrome. The <b>⋮</b> button sits at the top right, at the end of the address bar, beside the tab count.</p>
+    <p class="note"><b>Safari steps do not apply here.</b> Android uses Chrome's menu, and the wording differs by version.</p>
+  </div>
+
+  <svg class="arrows" viewBox="0 0 1920 1080">
+    <defs>
+      <marker id="a23" viewBox="0 0 24 24" markerWidth="17" markerHeight="17" refX="6" refY="12" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M2,2 L21,12 L2,22 L7,12 Z" fill="#C6A15B"/>
+      </marker>
+    </defs>
+    <rect x="659.9" y="160.5" width="46.9" height="42.7" rx="12" fill="none" stroke="#FFFCF6" stroke-width="6" opacity=".9"/>
+    <rect x="659.9" y="160.5" width="46.9" height="42.7" rx="12" fill="none" stroke="#C6A15B" stroke-width="3.5"/>
+    <path d="M860,157.85 C 815,165.85 788.4,145.85 716.8,181.85" fill="none" stroke="#C6A15B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#a23)"/>
+  </svg>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">23 / 28</span></div>
+</section>
+
+<!-- ═══════════ 24 · ANDROID MENU ═══════════ -->
+<section class="slide" data-name="24-android-menu">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>05</i>Home screen · Android · step 2</div>
+  </div>
+
+  <div class="phone" style="left:300px;top:110px">
+    <div class="screen">
+      <div class="mock android">
+        <div class="content"><img src="../../Images/walkthrough/home-android-content.png" alt=""></div>
+        <div class="toolbar"></div>
+        <div class="addr"><span class="l"></span><span class="u">mosaiclive.org</span></div>
+        <div class="tabs"><span class="sq">1</span></div>
+        <div class="more"><span><i></i><i></i><i></i></span></div>
+        <div class="status">
+          <div>9:41</div>
+          <div class="sys">
+            <svg width="15" height="10" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+            <svg class="wifi" width="14" height="10" viewBox="0 0 17 12"><path d="M1 4.2a10.5 10.5 0 0115 0"/><path d="M4 7a6.4 6.4 0 019 0"/><path d="M7 9.8a2.4 2.4 0 013 0"/></svg>
+            <svg width="20" height="10" viewBox="0 0 25 12"><rect x="0.7" y="0.7" width="21" height="10.6" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".45"/><rect x="2.4" y="2.4" width="17" height="7.2" rx="1.8"/></svg>
+          </div>
+        </div>
+        <div class="dim"></div>
+        <div class="sheet gsheet">
+          <div class="grab"></div>
+          <div class="shortcuts">
+            <div class="s"><div class="c">＋</div><div class="l">New tab</div></div>
+            <div class="s"><div class="c">◐</div><div class="l">Incognito</div></div>
+            <div class="s"><div class="c">◷</div><div class="l">History</div></div>
+            <div class="s"><div class="c">↓</div><div class="l">Downloads</div></div>
+            <div class="s"><div class="c">☆</div><div class="l">Bookmarks</div></div>
+          </div>
+          <div class="line"></div>
+          <div class="arow">Share…</div>
+          <div class="arow hot">
+            <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#202124" stroke-width="1.7" stroke-linecap="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M12 8v6M9 11h6"/></svg></span>
+            Install and create shortcut
+          </div>
+          <div class="arow">Desktop site</div>
+          <div class="arow">Settings</div>
+        </div>
+        <div class="nav"><div class="pill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-copy">
+    <div class="step-no"><span class="dot"></span><span class="t">Android · step 2 of 4</span></div>
+    <div class="eyebrow">The Chrome menu</div>
+    <h1 style="margin-top:18px">Look for Install and create shortcut.</h1>
+    <p class="lead">Current Chrome uses that name. Older phones still say <b>Add to Home screen</b>. Either way, the next screen is the same.</p>
+    <p class="note">It sits just under Share. If your menu shows <b>Create shortcut</b> as its own item, tap that instead.</p>
+  </div>
+
+  <svg class="arrows" viewBox="0 0 1920 1080">
+    <defs>
+      <marker id="a24" viewBox="0 0 24 24" markerWidth="17" markerHeight="17" refX="6" refY="12" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M2,2 L21,12 L2,22 L7,12 Z" fill="#C6A15B"/>
+      </marker>
+    </defs>
+    <rect x="312" y="862.3" width="412" height="45.1" rx="12" fill="none" stroke="#FFFCF6" stroke-width="6" opacity=".9"/>
+    <rect x="312" y="862.3" width="412" height="45.1" rx="12" fill="none" stroke="#C6A15B" stroke-width="3.5"/>
+    <path d="M860,860.8499999999999 C 815,868.8499999999999 797.0,848.8499999999999 734,884.8499999999999" fill="none" stroke="#C6A15B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#a24)"/>
+  </svg>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">24 / 28</span></div>
+</section>
+
+<!-- ═══════════ 25 · ANDROID DIALOG ═══════════ -->
+<section class="slide" data-name="25-android-dialog">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>05</i>Home screen · Android · step 3</div>
+  </div>
+
+  <div class="phone" style="left:300px;top:110px">
+    <div class="screen">
+      <div class="mock android">
+        <div class="content"><img src="../../Images/walkthrough/home-android-content.png" alt=""></div>
+        <div class="toolbar"></div>
+        <div class="addr"><span class="l"></span><span class="u">mosaiclive.org</span></div>
+        <div class="tabs"><span class="sq">1</span></div>
+        <div class="more"><span><i></i><i></i><i></i></span></div>
+        <div class="status">
+          <div>9:41</div>
+          <div class="sys">
+            <svg width="15" height="10" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+            <svg class="wifi" width="14" height="10" viewBox="0 0 17 12"><path d="M1 4.2a10.5 10.5 0 0115 0"/><path d="M4 7a6.4 6.4 0 019 0"/><path d="M7 9.8a2.4 2.4 0 013 0"/></svg>
+            <svg width="20" height="10" viewBox="0 0 25 12"><rect x="0.7" y="0.7" width="21" height="10.6" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".45"/><rect x="2.4" y="2.4" width="17" height="7.2" rx="1.8"/></svg>
+          </div>
+        </div>
+        <div class="dim"></div>
+        <div class="dialog">
+          <h3>Create shortcut</h3>
+          <div class="dr">
+            <img src="../../Images/walkthrough/app-icon-180.png" alt="">
+            <div class="fld">MOSAIC</div>
+          </div>
+          <div class="hint">The name can be edited. A longer name is shortened on the home screen.</div>
+          <div class="btns"><span class="b">Cancel</span><span class="b solid">Add</span></div>
+        </div>
+        <div class="nav"><div class="pill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-copy">
+    <div class="step-no"><span class="dot"></span><span class="t">Android · step 3 of 4</span></div>
+    <div class="eyebrow">Create shortcut</div>
+    <h1 style="margin-top:18px">Name it, then Add.</h1>
+    <p class="lead">Chrome opens a small dialog. The name field is editable, and it is filled with the full page title. Shorten it to <b>MOSAIC</b> so the label fits under the icon.</p>
+    <p class="note"><b>Add</b> is the solid button on the right. <b>Cancel</b> leaves the home screen untouched.</p>
+  </div>
+
+  <svg class="arrows" viewBox="0 0 1920 1080">
+    <defs>
+      <marker id="a25" viewBox="0 0 24 24" markerWidth="17" markerHeight="17" refX="6" refY="12" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M2,2 L21,12 L2,22 L7,12 Z" fill="#C6A15B"/>
+      </marker>
+    </defs>
+    <rect x="424.5" y="504" width="246.7" height="46.9" rx="10" fill="none" stroke="#FFFCF6" stroke-width="6" opacity=".9"/>
+    <rect x="424.5" y="504" width="246.7" height="46.9" rx="10" fill="none" stroke="#C6A15B" stroke-width="3.5"/>
+    <path d="M860,503.45000000000005 C 815,511.45000000000005 770.6,491.45000000000005 681.2,527.45" fill="none" stroke="#C6A15B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#a25)"/>
+    <circle cx="687" cy="508" r="14" fill="#C6A15B"/><text x="687" y="513" font-size="14.5" font-weight="700" fill="#FFFCF6" text-anchor="middle" font-family="Segoe UI">1</text>
+    <rect x="611.3" y="620.7" width="49.9" height="33.5" rx="20" fill="none" stroke="#FFFCF6" stroke-width="6" opacity=".9"/>
+    <rect x="611.3" y="620.7" width="49.9" height="33.5" rx="20" fill="none" stroke="#C6A15B" stroke-width="3.5"/>
+    <path d="M860,604 C 815,612 765.5999999999999,596.725 671.1999999999999,637.45" fill="none" stroke="#C6A15B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#a25)"/>
+    <circle cx="686" cy="668" r="14" fill="#C6A15B"/><text x="686" y="673" font-size="14.5" font-weight="700" fill="#FFFCF6" text-anchor="middle" font-family="Segoe UI">2</text>
+  </svg>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">25 / 28</span></div>
+</section>
+
+<!-- ═══════════ 26 · ANDROID HOME ═══════════ -->
+<section class="slide" data-name="26-android-home">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>05</i>Home screen · Android · result</div>
+  </div>
+
+  <div class="phone" style="left:300px;top:110px">
+    <div class="screen">
+      <div class="mock android">
+        <div class="ghome"></div>
+        <div class="status" style="color:#fff;z-index:6">
+          <div>9:41</div>
+          <div class="sys">
+            <svg width="15" height="10" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+            <svg class="wifi" width="14" height="10" viewBox="0 0 17 12"><path d="M1 4.2a10.5 10.5 0 0115 0"/><path d="M4 7a6.4 6.4 0 019 0"/><path d="M7 9.8a2.4 2.4 0 013 0"/></svg>
+            <svg width="20" height="10" viewBox="0 0 25 12"><rect x="0.7" y="0.7" width="21" height="10.6" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".45"/><rect x="2.4" y="2.4" width="17" height="7.2" rx="1.8"/></svg>
+          </div>
+        </div>
+        <div class="clock"><div class="t">9:41</div><div class="d">Sunday, 25 October</div></div>
+        <div class="agrid">
+          <div class="ag"><div class="ic" style="background:#1a73e8">◉</div><div class="lb">Chrome</div></div>
+          <div class="ag"><div class="ic" style="background:#34a853">✆</div><div class="lb">Phone</div></div>
+          <div class="ag"><div class="ic" style="background:#fbbc05;color:#5b4300">✉</div><div class="lb">Messages</div></div>
+          <div class="ag"><div class="ic" style="background:#ea4335">◎</div><div class="lb">Camera</div></div>
+          <div class="ag mosaic"><div class="ic"><img src="../../Images/walkthrough/app-icon-180.png" alt=""><span class="badge"><span></span></span></div><div class="lb">MOSAIC</div></div>
+          <div class="ag"><div class="ic" style="background:#3c4043">♪</div><div class="lb">Music</div></div>
+          <div class="ag"><div class="ic" style="background:#0b8043">➤</div><div class="lb">Maps</div></div>
+          <div class="ag"><div class="ic" style="background:#5f6368">◷</div><div class="lb">Clock</div></div>
+        </div>
+        <div class="search"><span class="g"></span>Search</div>
+        <div class="gnav"><div class="pill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-copy">
+    <div class="chip">You tapped <b>Add</b></div>
+    <div class="eyebrow after">What you get</div>
+    <h1 style="margin-top:18px">The icon carries Chrome's badge.</h1>
+    <p class="lead">Android opens this one inside Chrome, with the address bar and Chrome's badge on the icon. That is expected: Chrome made a shortcut, not an installed app.</p>
+    <p class="note"><b>Still the live site.</b> The shortcut points at the address, so the page is always current.</p>
+  </div>
+
+  <svg class="arrows" viewBox="0 0 1920 1080">
+    <defs>
+      <marker id="a26" viewBox="0 0 24 24" markerWidth="17" markerHeight="17" refX="6" refY="12" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M2,2 L21,12 L2,22 L7,12 Z" fill="#C6A15B"/>
+      </marker>
+    </defs>
+    <rect x="342.3" y="509.6" width="67.7" height="88" rx="18" fill="none" stroke="#FFFCF6" stroke-width="6" opacity=".9"/>
+    <rect x="342.3" y="509.6" width="67.7" height="88" rx="18" fill="none" stroke="#C6A15B" stroke-width="3.5"/>
+    <path d="M860,760 C 815,768 619.7675,659.8 379.535,607.6" fill="none" stroke="#C6A15B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#a26)"/>
+  </svg>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">26 / 28</span></div>
+</section>
+
+<!-- ═══════════ 27 · COMPARISON ═══════════ -->
+<section class="slide" data-name="27-what-it-is">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="sec"><i>05</i>The honest comparison</div>
+  </div>
+
+  <div style="position:absolute;left:120px;top:180px;width:1680px">
+    <div class="eyebrow">Two phones, two different results</div>
+    <h1 style="margin-top:18px;font-size:60px">What the icon actually is.</h1>
+    <p class="lead" style="margin-top:20px;max-width:1180px">iOS 26 turns the icon into a web app. Android Chrome makes a shortcut that opens in the browser. Both load the live site, and both use the church's own mosaic mark.</p>
+  </div>
+
+  <div style="position:absolute;left:120px;top:470px;width:1680px">
+    <div class="cmp">
+      <div class="h">Where</div><div class="h">What it is</div><div class="h">How it opens</div>
+
+      <div class="k">iPhone, Safari</div><div class="v"><b>Web app</b><br>Built by iOS 26 from the page itself</div><div class="v">Full screen, without Safari's bars. The switch is <b>Open as Web App</b>.</div>
+
+      <div class="k">Android, Chrome</div><div class="v"><b>Shortcut</b><br>No app is installed</div><div class="v">Inside Chrome, with the address bar. The icon shows a small Chrome badge.</div>
+
+      <div class="k">Both</div><div class="v"><b>Live site</b><br>No offline copy</div><div class="v">Needs a connection. A change on the site appears the next time it opens.</div>
+
+      <div class="k">Both</div><div class="v"><b>The church's mark</b><br>From the site's own icon files</div><div class="v">Mosaic dove on ivory. The name under it is editable at the moment it is added.</div>
+    </div>
+  </div>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">27 / 28</span></div>
+</section>
+
+<!-- ═══════════ 28 · CLOSE ═══════════ -->
+<section class="slide dark" data-name="28-close">
+  <div class="hdr">
+    <div class="brand"><img src="../../Images/presentation/logo-mark.png" alt=""><span>MOSAIC Christian Community</span></div>
+    <div class="micro" style="color:rgba(247,243,234,.55)">A phone, step by step</div>
+  </div>
+
+  <div class="closing">
+    <div class="eyebrow">One address</div>
+    <h1 style="margin-top:22px;font-size:78px;line-height:1.04">Every screen<br>in this deck sits<br>behind one link.</h1>
+    <div style="width:132px;height:2px;background:#C6A15B;margin:42px 0 34px"></div>
+    <div class="serif" style="font-size:46px;color:#E7C27B">www.mosaiclive.org</div>
+    <p class="lead" style="margin-top:26px;max-width:640px">Membership, attendance, giving, and the home screen icon all start there. Nobody has to be taught a second address.</p>
+  </div>
+
+  <div class="ftr"><span>MOSAIC Christian Community</span><span class="rule"></span><span class="pg">28 / 28</span></div>
+</section>
+
+</body>
+</html>

@@ -430,7 +430,7 @@ export type Visitor = {
   name: string;
   email: string;
   phone: string;
-  inquiryType: "visit" | "prayer" | "general";
+  inquiryType: "visit" | "prayer" | "general" | "department";
   message: string;
   createdAt: string;
   status: "new" | "contacted" | "followed_up" | "closed";

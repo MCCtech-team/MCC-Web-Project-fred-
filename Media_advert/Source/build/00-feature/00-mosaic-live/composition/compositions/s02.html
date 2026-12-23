@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8" /><title>One address for the church — s02</title></head>
+  <body>
+    <template>
+      <style>
+        @import url("tokens.css");
+        @import url("ui.css");
+        #root { position: absolute; inset: 0; overflow: hidden; }
+      </style>
+      <div id="root" data-composition-id="s02" data-width="1920" data-height="1080">
+        <div class="scene scene-cream">
+        <div class="mast">
+          <div class="brand"><span class="plate"><img src="assets/mcc-logo.png" alt="" /></span><span class="brand-name">MOSAIC Christian Community</span></div>
+          <div class="section">Feature</div>
+        </div>
+        <div class="statement">
+          <div class="eyebrow" id="e">One place</div>
+          <div class="display" id="h">The week and the welcome, in one place.</div>
+          <div class="lede" id="l">Service times, the address, the giving codes and the way to join the family are on the same site.</div>
+        </div>
+        <div class="side-facts"><div class="fact f0"><div class="k">Open to anyone</div><div class="v">No app to install. No account to create.</div></div><div class="fact f1"><div class="k">Made for a phone</div><div class="v">The same page at any screen size.</div></div></div>
+        <div class="foot"><span>MOSAIC Christian Community</span><span class="rule"></span><span>mosaiclive.org</span></div>
+      </div>
+      </div>
+      <script>
+        (function () {
+          var tl = gsap.timeline({ paused: true });
+          KIT.staggerIn(tl, ["#e", "#h", "#l"], 0.24, 0.24, { y: 30, duration: 0.65 });
+      KIT.staggerIn(tl, gsap.utils.toArray(".side-facts .fact"), 0.75, 0.2, { y: 18, duration: 0.5 });
+          window.__timelines["s02"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

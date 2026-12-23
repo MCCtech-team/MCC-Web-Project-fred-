@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8" /><title>One address for the church — s04</title></head>
+  <body>
+    <template>
+      <style>
+        @import url("tokens.css");
+        @import url("ui.css");
+        #root { position: absolute; inset: 0; overflow: hidden; }
+      </style>
+      <div id="root" data-composition-id="s04" data-width="1920" data-height="1080">
+        <div class="scene scene-dark">
+        <div class="lockup">
+          <span class="plate" id="lg"><img src="assets/mcc-logo.png" alt="" /></span>
+          <div class="tag" id="tg">A church family in Changchun</div>
+          <div class="url" id="u">www.mosaiclive.org</div>
+        </div>
+      </div>
+      </div>
+      <script>
+        (function () {
+          var tl = gsap.timeline({ paused: true });
+          KIT.pop(tl, "#lg", 0.15, 0.55);
+      KIT.staggerIn(tl, ["#tg", "#u"], 0.55, 0.22, { y: 16, duration: 0.5 });
+          window.__timelines["s04"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,732 @@
+{
+  "ok": false,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "filesScanned": 10
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": false,
+    "errorCount": 3,
+    "warningCount": 0,
+    "infoCount": 7,
+    "findings": [
+      {
+        "code": "content_overlap",
+        "severity": "error",
+        "time": 40.25,
+        "selector": "#s05 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 1183,
+          "top": 285.03,
+          "right": 1309.84,
+          "bottom": 299.03,
+          "width": 126.84,
+          "height": 14
+        },
+        "containerSelector": "div.dialog > h2:nth-of-type(1)",
+        "text": "FIND YOUR NAME",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply.",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 1183,
+          "y": 285.03,
+          "width": 126.84,
+          "height": 14
+        },
+        "firstSeen": 34.628,
+        "lastSeen": 43.623,
+        "occurrences": 22,
+        "heldMs": 8994.999999999998,
+        "times": [
+          34.628,
+          35.078,
+          35.528,
+          35.978,
+          36.427,
+          36.877,
+          37.327,
+          37.777,
+          38.226,
+          38.676,
+          39.126,
+          39.575,
+          40.025,
+          40.25,
+          40.475,
+          40.925,
+          41.374,
+          41.824,
+          42.274,
+          42.723,
+          43.173,
+          43.623
+        ]
+      },
+      {
+        "code": "content_overlap",
+        "severity": "error",
+        "time": 40.25,
+        "selector": "#s05 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(2)",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 1203,
+          "top": 456.03,
+          "right": 1295.47,
+          "bottom": 476.03,
+          "width": 92.47,
+          "height": 20
+        },
+        "containerSelector": "div.hint",
+        "text": "Nath* Col* •••• 7306",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply.",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 1203,
+          "y": 456.03,
+          "width": 92.47,
+          "height": 20
+        },
+        "firstSeen": 34.628,
+        "lastSeen": 43.623,
+        "occurrences": 22,
+        "heldMs": 8994.999999999998,
+        "times": [
+          34.628,
+          35.078,
+          35.528,
+          35.978,
+          36.427,
+          36.877,
+          37.327,
+          37.777,
+          38.226,
+          38.676,
+          39.126,
+          39.575,
+          40.025,
+          40.25,
+          40.475,
+          40.925,
+          41.374,
+          41.824,
+          42.274,
+          42.723,
+          43.173,
+          43.623
+        ]
+      },
+      {
+        "code": "content_overlap",
+        "severity": "error",
+        "time": 40.25,
+        "selector": "#s05 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(4)",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 1183,
+          "top": 509.03,
+          "right": 1531.88,
+          "bottom": 543.22,
+          "width": 348.88,
+          "height": 34.19
+        },
+        "containerSelector": "div.ghost",
+        "text": "Tap your name. Names are partly hidden to keep the list private.",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply.",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 1183,
+          "y": 509.03,
+          "width": 348.88,
+          "height": 34.19
+        },
+        "firstSeen": 34.628,
+        "lastSeen": 43.623,
+        "occurrences": 22,
+        "heldMs": 8994.999999999998,
+        "times": [
+          34.628,
+          35.078,
+          35.528,
+          35.978,
+          36.427,
+          36.877,
+          37.327,
+          37.777,
+          38.226,
+          38.676,
+          39.126,
+          39.575,
+          40.025,
+          40.25,
+          40.475,
+          40.925,
+          41.374,
+          41.824,
+          42.274,
+          42.723,
+          43.173,
+          43.623
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 40.25,
+        "selector": "#s05 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 1183,
+          "top": 285.03,
+          "right": 1309.84,
+          "bottom": 299.03,
+          "width": 126.84,
+          "height": 14
+        },
+        "containerSelector": "div.dialog",
+        "text": "Find your name",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 1,
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 1183,
+          "y": 285.03,
+          "width": 126.84,
+          "height": 14
+        },
+        "firstSeen": 40.25,
+        "lastSeen": 40.25,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          40.25
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 40.25,
+        "selector": "#s05 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 1230,
+          "top": 327.53,
+          "right": 1250.75,
+          "bottom": 348.53,
+          "width": 20.75,
+          "height": 21
+        },
+        "containerSelector": "div.dialog",
+        "text": "na",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 1,
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 1230,
+          "y": 327.53,
+          "width": 20.75,
+          "height": 21
+        },
+        "firstSeen": 40.25,
+        "lastSeen": 40.25,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          40.25
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 40.25,
+        "selector": "#s05 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 1203,
+          "top": 398.03,
+          "right": 1313.05,
+          "bottom": 418.03,
+          "width": 110.05,
+          "height": 20
+        },
+        "containerSelector": "div.person",
+        "text": "Naom* Cart*",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 1,
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 1203,
+          "y": 398.03,
+          "width": 110.05,
+          "height": 20
+        },
+        "firstSeen": 40.25,
+        "lastSeen": 40.25,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          40.25
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 40.25,
+        "selector": "#s05 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1) > span:nth-of-type(1)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 1456.63,
+          "top": 400.03,
+          "right": 1523,
+          "bottom": 416.03,
+          "width": 66.38,
+          "height": 16
+        },
+        "containerSelector": "div.person",
+        "text": "•••• 4821",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 1,
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 1456.63,
+          "y": 400.03,
+          "width": 66.38,
+          "height": 16
+        },
+        "firstSeen": 40.25,
+        "lastSeen": 40.25,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          40.25
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 40.25,
+        "selector": "#s05 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(2)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 1203,
+          "top": 456.03,
+          "right": 1295.47,
+          "bottom": 476.03,
+          "width": 92.47,
+          "height": 20
+        },
+        "containerSelector": "div.dialog",
+        "text": "Nath* Col*",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 1,
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 1203,
+          "y": 456.03,
+          "width": 92.47,
+          "height": 20
+        },
+        "firstSeen": 40.25,
+        "lastSeen": 40.25,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          40.25
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 40.25,
+        "selector": "#s05 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(2) > span:nth-of-type(1)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 1456.63,
+          "top": 458.03,
+          "right": 1523,
+          "bottom": 474.03,
+          "width": 66.38,
+          "height": 16
+        },
+        "containerSelector": "div.dialog",
+        "text": "•••• 7306",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 1,
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 1456.63,
+          "y": 458.03,
+          "width": 66.38,
+          "height": 16
+        },
+        "firstSeen": 40.25,
+        "lastSeen": 40.25,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          40.25
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 40.25,
+        "selector": "#s05 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(4)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 1183,
+          "top": 509.03,
+          "right": 1531.88,
+          "bottom": 543.22,
+          "width": 348.88,
+          "height": 34.19
+        },
+        "containerSelector": "div.dialog",
+        "text": "Tap your name. Names are partly hidden to keep the list private.",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 1,
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 1183,
+          "y": 509.03,
+          "width": 348.88,
+          "height": 34.19
+        },
+        "firstSeen": 40.25,
+        "lastSeen": 40.25,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          40.25
+        ]
+      }
+    ],
+    "duration": 80.5,
+    "samples": [
+      4.472,
+      13.417,
+      22.361,
+      31.306,
+      40.25,
+      49.194,
+      58.139,
+      67.083,
+      76.028
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 10,
+    "truncated": false
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 10,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1:1; WCAG AA requires 3:1.",
+        "text": "Check in",
+        "fg": "rgb(247,243,234)",
+        "bg": "rgb(247,243,234)",
+        "ratio": 1,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(142,140,135)",
+        "large": true,
+        "selector": "div > div:nth-of-type(4) > div > div > div:nth-of-type(3) > div > div:nth-of-type(3) > div > h1",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s04.html",
+        "bbox": {
+          "x": 1170,
+          "y": 154.63470458984375,
+          "width": 386,
+          "height": 42
+        },
+        "time": 22.361,
+        "times": [
+          22.361
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1:1; WCAG AA requires 3:1.",
+        "text": "Check in",
+        "fg": "rgb(247,243,234)",
+        "bg": "rgb(247,243,234)",
+        "ratio": 1,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(142,140,135)",
+        "large": true,
+        "selector": "div > div:nth-of-type(5) > div > div > div:nth-of-type(3) > div > div:nth-of-type(3) > div > h1",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 1170,
+          "y": 154,
+          "width": 386,
+          "height": 42
+        },
+        "time": 40.25,
+        "times": [
+          40.25
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1.17:1; WCAG AA requires 4.5:1.",
+        "text": "•••• 4821",
+        "fg": "rgb(249,248,245)",
+        "bg": "rgb(235,230,220)",
+        "ratio": 1.17,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(104,103,102)",
+        "large": false,
+        "selector": "div > div:nth-of-type(5) > div > div > div:nth-of-type(3) > div > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1) > span",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 1456.625,
+          "y": 400.03125,
+          "width": 66.375,
+          "height": 16
+        },
+        "time": 40.25,
+        "times": [
+          40.25
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1.11:1; WCAG AA requires 4.5:1.",
+        "text": "Nath* Col* •••• 7306",
+        "fg": "rgb(247,243,234)",
+        "bg": "rgb(255,255,255)",
+        "ratio": 1.11,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(120,118,114)",
+        "large": false,
+        "selector": "div > div:nth-of-type(5) > div > div > div:nth-of-type(3) > div > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 1188,
+          "y": 438.03125,
+          "width": 350,
+          "height": 56
+        },
+        "time": 40.25,
+        "times": [
+          40.25
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 4:1; WCAG AA requires 4.5:1.",
+        "text": "•••• 7306",
+        "fg": "rgb(127,127,127)",
+        "bg": "rgb(255,255,255)",
+        "ratio": 4,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(118,118,118)",
+        "large": false,
+        "selector": "div > div:nth-of-type(5) > div > div > div:nth-of-type(3) > div > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(2) > span",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 1456.625,
+          "y": 458.03125,
+          "width": 66.375,
+          "height": 16
+        },
+        "time": 40.25,
+        "times": [
+          40.25
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 4.19:1; WCAG AA requires 4.5:1.",
+        "text": "Tap your name. Names are partly hidden to keep the",
+        "fg": "rgb(99,101,101)",
+        "bg": "rgb(214,219,217)",
+        "ratio": 4.19,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(94,96,96)",
+        "large": false,
+        "selector": "div > div:nth-of-type(5) > div > div > div:nth-of-type(3) > div > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(4)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 1183,
+          "y": 508.03125,
+          "width": 360,
+          "height": 36.375
+        },
+        "time": 40.25,
+        "times": [
+          40.25
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1.11:1; WCAG AA requires 3:1.",
+        "text": "Is this you?",
+        "fg": "rgb(247,243,234)",
+        "bg": "rgb(255,255,255)",
+        "ratio": 1.11,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(150,148,142)",
+        "large": true,
+        "selector": "div > div:nth-of-type(5) > div > div > div:nth-of-type(3) > div > div:nth-of-type(4) > div:nth-of-type(2) > div > h2",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 1185,
+          "y": 285.59375,
+          "width": 356,
+          "height": 35
+        },
+        "time": 40.25,
+        "times": [
+          40.25
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1.12:1; WCAG AA requires 3:1.",
+        "text": "Naom* Cart*",
+        "fg": "rgb(247,243,234)",
+        "bg": "rgb(235,230,220)",
+        "ratio": 1.12,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(134,132,127)",
+        "large": true,
+        "selector": "div > div:nth-of-type(5) > div > div > div:nth-of-type(3) > div > div:nth-of-type(4) > div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 1205,
+          "y": 354.59375,
+          "width": 316,
+          "height": 32
+        },
+        "time": 40.25,
+        "times": [
+          40.25
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1:1; WCAG AA requires 3:1.",
+        "text": "Check in",
+        "fg": "rgb(247,243,234)",
+        "bg": "rgb(247,243,234)",
+        "ratio": 1,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(142,140,135)",
+        "large": true,
+        "selector": "div > div:nth-of-type(7) > div > div > div:nth-of-type(3) > div > div:nth-of-type(3) > div:nth-of-type(1) > h1",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s07.html",
+        "bbox": {
+          "x": 1170,
+          "y": 154,
+          "width": 386,
+          "height": 42
+        },
+        "time": 58.139,
+        "times": [
+          58.139
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1.09:1; WCAG AA requires 3:1.",
+        "text": "First time with us?",
+        "fg": "rgb(247,243,234)",
+        "bg": "rgb(253,253,251)",
+        "ratio": 1.09,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(149,147,141)",
+        "large": true,
+        "selector": "div > div:nth-of-type(7) > div > div > div:nth-of-type(3) > div > div:nth-of-type(3) > div:nth-of-type(2) > h2",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s07.html",
+        "bbox": {
+          "x": 1183,
+          "y": 285.03125,
+          "width": 360,
+          "height": 27
+        },
+        "time": 58.139,
+        "times": [
+          58.139
+        ]
+      }
+    ],
+    "enabled": true,
+    "samples": [
+      4.472,
+      22.361,
+      40.25,
+      58.139,
+      76.028
+    ],
+    "checked": 69,
+    "passed": 59
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

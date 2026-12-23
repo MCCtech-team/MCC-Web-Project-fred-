@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8" /><title>Join the Mosaic family — s03</title></head>
+  <body>
+    <template>
+      <style>
+        @import url("tokens.css");
+        @import url("ui.css");
+        #root { position: absolute; inset: 0; overflow: hidden; }
+      </style>
+      <div id="root" data-composition-id="s03" data-width="1920" data-height="1080">
+        <div class="scene scene-dark">
+        <div class="browser" id="br">
+          <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="urlbar">www.mosaiclive.org/membership/create</div></div>
+          <div class="viewport"><div class="site-head">
+    <div class="left">
+      <span class="plate"><img src="assets/mcc-logo.png" alt="" /></span>
+      <span class="nm">MOSAIC Christian Community</span>
+    </div>
+    <div class="site-nav"><span>Home</span><span>Events</span><span>Departments</span><span>Bible Plan</span><span>Resources</span><span>Giving</span><span>Visit</span></div>
+  </div><div class="site-hero short" id="b1">
+          <div class="inner">
+            
+            <div class="eb">Membership</div>
+            <h1>Join the Mosaic family</h1>
+            
+          </div>
+        </div><div class="site-body"><div class="wrap"><div class="intro" id="b2">
+          <h2>Why Membership Matters</h2>
+          <p>Becoming a member is how we know who is part of this family, so nobody is missed. It lets us reach you about services, gatherings and changes, check in when you have been away, and pray with you when you need it.</p><p>It also helps us care for the church as a whole — knowing our members well enough to connect you with a growth group, a ministry that fits you, and people who will walk alongside you. Your details stay with the church team and are never shown on this website.</p>
+        </div></div></div></div>
+        </div>
+        <div class="stepbar" id="sb"><div class="n">1</div><div class="tx">The page explains what membership is for before it asks for anything.</div></div>
+      </div>
+      </div>
+      <script>
+        (function () {
+          var tl = gsap.timeline({ paused: true });
+          tl.fromTo("#br", { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: KIT.EASE }, 0.05);
+      tl.fromTo("#sb", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: KIT.EASE }, 0.15);
+      tl.fromTo("#b1", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: KIT.EASE }, 1.15);
+      tl.fromTo("#b2", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: KIT.EASE }, 1.49);
+          window.__timelines["s03"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

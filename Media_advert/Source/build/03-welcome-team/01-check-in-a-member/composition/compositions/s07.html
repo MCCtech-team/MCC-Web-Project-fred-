@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8" /><title>Check in a member — s07</title></head>
+  <body>
+    <template>
+      <style>
+        @import url("tokens.css");
+        @import url("ui.css");
+        #root { position: absolute; inset: 0; overflow: hidden; }
+      </style>
+      <div id="root" data-composition-id="s07" data-width="1920" data-height="1080">
+        <div class="scene scene-dark">
+        <div class="mast">
+          <div class="brand"><span class="plate"><img src="assets/mcc-logo.png" alt="" /></span><span class="brand-name">MOSAIC Christian Community</span></div>
+          <div class="section">Welcome team</div>
+        </div>
+        <div class="statement" style="top:300px;width:860px">
+          <div class="eyebrow" id="e">Someone new</div>
+          <div class="display" style="font-size:74px" id="h">First time with us?</div>
+          <div class="lede" id="l" style="font-size:24px;max-width:800px">Leave your name and we will say hello properly.</div>
+        </div>
+        
+        <div class="phone-frame" id="ph">
+          <div class="phone-screen">
+            <div class="phone-notch"></div>
+            <div class="sample" style="top:52px">Sample data</div>
+            <div id="kh"><div class="kiosk-head">
+        <div class="kiosk-eyebrow">MCC</div>
+        <h1>Check in</h1>
+        <div class="kiosk-sub">Welcome. Find your name below and we’ll mark you present.</div>
+      </div>
+      <div class="fallback">
+        <h2>First time with us?</h2>
+        <div class="sub">Leave your name and we will say hello properly.</div>
+        <div class="field ph">Full name</div>
+        <div class="field ph">Phone or WeChat (optional)</div>
+        <div class="field ph">Email (optional)</div>
+        <div class="btn">Check me in</div>
+      </div></div>
+            <div id="kc"></div>
+          </div>
+        </div>
+      </div>
+      </div>
+      <script>
+        (function () {
+          var tl = gsap.timeline({ paused: true });
+          tl.fromTo("#ph", { y: 54, opacity: 0 }, { y: 0, opacity: 1, duration: 0.75, ease: KIT.EASE }, 0.05);
+      KIT.staggerIn(tl, [".phone-screen .kiosk-head", ".phone-screen .kiosk-card, .phone-screen .success, .phone-screen .fallback"], 0.55, 0.2, { y: 18, duration: 0.5 });
+      KIT.staggerIn(tl, gsap.utils.toArray(".fallback .field, .fallback .btn"), 1.0, 0.12, { y: 10, duration: 0.35 });
+          window.__timelines["s07"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

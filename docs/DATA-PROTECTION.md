@@ -71,9 +71,10 @@ Fields whose purpose is not established and which should be challenged under `DA
 | Supabase Storage | Media uploads, payment QR images | Unknown | Platform encryption | Only assets explicitly marked public sit in the public bucket. Non-public assets are served through authenticated `/api/media/file`, which issues a 5-minute signed URL. |
 | Vercel function logs | Request metadata; whatever the app logs | Unknown | Platform | Owner / Vercel staff |
 | Browser cookie | Signed JWT (role, id, email, display name) | User device | N/A | The user; any XSS on the origin |
+| Browser `localStorage` (`mosaic-consent`) | The tracking choice — `granted` or `denied` — and the time it was made. No identifier, no page history. Never sent to the server and never written to the database | User device | N/A | Only the site's own script on that browser; any XSS on the origin |
 | Anthropic API | Prompt text sent by admin AI routes. Insights are aggregates only and `churchContext()` redacts settings, but transcripts and report text are still sent | US (provider) | Provider | Provider under its terms; retention/training terms **not verified** (N-08) |
 | Google Gemini API | Same, when Gemini is the configured provider | US (provider) | Provider | Provider under its terms; **not verified** |
-| Resend | No live sending found; key present in local `tokens.txt` | — | — | — |
+| Resend | Transactional email after a public form submission: the person's name, email address and, in the team copy only, the free text they wrote. No marketing, no tracking pixels, no open or click tracking | US (provider) | Provider | Provider under its terms; church team for the copy sent to `TEAM_NOTIFICATION_EMAIL` |
 | Local migration record `docs/migration/2026-08-08-supabase-account-move/` | Member PII and bcrypt password hashes per the migration notes, plus `.env.migration` credentials | This workstation | Disk encryption **unverified** | Owner; anyone with file read access or a synced backup (`F-42`) |
 
 **Every store in this table must also appear in the deletion runbook (§5).**
@@ -138,8 +139,16 @@ credential-handling risk, not a copy, and is covered by the rotation runbook.
    schema**; the purge logs it rather than throwing.
 8. Caches — none
 9. Search index — none
-10. Analytics — none
-11. Email platform / CRM — none configured
+10. Analytics — none. The site loads no analytics, tracking pixel or third-party script at all.
+    The cookie banner exists so that adding one later is gated by default: nothing from
+    `lib/consentScripts.ts` is appended until the visitor has explicitly accepted, and the
+    registry is currently empty. The consent record is a single `localStorage` key on the
+    visitor's own device (see §2), so it belongs to a browser, not to a person the church can
+    look up — it is cleared by "Cookie settings" in the footer, and there is nothing on the
+    server side of it to delete.
+11. Email platform — Resend holds delivered message content under its own retention policy
+    (**not verified**). Deleting a record here does not recall a message already delivered.
+    There is no CRM. This is a known limit of `DATA-12`, not a covered store.
 12. AI providers — prompts and completions are governed by provider retention; **not verified** (N-08)
 13. **Backups** — cannot be surgically edited. Maximum lag **unknown**; restores must not
     reintroduce deleted records. This must be disclosed in the privacy policy once written.
@@ -156,7 +165,7 @@ schema, and it has not been run end-to-end against the live database. This remai
 | Vercel | Hosting, serverless execution, logs | **Unknown** | **Not verified** | **Not verified** |
 | Anthropic | Admin AI prompts/completions | US | **Not verified** | **Not verified** |
 | Google (Gemini) | Admin AI prompts/completions, if configured | US | **Not verified** | **Not verified** |
-| Resend | No live sending; key exists locally | — | **Not verified** | — |
+| Resend | Transactional email (form confirmation and welcome, plus a team notice) | US | **Not verified** | **Not verified** |
 
 No sub-processor list is published. This is `PRIV-01` / `F-07`.
 

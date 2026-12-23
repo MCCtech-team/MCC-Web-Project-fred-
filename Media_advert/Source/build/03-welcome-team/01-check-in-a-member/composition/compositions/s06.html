@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8" /><title>Check in a member — s06</title></head>
+  <body>
+    <template>
+      <style>
+        @import url("tokens.css");
+        @import url("ui.css");
+        #root { position: absolute; inset: 0; overflow: hidden; }
+      </style>
+      <div id="root" data-composition-id="s06" data-width="1920" data-height="1080">
+        <div class="scene scene-dark">
+        <div class="mast">
+          <div class="brand"><span class="plate"><img src="assets/mcc-logo.png" alt="" /></span><span class="brand-name">MOSAIC Christian Community</span></div>
+          <div class="section">Welcome team</div>
+        </div>
+        <div class="statement" style="top:300px;width:860px">
+          <div class="eyebrow" id="e">Checked in</div>
+          <div class="display" style="font-size:74px" id="h">Attendance recorded.</div>
+          <div class="lede" id="l" style="font-size:24px;max-width:800px">The kiosk confirms on screen, and the church team sees the record.</div>
+        </div>
+        
+        <div class="phone-frame" id="ph">
+          <div class="phone-screen">
+            <div class="phone-notch"></div>
+            <div class="sample" style="top:52px">Sample data</div>
+            <div id="kh"><div class="kiosk-head">
+        <div class="kiosk-eyebrow">MCC</div>
+        <h1>Check in</h1>
+        <div class="kiosk-sub">Welcome. Find your name below and we’ll mark you present.</div>
+      </div>
+      <div class="success">
+        <div class="ring"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <h2>You're checked in</h2>
+        <p>Attendance recorded. Thank you!</p>
+      </div></div>
+            <div id="kc"></div>
+          </div>
+        </div>
+      </div>
+      </div>
+      <script>
+        (function () {
+          var tl = gsap.timeline({ paused: true });
+          tl.fromTo("#ph", { y: 54, opacity: 0 }, { y: 0, opacity: 1, duration: 0.75, ease: KIT.EASE }, 0.05);
+      KIT.staggerIn(tl, [".phone-screen .kiosk-head", ".phone-screen .kiosk-card, .phone-screen .success, .phone-screen .fallback"], 0.55, 0.2, { y: 18, duration: 0.5 });
+      KIT.pop(tl, ".success .ring", 1.2, 0.5); tl.fromTo(".success h2", { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: KIT.EASE }, 1.55); tl.fromTo(".success p", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "none" }, 1.9);
+          window.__timelines["s06"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

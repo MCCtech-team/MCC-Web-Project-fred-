@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8" /><title>One address for the church — s03</title></head>
+  <body>
+    <template>
+      <style>
+        @import url("tokens.css");
+        @import url("ui.css");
+        #root { position: absolute; inset: 0; overflow: hidden; }
+      </style>
+      <div id="root" data-composition-id="s03" data-width="1920" data-height="1080">
+        <div class="scene scene-dark">
+        <div class="browser" id="br">
+          <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="urlbar">www.mosaiclive.org</div></div>
+          <div class="viewport"><div class="site-head">
+    <div class="left">
+      <span class="plate"><img src="assets/mcc-logo.png" alt="" /></span>
+      <span class="nm">MOSAIC Christian Community</span>
+    </div>
+    <div class="site-nav"><span class="on">Home</span><span>Events</span><span>Departments</span><span>Bible Plan</span><span>Resources</span><span>Giving</span><span>Visit</span></div>
+  </div><div class="site-hero tall" id="b1">
+          <div class="inner">
+            <div class="home-word">
+              <div class="small">Welcome To</div>
+              <div class="big">MOSAIC</div>
+              <div class="fine">Christian Community</div>
+            </div>
+          </div>
+        </div><div class="site-body"><div class="wrap"><div class="section-intro center" id="b2">
+          <div class="eyebrow">Connect</div>
+          <h2>Connect With MCC</h2>
+          <p>Whether you’re new, ready to join the family, seeking prayer, or hoping to speak with someone, we’re here for you.</p>
+        </div><div class="cards two" id="b3"><div class="card cb3">
+          <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+          <h3>Join the Mosaic Family</h3>
+          <p>Complete a membership form so our church team can welcome you, stay connected, and support your growth.</p>
+          <div class="cta">Become a Member <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></div>
+        </div><div class="card cb3">
+          <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></div>
+          <h3>Speak With a Church Leader</h3>
+          <p>Book a private conversation for prayer, spiritual guidance, or personal support.</p>
+          <div class="cta">Book a Conversation <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></div>
+        </div></div></div></div></div>
+        </div>
+        <div class="stepbar" id="sb"><div class="n">1</div><div class="tx">The homepage carries the times, the address, the giving codes and the way to join the family.</div></div>
+      </div>
+      </div>
+      <script>
+        (function () {
+          var tl = gsap.timeline({ paused: true });
+          tl.fromTo("#br", { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: KIT.EASE }, 0.05);
+      tl.fromTo("#sb", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: KIT.EASE }, 0.15);
+      tl.fromTo("#b1", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: KIT.EASE }, 1.15);
+      tl.fromTo("#b2", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: KIT.EASE }, 1.49);
+      tl.fromTo("#b3", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: KIT.EASE }, 1.83);
+      KIT.staggerIn(tl, gsap.utils.toArray(".cb3"), 2.01, 0.14, { y: 12, duration: 0.4 });
+          window.__timelines["s03"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

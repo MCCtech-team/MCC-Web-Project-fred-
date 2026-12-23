@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8" /><title>Check in a member — s04</title></head>
+  <body>
+    <template>
+      <style>
+        @import url("tokens.css");
+        @import url("ui.css");
+        #root { position: absolute; inset: 0; overflow: hidden; }
+      </style>
+      <div id="root" data-composition-id="s04" data-width="1920" data-height="1080">
+        <div class="scene scene-dark">
+        <div class="mast">
+          <div class="brand"><span class="plate"><img src="assets/mcc-logo.png" alt="" /></span><span class="brand-name">MOSAIC Christian Community</span></div>
+          <div class="section">Welcome team</div>
+        </div>
+        <div class="statement" style="top:300px;width:860px">
+          <div class="eyebrow" id="e">The list</div>
+          <div class="display" style="font-size:74px" id="h">Names are partly hidden.</div>
+          <div class="lede" id="l" style="font-size:24px;max-width:800px">Tap your name. Names are partly hidden to keep the list private.</div>
+        </div>
+        
+        <div class="phone-frame" id="ph">
+          <div class="phone-screen">
+            <div class="phone-notch"></div>
+            <div class="sample" style="top:52px">Sample data</div>
+            <div id="kh"><div class="kiosk-head">
+        <div class="kiosk-eyebrow">MCC</div>
+        <h1>Check in</h1>
+        <div class="kiosk-sub">Welcome. Find your name below and we’ll mark you present.</div>
+      </div>
+      </div>
+            <div id="kc"><div class="kiosk-card">
+        <div class="kiosk-label">Find your name</div>
+        <div class="searchbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><div class="q">na</div></div>
+        <div class="results">
+          <div class="result active">Naom* Cart* <span class="tail">•••• 4821</span></div>
+          <div class="result">Nath* Col* <span class="tail">•••• 7306</span></div>
+        </div>
+        <div class="helper">Tap your name. Names are partly hidden to keep the list private.</div>
+      </div></div>
+          </div>
+        </div>
+      </div>
+      </div>
+      <script>
+        (function () {
+          var tl = gsap.timeline({ paused: true });
+          tl.fromTo("#ph", { y: 54, opacity: 0 }, { y: 0, opacity: 1, duration: 0.75, ease: KIT.EASE }, 0.05);
+      KIT.staggerIn(tl, [".phone-screen .kiosk-head", ".phone-screen .kiosk-card, .phone-screen .success, .phone-screen .fallback"], 0.55, 0.2, { y: 18, duration: 0.5 });
+      KIT.staggerIn(tl, gsap.utils.toArray(".result"), 1.15, 0.18, { y: 10, duration: 0.35 });
+          window.__timelines["s04"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8" /><title>One address for the church — s01</title></head>
+  <body>
+    <template>
+      <style>
+        @import url("tokens.css");
+        @import url("ui.css");
+        #root { position: absolute; inset: 0; overflow: hidden; }
+      </style>
+      <div id="root" data-composition-id="s01" data-width="1920" data-height="1080">
+        <div class="scene">
+        <div class="title-bg" id="bg" data-layout-allow-overflow></div>
+        <div class="title-scrim"></div>
+        <div class="title-top" id="top">
+          <div class="lock"><span class="plate"><img src="assets/mcc-logo.png" alt="" /></span><span class="name">MOSAIC Christian Community</span></div>
+          <div class="addr">www.mosaiclive.org</div>
+        </div>
+        <div class="title-copy">
+          <div class="eyebrow" id="e">The website</div>
+          <div class="wordmark" id="w">MOSAIC</div>
+          <div class="subword" id="s">Christian Community</div>
+          <hr class="brass-rule" id="r" />
+          <div class="claim" id="c">One address for the church.</div>
+        </div>
+        <div class="title-foot">
+          <div><div class="k">Changchun</div><div class="v">Jilin Province, China</div></div>
+          <div class="r">mosaiclive.org</div>
+        </div>
+      </div>
+      </div>
+      <script>
+        (function () {
+          var tl = gsap.timeline({ paused: true });
+          tl.fromTo("#bg", { scale: 1.02 }, { scale: 1.1, duration: 4.6, ease: "none" }, 0);
+      KIT.staggerIn(tl, ["#e", "#w", "#s"], 0.22, 0.2, { y: 34, duration: 0.7 });
+      tl.fromTo("#r", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.6, ease: KIT.EASE }, 0.9);
+      tl.fromTo("#c", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: KIT.EASE }, 1.15);
+      tl.fromTo("#top", { y: -14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: KIT.EASE }, 0.1);
+          window.__timelines["s01"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

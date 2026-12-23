@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8" /><title>Join the Mosaic family — s06</title></head>
+  <body>
+    <template>
+      <style>
+        @import url("tokens.css");
+        @import url("ui.css");
+        #root { position: absolute; inset: 0; overflow: hidden; }
+      </style>
+      <div id="root" data-composition-id="s06" data-width="1920" data-height="1080">
+        <div class="scene scene-dark">
+        <div class="mast">
+          <div class="brand"><span class="plate"><img src="assets/mcc-logo.png" alt="" /></span><span class="brand-name">MOSAIC Christian Community</span></div>
+          <div class="section">Membership</div>
+        </div>
+        <div class="focus">
+          <div class="card" id="card">
+            <div class="ring" id="ring"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+            <h2 id="h">Profile sent</h2>
+            <p id="p">Your profile has been submitted. The church team will review and follow up if needed.</p>
+            <div class="meta" id="m">Membership</div>
+          </div>
+        </div>
+        <div class="foot"><span>MOSAIC Christian Community</span><span class="rule"></span><span>mosaiclive.org</span></div>
+      </div>
+      </div>
+      <script>
+        (function () {
+          var tl = gsap.timeline({ paused: true });
+          tl.fromTo("#card", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: KIT.EASE }, 0.1);
+      KIT.pop(tl, "#ring", 0.65, 0.5);
+      KIT.staggerIn(tl, ["#h", "#p", "#m"], 0.85, 0.22, { y: 14, duration: 0.45 });
+          window.__timelines["s06"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

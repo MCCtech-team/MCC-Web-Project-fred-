@@ -216,6 +216,18 @@ voice: "I'm New Here", "Join the Mosaic Family", "Speak With a Church Leader",
 each with its own CTA (Get Connected / Become a Member / Book a Conversation)
 where all three previously said "Open".
 
+**The visit form's reason dropdown is gone.** It opened on "I want to visit"
+with no placeholder, so a message from anyone who never touched it was filed as
+a visit. The reason is no longer asked; new rows store `general`, and the email
+omits the reason rather than printing one nobody chose. Old rows and cached
+pages that still send `visit`/`prayer` keep their wording.
+
+**The Bible calendar's plan is static.** `lib/biblePlan.ts` derives 365 days from
+a curated chapter sequence; nothing is stored in `bible_plan`. That table has no
+`day` or `date` column, `publicSnapshot` returns only seven rows of it, and a
+static plan resolves a day without a database round trip — and lets one unit test
+prove all 1,189 chapters appear exactly once.
+
 **"Mosaic Live" is gone from the product.** The church is MOSAIC Christian
 Community (MCC); Mosaic Live was the software's name. Removing it needed **both**
 code (25 edits) and **65 database rows** — the hero title, `settings.churchName`,

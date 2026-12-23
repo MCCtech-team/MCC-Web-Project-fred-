@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Join the Mosaic family</title>
+    <script src="assets/gsap.min.js"></script>
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="ui.css" />
+    <script src="kit.js"></script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0"
+         data-width="1920" data-height="1080" data-duration="80">
+      <div class="clip" id="s01" data-composition-id="s01"
+           data-composition-src="compositions/s01.html"
+           data-start="0" data-duration="5" data-track-index="0"
+           data-width="1920" data-height="1080"></div>
+      <div class="clip" id="s02" data-composition-id="s02"
+           data-composition-src="compositions/s02.html"
+           data-start="5" data-duration="7" data-track-index="1"
+           data-width="1920" data-height="1080"></div>
+      <div class="clip" id="s03" data-composition-id="s03"
+           data-composition-src="compositions/s03.html"
+           data-start="12" data-duration="12" data-track-index="2"
+           data-width="1920" data-height="1080"></div>
+      <div class="clip" id="s04" data-composition-id="s04"
+           data-composition-src="compositions/s04.html"
+           data-start="24" data-duration="14" data-track-index="3"
+           data-width="1920" data-height="1080"></div>
+      <div class="clip" id="s05" data-composition-id="s05"
+           data-composition-src="compositions/s05.html"
+           data-start="38" data-duration="15" data-track-index="4"
+           data-width="1920" data-height="1080"></div>
+      <div class="clip" id="s06" data-composition-id="s06"
+           data-composition-src="compositions/s06.html"
+           data-start="53" data-duration="9" data-track-index="5"
+           data-width="1920" data-height="1080"></div>
+      <div class="clip" id="s07" data-composition-id="s07"
+           data-composition-src="compositions/s07.html"
+           data-start="62" data-duration="6" data-track-index="6"
+           data-width="1920" data-height="1080"></div>
+      <div class="clip" id="s08" data-composition-id="s08"
+           data-composition-src="compositions/s08.html"
+           data-start="68" data-duration="12" data-track-index="7"
+           data-width="1920" data-height="1080"></div>
+    </div>
+    <script>
+      KIT.whenReady(function () {
+        var tl = gsap.timeline({ paused: true });
+        tl.to({}, { duration: 80 }, 0);
+        window.__timelines["main"] = tl;
+      });
+    </script>
+  </body>
+</html>

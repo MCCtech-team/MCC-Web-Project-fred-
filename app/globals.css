@@ -352,6 +352,19 @@ p {
   }
 }
 
+/* A modal <dialog> makes the page inert but does not stop it scrolling: a
+   gesture over the backdrop, or a scroll inside the dialog past its end,
+   reaches the document behind it. Containing the chaining is the fix; locking
+   body overflow is not, because it removes the scrollbar and shifts the page. */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

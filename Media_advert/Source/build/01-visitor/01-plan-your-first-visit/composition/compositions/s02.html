@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8" /><title>Plan your first visit — s02</title></head>
+  <body>
+    <template>
+      <style>
+        @import url("tokens.css");
+        @import url("ui.css");
+        #root { position: absolute; inset: 0; overflow: hidden; }
+      </style>
+      <div id="root" data-composition-id="s02" data-width="1920" data-height="1080">
+        <div class="scene scene-cream">
+        <div class="mast">
+          <div class="brand"><span class="plate"><img src="assets/mcc-logo.png" alt="" /></span><span class="brand-name">MOSAIC Christian Community</span></div>
+          <div class="section">Visitor</div>
+        </div>
+        <div class="statement">
+          <div class="eyebrow" id="e">Before you come</div>
+          <div class="display" id="h">Plan your first visit to MCC.</div>
+          <div class="lede" id="l">Send a visit note, prayer request, or general question to the church admin team.</div>
+        </div>
+        <div class="side-facts"><div class="fact f0"><div class="k">Weekly gatherings</div><div class="v">Sunday Bible Study 11:30 AM, Sunday Service 12:00 PM, Saturday Morning Glory 7:30 AM</div></div><div class="fact f1"><div class="k">Location</div><div class="v">Yunyou Road, Changchun, Jilin Province</div></div></div>
+        <div class="foot"><span>MOSAIC Christian Community</span><span class="rule"></span><span>mosaiclive.org</span></div>
+      </div>
+      </div>
+      <script>
+        (function () {
+          var tl = gsap.timeline({ paused: true });
+          KIT.staggerIn(tl, ["#e", "#h", "#l"], 0.24, 0.24, { y: 30, duration: 0.65 });
+      KIT.staggerIn(tl, gsap.utils.toArray(".side-facts .fact"), 0.75, 0.2, { y: 18, duration: 0.5 });
+          window.__timelines["s02"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

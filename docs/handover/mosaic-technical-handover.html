@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MOSAIC Christian Community · Technical Infrastructure &amp; Continuity Handbook</title>
+<style>
+  :root {
+    --ink: #171717;
+    --stone: #6f6b63;
+    --muted: #8d877c;
+    --paper: #fbf8f2;
+    --tint: #f3eee2;
+    --rule: #e2dccf;
+    --rule-strong: #cfc6b4;
+    --moss: #304b43;
+    --brass: #b48d45;
+    --wine: #6d3133;
+    --ivory: #f7f3ea;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 9.6pt;
+    line-height: 1.55;
+    color: var(--ink);
+    background: var(--paper);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  h1, h2, h3, .serif { font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif; }
+
+  /* ---------- Cover ---------- */
+  .cover {
+    width: 210mm;
+    height: 297mm;
+    background: var(--ivory);
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+  }
+  .cover-inner {
+    padding: 24mm 22mm 0 22mm;
+  }
+  .cover-eyebrow {
+    font-size: 8pt;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--moss);
+    font-weight: 700;
+  }
+  .cover-rule {
+    width: 26mm;
+    height: 2px;
+    background: var(--brass);
+    margin: 7mm 0 9mm 0;
+  }
+  .cover h1 {
+    font-size: 37pt;
+    line-height: 1.08;
+    font-weight: 700;
+    margin: 0 0 7mm 0;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .cover-sub {
+    font-size: 13pt;
+    line-height: 1.45;
+    color: var(--stone);
+    margin: 0;
+    max-width: 148mm;
+  }
+  .cover-meta {
+    margin-top: 16mm;
+    display: grid;
+    grid-template-columns: 32mm 1fr;
+    row-gap: 3.2mm;
+    font-size: 9pt;
+  }
+  .cover-meta dt {
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 7.2pt;
+    font-weight: 700;
+    color: var(--muted);
+    padding-top: 0.6mm;
+  }
+  .cover-meta dd { margin: 0; color: var(--ink); }
+  .cover-band {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    background: var(--moss);
+    color: var(--ivory);
+    padding: 11mm 22mm 10mm 22mm;
+  }
+  .cover-band .small {
+    font-size: 8pt;
+    color: #d9d3c5;
+    line-height: 1.55;
+    margin-top: 4mm;
+  }
+  .cover-band .url {
+    font-size: 11pt;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  /* ---------- Body document ---------- */
+  .body-part { padding: 0; }
+  .section { break-before: page; }
+  .section:first-child { break-before: auto; }
+
+  .section-head {
+    border-bottom: 1.5px solid var(--moss);
+    padding-bottom: 4.5mm;
+    margin-bottom: 6.5mm;
+  }
+  .section-kicker {
+    font-size: 7.6pt;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--brass);
+    font-weight: 700;
+    margin: 0 0 2mm 0;
+  }
+  .section h2 {
+    font-size: 23pt;
+    line-height: 1.12;
+    margin: 0;
+    color: var(--moss);
+    font-weight: 700;
+    letter-spacing: -0.005em;
+  }
+  .section h3 {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 8.2pt;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--moss);
+    font-weight: 700;
+    margin: 7.5mm 0 2.6mm 0;
+  }
+  .section h3:first-of-type { margin-top: 0; }
+  p { margin: 0 0 3mm 0; }
+  .lead { font-size: 10.6pt; line-height: 1.55; color: #2c2a26; }
+  ul, ol { margin: 0 0 3.2mm 0; padding-left: 5.2mm; }
+  li { margin: 0 0 1.6mm 0; }
+  strong { font-weight: 650; }
+  code, .mono {
+    font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+    font-size: 8.6pt;
+    color: #2a2a28;
+    background: #f1ece1;
+    padding: 0.2mm 1.1mm;
+    border-radius: 1.4mm;
+  }
+  .muted { color: var(--stone); }
+  .small { font-size: 8.4pt; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.5pt;
+    line-height: 1.45;
+    margin: 0 0 5mm 0;
+  }
+  thead th {
+    text-align: left;
+    font-size: 7.2pt;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--stone);
+    border-bottom: 1.4px solid var(--moss);
+    padding: 0 6px 1.8mm 0;
+    font-weight: 700;
+  }
+  tbody td {
+    vertical-align: top;
+    padding: 1.7mm 6px 1.7mm 0;
+    border-bottom: 1px solid var(--rule);
+    color: #232220;
+  }
+  tbody tr:last-child td { border-bottom: 1px solid var(--rule-strong); }
+  tr { break-inside: avoid; }
+  td:first-child { font-weight: 600; }
+  td.nowrap { white-space: nowrap; }
+  .kicker-note {
+    font-size: 8.2pt;
+    color: var(--stone);
+    margin-top: -3mm;
+    margin-bottom: 5mm;
+  }
+
+  .note {
+    background: var(--tint);
+    border-left: 3px solid var(--brass);
+    padding: 3mm 4mm;
+    margin: 0 0 5mm 0;
+    font-size: 8.9pt;
+    line-height: 1.5;
+    break-inside: avoid;
+  }
+  .note.moss { border-left-color: var(--moss); }
+  .note.wine { border-left-color: var(--wine); }
+  .note strong { display: inline; }
+
+  .facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3mm 6mm;
+    margin: 0 0 5mm 0;
+  }
+  .fact {
+    background: var(--tint);
+    border-top: 2px solid var(--moss);
+    padding: 2.6mm 3.2mm 2.8mm 3.2mm;
+    break-inside: avoid;
+  }
+  .fact .label {
+    font-size: 6.8pt;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 0.8mm;
+  }
+  .fact .value { font-size: 9.4pt; font-weight: 600; color: var(--ink); line-height: 1.35; }
+  .fact .value small { display: block; font-weight: 400; font-size: 7.8pt; color: var(--stone); margin-top: 0.6mm; }
+
+  .toc { list-style: none; padding: 0; margin: 0 0 6mm 0; }
+  .toc-page { break-before: page; }
+  .toc li {
+    display: flex;
+    align-items: baseline;
+    gap: 3mm;
+    border-bottom: 1px solid var(--rule);
+    padding: 2.3mm 0;
+    font-size: 10pt;
+  }
+  .toc .n {
+    font-family: Consolas, monospace;
+    font-size: 8.4pt;
+    color: var(--brass);
+    font-weight: 700;
+    width: 8mm;
+  }
+  .toc .t { flex: 1; color: var(--ink); }
+  .toc .d { color: var(--stone); font-size: 8.4pt; }
+
+  .status {
+    display: inline-block;
+    font-size: 7pt;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 700;
+    padding: 0.5mm 1.8mm;
+    border-radius: 1mm;
+    white-space: nowrap;
+  }
+  .s-open { background: #f2e2df; color: var(--wine); }
+  .s-gap { background: #f4ead6; color: #7a5a1c; }
+  .s-ok { background: #e2ece5; color: var(--moss); }
+
+  .two-col { column-count: 2; column-gap: 8mm; }
+  .two-col p, .two-col li { break-inside: avoid; }
+
+  .page-title {
+    font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    font-size: 20pt;
+    color: var(--moss);
+    margin: 0 0 4mm 0;
+    line-height: 1.15;
+  }
+  .doc-intro { border-bottom: 1.5px solid var(--moss); padding-bottom: 5mm; margin-bottom: 6mm; }
+</style>
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<section class="cover">
+  <div class="cover-inner">
+    <div class="cover-eyebrow">MOSAIC Christian Community</div>
+    <div class="cover-rule"></div>
+    <h1>Technical Infrastructure<br>&amp; Continuity<br>Handbook</h1>
+    <p class="cover-sub">How the Mosaic Live platform is owned, hosted, administered, backed up, developed and handed over.</p>
+
+    <dl class="cover-meta">
+      <dt>Prepared for</dt><dd>MOSAIC Christian Community technical team</dd>
+      <dt>Prepared by</dt><dd>CreaQ Technologies (system owner)</dd>
+      <dt>Date</dt><dd>18 December 2026</dd>
+      <dt>Status</dt><dd>Draft v1.0, for review before filing in the church's Google Doc</dd>
+    </dl>
+  </div>
+
+  <div class="cover-band">
+    <div class="url">www.mosaiclive.org</div>
+    <div class="small">This draft contains no passwords, API keys or connection strings. Credentials are held in the platform accounts and the owner's password manager and should be shared separately through a secure channel.</div>
+  </div>
+</section>
+
+<!-- ============================ BODY ============================ -->
+<div class="body-part">
+
+<!-- ---------- About & contents ---------- -->
+<section class="section">
+  <div class="doc-intro">
+    <div class="section-kicker">Introduction</div>
+    <h2 class="page-title" style="font-size:23pt">About this handbook</h2>
+    <p class="lead" style="margin-bottom:0">On 18 December 2026 the church asked for a written record of its digital infrastructure for documentation, accountability and continuity. This handbook answers the seven requested headings in order, and adds four appendices with the account list, environment variable names, repository map and the sources checked.</p>
+  </div>
+
+  <p>Every fact below comes from the live site, the Vercel project and domain records, the Supabase configuration recorded in the repository, and the codebase as it stands on 18 December 2026. Where something could not be confirmed it is marked <strong>Unknown</strong> or <strong>To confirm</strong>; nothing is filled in by assumption. Open findings keep the reference numbers from the project's own compliance register (<code>COMPLIANCE-REGISTER.md</code>) so the church and the maintainer can track them.</p>
+
+  <div class="note moss">
+    <strong>On credentials.</strong> This document names the places credentials live and who can reach them, but prints no secret values. The church's request said credentials can travel separately through a secure channel, and that is the right rule. Several credentials still need rotation (see §7, first priorities) before wider access is granted.
+  </div>
+
+  <div class="facts">
+    <div class="fact"><div class="label">Live site</div><div class="value">www.mosaiclive.org<small>mosaiclive.org redirects to www over HTTPS</small></div></div>
+    <div class="fact"><div class="label">Hosting</div><div class="value">Vercel<small>Next.js 16.4.2 on Node 24.x, project mosaic-live</small></div></div>
+    <div class="fact"><div class="label">Database</div><div class="value">Supabase, PostgreSQL 17.6<small>Project ref mhocmhuwrjzifiuizepm, region ca-central-1</small></div></div>
+    <div class="fact"><div class="label">Domain</div><div class="value">mosaiclive.org<small>Registered via Vercel, expires 7 October 2027, USD 10.99/yr</small></div></div>
+    <div class="fact"><div class="label">Source code</div><div class="value">Local Git repository, branch master<small>70 commits, last 29 November 2026, no remote yet</small></div></div>
+    <div class="fact"><div class="label">Tests</div><div class="value">144 unit tests, 15 end-to-end<small>19 Vitest files pass; 2 Playwright specs</small></div></div>
+    <div class="fact"><div class="label">Admin portal</div><div class="value">www.mosaiclive.org/admin/login<small>27 tabs, 11 roles, 30 permission keys</small></div></div>
+    <div class="fact"><div class="label">Last release</div><div class="value">18 December 2026<small>Deployment dpl_9w4bVFiE6TsnAb3t7PREwX3tyyK7</small></div></div>
+  </div>
+
+  <div class="toc-page">
+    <div class="section-head">
+      <div class="section-kicker">Guide</div>
+      <h2>Contents</h2>
+    </div>
+    <ol class="toc">
+      <li><span class="n">1</span><span class="t">Domain and hosting</span><span class="d">providers, ownership, access, dates, costs</span></li>
+      <li><span class="n">2</span><span class="t">Database and administration</span><span class="d">platforms and administrative access</span></li>
+      <li><span class="n">3</span><span class="t">Source code and infrastructure</span><span class="d">repository, technologies, integrations</span></li>
+      <li><span class="n">4</span><span class="t">Backups and recovery</span><span class="d">what exists, what is missing, restore steps</span></li>
+      <li><span class="n">5</span><span class="t">Technical team onboarding</span><span class="d">environment, access, reading list</span></li>
+      <li><span class="n">6</span><span class="t">Future development</span><span class="d">rules, workflow, AI-assisted changes, deployment</span></li>
+      <li><span class="n">7</span><span class="t">Current status</span><span class="d">outstanding tasks, challenges, recommendations</span></li>
+      <li><span class="n">A</span><span class="t">Appendix A. Accounts and access</span><span class="d">who controls each platform, no credentials</span></li>
+      <li><span class="n">B</span><span class="t">Appendix B. Environment variables</span><span class="d">names and purpose only</span></li>
+      <li><span class="n">C</span><span class="t">Appendix C. Repository map and commands</span><span class="d">where things live, everyday commands</span></li>
+      <li><span class="n">D</span><span class="t">Appendix D. Sources checked and limits</span><span class="d">evidence trail and what could not be verified</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ---------- 1. Domain and hosting ---------- -->
+<section class="section">
+  <div class="section-head">
+    <div class="section-kicker">Section 1</div>
+    <h2>Domain and hosting</h2>
+  </div>
+
+  <h3>Domain record</h3>
+  <table>
+    <tbody>
+      <tr><td style="width:36%">Domain</td><td>mosaiclive.org, canonical host www.mosaiclive.org. The apex domain returns a 308 redirect to www.</td></tr>
+      <tr><td>Registrar</td><td>Vercel (domain registered through Vercel Domains; registry record lists Name.com, Inc.)</td></tr>
+      <tr><td>Nameservers</td><td>ns1.vercel-dns.com, ns2.vercel-dns.com (DNS managed in Vercel)</td></tr>
+      <tr><td>Registered</td><td>7 October 2026 (UTC)</td></tr>
+      <tr><td>Expires</td><td>7 October 2027 (293 days from 18 December 2026)</td></tr>
+      <tr><td>Renewal price</td><td>USD 10.99 per year (shown on the Vercel domain record)</td></tr>
+      <tr><td>Transfer status</td><td>clientTransferProhibited (registry lock)</td></tr>
+      <tr><td>Mail</td><td>No MX record. The domain cannot receive email.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Hosting record</h3>
+  <table>
+    <tbody>
+      <tr><td style="width:36%">Host</td><td>Vercel, team <code>creaqtech</code> (team_rxbFCRfe8jN2Hj8F96oRDVu5), project <code>mosaic-live</code> (prj_m02X9w03jPDwuY2Vw1iGJkfIOJlj)</td></tr>
+      <tr><td>Runtime</td><td>Next.js 16.4.2 (App Router, server components, middleware), Node 24.x</td></tr>
+      <tr><td>Domains attached</td><td>www.mosaiclive.org and mosaiclive.org, both on project mosaic-live</td></tr>
+      <tr><td>Transport and headers</td><td>Vercel-managed TLS; HSTS max-age 63072000; strict nonce-based Content-Security-Policy; Cross-Origin-Opener-Policy same-origin</td></tr>
+      <tr><td>Plan and monthly cost</td><td><strong>To confirm</strong> in Vercel Dashboard, Settings, Billing. The plan tier is not recorded in the repository.</td></tr>
+      <tr><td>Latest deployment</td><td>18 December 2026, dpl_9w4bVFiE6TsnAb3t7PREwX3tyyK7, aliased to www.mosaiclive.org</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Ownership and access</h3>
+  <ul>
+    <li>The domain sits inside the CreaQ Technologies Vercel team account, under the creator handle <code>lovederick2000-5873</code>. The church does not yet have its own Vercel account holding the domain.</li>
+    <li>Access is granted by inviting a person to the Vercel team with project-level access. Individual passwords are never shared. MFA should be enabled on the Vercel account before any new member is added.</li>
+    <li>The domain is managed on the same team as the hosting, so the renewal charge goes to the team's payment method. Set a calendar reminder for 7 September 2027 and keep that card valid.</li>
+    <li><strong>Naming caution:</strong> mosaiclive.com is a different website run by an unrelated events company on WordPress. The church does not control it and it has no link to this project. The church's domain is mosaiclive.org.</li>
+  </ul>
+
+  <div class="note">
+    <strong>Email on the domain.</strong> Outgoing form mail is sent through Resend from <code>reminder@mosaiclive.org</code>, which does not need an inbox. Replies are routed to <code>lovederick2000@gmail.com</code> because the domain has no mailbox, and a reply to info@mosaiclive.org would bounce. Creating a church mailbox and updating <code>MAIL_REPLY_TO</code> is recommendation R3 in §7.
+  </div>
+
+  <h3>Deployment and rollback</h3>
+  <ul>
+    <li>Production deploys run from the project folder with <code>vercel --prod</code>. The CLI uploads the local working tree and Vercel builds it; nothing deploys from GitHub.</li>
+    <li>Each deployment is immutable with its own URL. The production alias points to one deployment at a time.</li>
+    <li>Rollback is a promote of an earlier healthy deployment in the Vercel dashboard (or <code>vercel rollback &lt;url&gt;</code>) and takes effect at the alias without a rebuild.</li>
+    <li>Pushing to GitHub and deploying are separate actions; the repository is not connected to Vercel, and currently has no remote at all (§3).</li>
+  </ul>
+</section>
+
+<!-- ---------- 2. Database and administration ---------- -->
+<section class="section">
+  <div class="section-head">
+    <div class="section-kicker">Section 2</div>
+    <h2>Database and administration</h2>
+  </div>
+
+  <h3>Platform</h3>
+  <table>
+    <tbody>
+      <tr><td style="width:30%">Database</td><td>Supabase, hosted PostgreSQL 17.6</td></tr>
+      <tr><td>Project</td><td>Ref <code>mhocmhuwrjzifiuizepm</code> (dashboard name "mosaicsocial123@gmail.com's Project")</td></tr>
+      <tr><td>Region</td><td>ca-central-1 (Canada)</td></tr>
+      <tr><td>Organisation</td><td><code>lnzfbprxhecwudbpvmws</code>, account mosaicsocial123@gmail.com</td></tr>
+      <tr><td>File storage</td><td>Supabase Storage bucket <code>mosaic-live-media</code> (images, QR codes, resource files)</td></tr>
+      <tr><td>Authentication</td><td>Custom (<code>admin_users</code> table). Supabase Auth is not used.</td></tr>
+      <tr><td>Connection</td><td>Server-side only, using the Supabase service-role key held in Vercel environment variables</td></tr>
+      <tr><td>Plan and cost</td><td><strong>To confirm</strong> in the Supabase dashboard (Billing). Not recorded in the repository.</td></tr>
+    </tbody>
+  </table>
+
+  <p class="kicker-note">History: the database moved on 8 August 2026 from project <code>groczfynlccvledmdunq</code> (region ap-northeast-2, Seoul) to the current project. The migration record and its restore-tested snapshot are in <code>docs/migration/2026-08-08-supabase-account-move/</code>.</p>
+
+  <h3>What is stored</h3>
+  <p>The public schema holds 33 workspace-scoped tables (one workspace; every row carries <code>workspace_id</code>). They cover members (soft delete via <code>deleted_at</code>), first timers, follow-up actions, growth groups and their attendance, departments, events, attendance sessions and records, department and secretariat reports, meeting minutes, tasks, custom forms and responses, visitor enquiries, message templates, communication logs, giving and payment QR settings, public site content (<code>site_sections</code>), Bible plan rows, the AI knowledge base and chat logs, media assets, admin users, role permissions and audit events.</p>
+  <p>Schema changes live as 14 dated SQL files in <code>supabase/migrations/</code>, from 2 June 2026 to 19 October 2026. They are applied by hand in the Supabase SQL editor. There is no automated migration runner and no exec-SQL endpoint on the project. Applied files are never edited; a new dated file is added instead.</p>
+
+  <h3>Administrative access</h3>
+  <p>The admin portal is at <strong>https://www.mosaiclive.org/admin/login</strong>. Accounts are rows in <code>admin_users</code>, created and assigned roles by the owner through the Admin Users tab. There are 11 roles and 30 named permission keys: <span class="mono">super_admin, admin, pastor, technical_admin, secretariat, follow_up_unit, department_leader, growth_group_leader, finance_admin, media_admin, general_admin</span>. Each API route checks the signed-in admin and a named permission; a collection that is not explicitly mapped is refused with 403.</p>
+  <table>
+    <thead><tr><th style="width:30%">Control</th><th>How it works</th></tr></thead>
+    <tbody>
+      <tr><td>Bootstrap account</td><td><code>creaqtech@gmail.com</code> is created as super_admin on first sign-in only when <code>BOOTSTRAP_ADMIN_PASSWORD</code> is set. There is no default password. Note: README.md line 25 still mentions "0000"; that line is stale and should be rewritten (§7).</td></tr>
+      <tr><td>Passwords</td><td>bcrypt cost 12; length 12 to 128; checked against Have I Been Pwned (k-anonymity). Forced change after bootstrap sign-in.</td></tr>
+      <tr><td>Sessions</td><td>HS256 JWT (jose) in an HttpOnly, Secure, SameSite=Strict cookie <code>mosaic_admin</code>, 8 hour lifetime, no idle timeout.</td></tr>
+      <tr><td>Revocation</td><td>A <code>token_version</code> claim can invalidate sessions on password change, but it only works once <code>20261019_admin_token_version.sql</code> is applied. That migration was recorded as unapplied on 19 October 2026; verify it.</td></tr>
+      <tr><td>Lockout</td><td>5 failures per account for 15 minutes, plus 10 attempts per 15 minutes per IP. Counters live in process memory, so a restart clears them.</td></tr>
+      <tr><td>MFA</td><td>Not available in the admin portal (open finding AUTH-03).</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Platform access procedures</h3>
+  <ul>
+    <li><strong>Dashboard access:</strong> the Supabase dashboard is reached through the account mosaicsocial123@gmail.com. Invite team members in Organization Settings, Members, with the smallest role that does the job, and require MFA first.</li>
+    <li><strong>New admin user:</strong> Admin, Admin Users, create the account, give the smallest role that matches the work, and require a password change at first sign-in.</li>
+    <li><strong>Leaver:</strong> set <code>is_active = false</code> on the admin row, increment <code>token_version</code> (once the column exists), remove the person from Vercel and Supabase teams, and rotate any shared credential they could read.</li>
+    <li><strong>Schema change:</strong> write a dated file in <code>supabase/migrations/</code>, apply it in the Supabase SQL editor, test, and record the date applied.</li>
+    <li><strong>Emergency:</strong> follow <code>docs/INCIDENT-RESPONSE.md</code> (roles, severity, first 30 minutes, containment) and <code>ROTATION-RUNBOOK.md</code> (owner-only credential rotation order).</li>
+  </ul>
+
+  <h3>Credentials: where they live</h3>
+  <p>Runtime values are encrypted at rest in Vercel, project mosaic-live, Environment Variables (Production). Their names are listed in Appendix B. The local development copy is <code>.env.local</code> on the maintainer's machine and is gitignored. No value appears in this document.</p>
+
+  <div class="note wine">
+    <strong>Known hygiene gap (F-04, SEC-01, SEC-02).</strong> A plaintext scratch file <code>tokens.txt</code> in the local project folder holds credentials from an earlier assessment (Supabase personal access token, Vercel token, Resend key, database connection string), and <code>.env.local.bak-old-supabase</code> holds a superseded configuration. Neither was ever committed to Git. The rotation runbook is written and the rotation itself is still outstanding; treat the old values as exposed and complete the rotation before granting wider access.
+  </div>
+</section>
+
+<!-- ---------- 3. Source code and infrastructure ---------- -->
+<section class="section">
+  <div class="section-head">
+    <div class="section-kicker">Section 3</div>
+    <h2>Source code and infrastructure</h2>
+  </div>
+
+  <h3>Repository</h3>
+  <table>
+    <tbody>
+      <tr><td style="width:30%">Local path</td><td><code>C:\Users\loved\Documents\Fred_Agentics\Projects\mosaic-live</code></td></tr>
+      <tr><td>Version control</td><td>Git, branch <code>master</code></td></tr>
+      <tr><td>History</td><td>70 commits; latest <code>51a6681</code> on 29 November 2026</td></tr>
+      <tr><td>Remote</td><td><strong>None configured.</strong> Not yet hosted on GitHub or any other service; not backed up off the machine.</td></tr>
+      <tr><td>CI workflow</td><td><code>.github/workflows/security.yml</code> is ready and will run once a GitHub remote exists: gitleaks secret scan, semgrep, npm audit and signatures, SBOM, unit tests and build, axe accessibility.</td></tr>
+      <tr><td>Uncommitted changes</td><td>25 modified and 22 untracked files in the working tree, including the cookie consent banner, the department interest dialog, the 365-day Bible calendar, the submission and welcome emails and their tests. These are already live on production.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note wine">
+    <strong>Production is ahead of Git.</strong> The 18 December deploy was built from the working tree, not from a commit. The live site is therefore running code that the 70-commit history does not contain. Committing the working tree and pushing to a private repository is priority one in §7.
+  </div>
+
+  <h3>Application shape</h3>
+  <div class="facts">
+    <div class="fact"><div class="label">Pages</div><div class="value">20<small>App Router pages, including admin</small></div></div>
+    <div class="fact"><div class="label">API route handlers</div><div class="value">35<small>under app/api</small></div></div>
+    <div class="fact"><div class="label">Components</div><div class="value">54<small>.tsx files in components/</small></div></div>
+    <div class="fact"><div class="label">Library modules</div><div class="value">39<small>top-level files in lib/, plus lib/ai and lib/email</small></div></div>
+    <div class="fact"><div class="label">Migrations</div><div class="value">14<small>dated SQL files, Jun to Oct 2026</small></div></div>
+    <div class="fact"><div class="label">Tests</div><div class="value">19 unit files, 144 tests<small>2 Playwright specs, 15 e2e tests</small></div></div>
+  </div>
+
+  <h3>Technologies</h3>
+  <table>
+    <thead><tr><th style="width:22%">Layer</th><th>Choice</th></tr></thead>
+    <tbody>
+      <tr><td>Framework</td><td>Next.js 16.4.2 (App Router, React Server Components), Node 24.x on Vercel</td></tr>
+      <tr><td>UI</td><td>React 19.2.1, Tailwind CSS 3.4.19 (mobile first, no plugins), framer-motion 12, GSAP 3.15, Lenis, Three.js and Vanta on the hero, lucide-react icons, recharts</td></tr>
+      <tr><td>Language</td><td>TypeScript 5.9.3, strict mode</td></tr>
+      <tr><td>Validation</td><td>zod 3.25 at API boundaries</td></tr>
+      <tr><td>Auth</td><td>Custom; bcryptjs 3 for passwords, jose 6 for the HS256 session JWT</td></tr>
+      <tr><td>Data access</td><td>@supabase/supabase-js 2.106.2, server-side only, service-role key</td></tr>
+      <tr><td>Exports and codes</td><td>exceljs 4.4 (xlsx export), qrcode 1.5 (QR codes generated locally)</td></tr>
+      <tr><td>Tests and tooling</td><td>Vitest 5 (unit), Playwright 1.63 (e2e, mobile viewport), axe-core (accessibility), ESLint 9 (lint script currently broken, §7)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Third-party services</h3>
+  <table>
+    <thead><tr><th style="width:20%">Service</th><th>Used for</th><th style="width:30%">Where configured</th></tr></thead>
+    <tbody>
+      <tr><td>Supabase</td><td>PostgreSQL database and file storage</td><td>Vercel env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY</td></tr>
+      <tr><td>Vercel</td><td>Hosting, serverless functions, edge middleware, DNS, domain registrar, CLI deploys</td><td>Vercel team creaqtech</td></tr>
+      <tr><td>Anthropic</td><td>Public Q&amp;A assistant, admin AI drafting, report structuring, meeting minutes, insights. Provider <code>anthropic</code>; model set by ANTHROPIC_MODEL (documented as claude-3-5-haiku-latest)</td><td>Vercel env: ANTHROPIC_API_KEY, AI_PROVIDER, ANTHROPIC_MODEL</td></tr>
+      <tr><td>Resend</td><td>Transactional email after public form submissions, from reminder@mosaiclive.org (HTTPS API, no SDK)</td><td>Vercel env: RESEND_API_KEY and MAIL_* (Appendix B)</td></tr>
+      <tr><td>Have I Been Pwned</td><td>Password breach check at password set or change (k-anonymity, no key)</td><td>Called from lib/passwords.ts</td></tr>
+      <tr><td>Google Gemini</td><td>Written as a future fallback AI provider; not configured in production</td><td>GEMINI_API_KEY, GEMINI_MODEL, GOOGLE_API_KEY (unset)</td></tr>
+      <tr><td>Content links only</td><td>WhatsApp, Telegram, Zoom, Instagram, Facebook, YouTube, Apple Maps, Bible Gateway, Alipay and WeChat giving QR images. No payment processor is integrated.</td><td>Site content rows</td></tr>
+    </tbody>
+  </table>
+  <p class="kicker-note">There is no analytics platform, tracking pixel or advertising tag in the code. <code>lib/consentScripts.ts</code> is the single registry for any third-party script and its list is deliberately empty today.</p>
+
+  <h3>Data flow</h3>
+  <p>A visitor reaches the Vercel edge, where middleware sets the security headers and Content-Security-Policy, then the Next.js app, then Supabase for data and files. AI requests and form emails leave only from the server, to Anthropic and Resend. No secret reaches the browser; the admin session cookie is HttpOnly and SameSite=Strict.</p>
+</section>
+
+<!-- ---------- 4. Backups and recovery ---------- -->
+<section class="section">
+  <div class="section-head">
+    <div class="section-kicker">Section 4</div>
+    <h2>Backups and recovery</h2>
+  </div>
+
+  <div class="note wine">
+    <strong>Bottom line, verified 18 December 2026.</strong> Database backup configuration is unknown and no restore has been rehearsed (F-16, DATA-13, OPS-08). The source code exists only on one machine. These are the two largest continuity gaps in the project, and they are the first actions in §7.
+  </div>
+
+  <h3>What exists today</h3>
+  <table>
+    <thead><tr><th style="width:24%">Asset</th><th>Current protection</th><th style="width:17%">Status</th></tr></thead>
+    <tbody>
+      <tr><td>Database</td><td>Runs on Supabase. The plan tier and backup retention are not recorded, and no restore test is on record.</td><td><span class="status s-gap">To confirm</span></td></tr>
+      <tr><td>Source code</td><td>One local Git repository (70 commits). No remote. Disk loss would lose it.</td><td><span class="status s-open">At risk</span></td></tr>
+      <tr><td>Application deployments</td><td>Vercel keeps every immutable deployment; the alias can be rolled back in the dashboard.</td><td><span class="status s-ok">Covered</span></td></tr>
+      <tr><td>Storage files</td><td>Live in the Supabase bucket mosaic-live-media. No dated export on record.</td><td><span class="status s-gap">Not verified</span></td></tr>
+      <tr><td>Historical snapshot</td><td><code>docs/migration/2026-08-08-supabase-account-move/backup/</code>: schema.sql, data.sql and data.json, row-counts.json, storage inventory, auth rows. Restore-tested on 8 August 2026 during the account move. Local only, gitignored, contains password hashes, four months old.</td><td><span class="status s-gap">Stale</span></td></tr>
+      <tr><td>Configuration</td><td>Vercel environment variable names and the DNS zone exist only in the platform dashboards.</td><td><span class="status s-gap">Not exported</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>What to put in place</h3>
+  <ol>
+    <li>Confirm the Supabase plan in the dashboard (Billing). On the Pro plan, daily backups are kept for 7 days and point-in-time recovery is an add-on; the free plan has neither. Record the plan, the retention and the monthly cost in this document.</li>
+    <li>Enable scheduled daily backups and, if the church accepts the cost, point-in-time recovery. Write down the recovery point objective (how much data may be lost) and the recovery time objective.</li>
+    <li>Run a dated restore test into a separate Supabase project or branch. Record the date, who ran it, the time taken, and whether row counts matched. Repeat every quarter and after any schema change.</li>
+    <li>Create a private GitHub repository (Fred2E/mosaic-live), push master and all branches. The existing CI workflow turns on with it.</li>
+    <li>Export the environment variable names and the DNS zone configuration into the owner's password manager or documented backup store.</li>
+  </ol>
+
+  <h3>Restore procedures</h3>
+  <p><strong>Database, from a Supabase backup or point-in-time recovery.</strong></p>
+  <ol>
+    <li>Supabase Dashboard, Database, Backups (or Point in Time). Restore into a new project first where possible.</li>
+    <li>Verify row counts for the main tables (members, first_timers, attendance_records, site_sections, bible_plan, admin_users) and sign in to the admin portal against the restored project.</li>
+    <li>Repoint production: update SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in Vercel Production, then run <code>vercel --prod</code>. Environment changes reach a running deployment only after a rebuild.</li>
+    <li>Check <code>/api/health/supabase</code> as an admin, then run the public smoke checks: homepage, /bible-plan, and one form submission with a test address.</li>
+  </ol>
+  <p><strong>Database, full rebuild from the August 2026 snapshot (disaster fallback).</strong> The migration folder holds schema.sql, data.sql, row-counts.json and scripts (apply-schema.js, copy-data.js, copy-storage-auth.js, restore.js) that read credentials from environment variables. It rebuilds the database, storage inventory and auth rows as they were on 8 August 2026. Anything written after that date would be lost and must be reconciled from admin records and communication logs.</p>
+  <p><strong>Application code.</strong> Roll back by promoting the last good deployment in Vercel, Deployments (or <code>vercel rollback</code>); no rebuild is needed. Rebuild by cloning the repository, <code>npm ci</code>, then <code>vercel --prod</code> with the CLI signed in to the team.</p>
+  <p><strong>Storage files.</strong> Download the <code>mosaic-live-media</code> bucket from Supabase Storage (dashboard or Supabase CLI) and record the export date. The August snapshot lists the objects that existed then in its manifest.</p>
+  <p><strong>Domain and DNS.</strong> Both are managed in Vercel (ns1 and ns2.vercel-dns.com). Losing a record means recreating it in Vercel DNS; losing the domain means renewing or recovering it through Vercel Domains. The renewal date and price are in §1.</p>
+  <p><strong>Incident and credential recovery.</strong> Use <code>docs/INCIDENT-RESPONSE.md</code> for roles, severity and containment, and <code>ROTATION-RUNBOOK.md</code> for the order of credential rotation: create new, update every consumer, redeploy, verify, then revoke the old value. The owner is the only person who rotates credentials.</p>
+</section>
+
+<!-- ---------- 5. Technical team onboarding ---------- -->
+<section class="section">
+  <div class="section-head">
+    <div class="section-kicker">Section 5</div>
+    <h2>Technical team onboarding</h2>
+  </div>
+
+  <h3>Before day one (owner)</h3>
+  <ul>
+    <li>Decide who joins and with which role. Invite people to the platform teams (Vercel team creaqtech, Supabase organisation lnzfbprxhecwudbpvmws, and GitHub once the repository exists). Never hand out a shared password.</li>
+    <li>Require MFA on every platform account used for this project.</li>
+    <li>Add the person to the password manager folder that holds this project's local testing values.</li>
+    <li>Record name, platform, role and date added. Review the list every quarter and on every departure.</li>
+  </ul>
+
+  <h3>Day one: development environment</h3>
+  <ol>
+    <li>Install Node.js 24 LTS, Git and an editor. Run <code>npm ci</code> to install from the lockfile.</li>
+    <li>Obtain the repository (GitHub clone once connected) and read, in this order: <code>CLAUDE.md</code>, <code>AGENTS.md</code>, <code>.claude/skills/mcc-church-platform/SKILL.md</code>, then its <code>references/</code> folder (architecture, data-model, api-contracts, permissions, design-system, decisions, rebuild-order).</li>
+    <li>Copy <code>.env.example</code> to <code>.env.local</code> and fill the values from the owner. Never commit it. Local work needs SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY and SESSION_SECRET; AI and email keys are optional. Keep MAIL_ENABLED unset or false locally.</li>
+    <li>Run <code>npm run dev</code> and open <code>http://localhost:3000</code>. On some machines the dev server runs out of memory; in that case use <code>npm run build &amp;&amp; npm start</code>.</li>
+    <li>Run <code>npm test</code> (Vitest, 144 pure-logic tests, safe anywhere).</li>
+    <li>End-to-end tests use real credentials and the real Supabase project: <code>npm run test:e2e</code> (Playwright, mobile viewport). Each fixture is prefixed <code>ZZ-E2E-</code> and teardown deletes only that prefix. Run specs one at a time and avoid frequent runs against production.</li>
+    <li>Accessibility: <code>npm run a11y:scan</code> runs axe against the built site.</li>
+  </ol>
+
+  <h3>Reading list for every contributor</h3>
+  <table>
+    <thead><tr><th style="width:38%">Document</th><th>What it covers</th></tr></thead>
+    <tbody>
+      <tr><td><code>docs/AUTH.md</code></td><td>Sign-in, sessions, the 11 roles and 30 permissions, known weaknesses</td></tr>
+      <tr><td><code>docs/DATA-PROTECTION.md</code></td><td>Personal data held, purpose, retention gaps</td></tr>
+      <tr><td><code>docs/INCIDENT-RESPONSE.md</code></td><td>Roles, severity, first 30 minutes, containment playbooks</td></tr>
+      <tr><td><code>ROTATION-RUNBOOK.md</code></td><td>Credential rotation order and verification</td></tr>
+      <tr><td><code>SECURITY.md</code>, <code>docs/SECURITY-CHECKLIST.md</code></td><td>Controls and the checks to run before merge and deploy</td></tr>
+      <tr><td><code>COMPLIANCE-REGISTER.md</code></td><td>132-control baseline with pass/fail status and findings F-xx</td></tr>
+      <tr><td><code>docs/THREAT-MODEL.md</code></td><td>Attack surface by entry point</td></tr>
+      <tr><td><code>docs/TEST_PLAN.md</code>, <code>docs/SUNDAY_MVP_TEST_PLAN.md</code></td><td>Manual test paths</td></tr>
+      <tr><td><code>references/decisions.md</code></td><td>Choices already tried and reverted; read before changing anything</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Tools and AI assistants</h3>
+  <p>Contributors may use conventional tools or an AI coding assistant. The same rules apply either way: read the project instruction files first, follow the eight rules in §6, run tests and the build before handing work over, and never paste credentials, <code>.env</code> files or member data into an external AI tool. AI tools do not approve deploys; the owner does.</p>
+
+  <h3>Access review and removal</h3>
+  <ul>
+    <li>Every quarter, list the members of the Vercel team, the Supabase organisation, the GitHub repository and the Anthropic and Resend accounts, and remove anyone who no longer needs access.</li>
+    <li>On the day someone leaves: disable their admin account (<code>is_active = false</code>, bump <code>token_version</code>), remove platform memberships, and rotate any shared credential they could read.</li>
+  </ul>
+</section>
+
+<!-- ---------- 6. Future development ---------- -->
+<section class="section">
+  <div class="section-head">
+    <div class="section-kicker">Section 6</div>
+    <h2>Future development</h2>
+  </div>
+
+  <h3>Rules that must not be broken</h3>
+  <ol>
+    <li><strong>Never invent data.</strong> When a read fails, the interface says so. A failed table and an empty table must never look the same.</li>
+    <li><strong>Every table is workspace-scoped.</strong> Reads filter on <code>workspace_id</code>; writes stamp it.</li>
+    <li><strong>Deny by default.</strong> A collection that is not explicitly mapped is refused with 403.</li>
+    <li><strong>Members self-register only.</strong> Admins cannot create or hard-delete a member; deletion is soft (Trash, then purge).</li>
+    <li><strong>The AI never claims to have sent or published anything.</strong> It drafts.</li>
+    <li><strong>No secret in client-reachable code.</strong> In particular the Zoom host key must never appear anywhere.</li>
+    <li><strong>Mobile first.</strong> About 90 percent of visitors are on phones; verify at 375px.</li>
+    <li><strong>The public check-in kiosk shows masked names only.</strong> Names pass through <code>lib/mask.ts</code>; the identifier is an AES-256-GCM encrypted handle, never a member id, full name, phone or email.</li>
+  </ol>
+
+  <h3>Conventions</h3>
+  <ul>
+    <li>Tailwind is mobile first: unprefixed classes are mobile, <code>md:</code> is desktop. To change a mobile-only value, edit the base class and add a <code>md:</code> rule that restores the desktop value.</li>
+    <li>Pair every <code>md:text-*</code> with <code>md:leading-*</code>; the media query otherwise overrides the line height.</li>
+    <li>Comments explain why, citing the symptom that forced the code.</li>
+    <li>Verify by measuring the rendered page, not by reading code.</li>
+    <li>Update the project skill in the same change that alters the system. Edit the project copy in <code>.claude/skills/mcc-church-platform/</code> and the global copy in <code>~/.claude/skills/mcc-church-platform/</code>, keep them byte-identical, and add an entry to <code>references/decisions.md</code> when a prior choice is reversed.</li>
+    <li>House skills for contributors: modern-web-guidance (markup, CSS, client JavaScript), ecc-guide (method), apple-design (any design), securitycomplience (auth, payments, uploads, user content, email, AI, PII) and humanizer (all writing).</li>
+  </ul>
+
+  <h3>Change workflow</h3>
+  <ol>
+    <li>Read the project skill and <code>references/decisions.md</code>.</li>
+    <li>Change the code and add or update tests. Negative cases matter: wrong user, missing token, oversized body.</li>
+    <li>Run <code>npm test</code> and <code>npm run build</code>. Run <code>npm run test:e2e</code> for admin, kiosk or form changes, and <code>npm run a11y:scan</code> for interface changes.</li>
+    <li>Database change: add a dated <code>.sql</code> file to <code>supabase/migrations/</code>, apply it in the Supabase SQL editor, and record the date. Never edit an applied migration.</li>
+    <li>Commit with a clear message. Push to GitHub once connected so the security workflow runs: gitleaks, semgrep, npm audit, SBOM, unit tests, build and accessibility.</li>
+    <li>Deploy after owner approval: <code>vercel --prod</code> from the project folder. Verify on https://www.mosaiclive.org with a cache-busting query and know the rollback path.</li>
+  </ol>
+
+  <div class="note">
+    <strong>Tooling gaps to close.</strong> <code>npm run lint</code> fails because Next 16 removed <code>next lint</code> and there is no flat ESLint config yet. The 18 December build also printed a Next.js security advisory notice for 16.4.2 and recommended an upgrade. Treat both as maintenance debt with owners (see §7).
+  </div>
+
+  <h3>Using AI assistants on this codebase</h3>
+  <ul>
+    <li>Give the assistant the repository's instruction files: <code>CLAUDE.md</code>, <code>AGENTS.md</code> and the project skill. The assistant should read <code>references/decisions.md</code> before "improving" anything.</li>
+    <li>Ask it to check the eight rules above on every change. Tenant scoping and deny-by-default are the ones most easily missed.</li>
+    <li>The same review, test and approval gates apply to AI-generated code. Much of the existing platform was AI-assisted, so the conventions are already in the codebase.</li>
+    <li>Never paste secrets, environment files or member personal data into an AI tool. Use the platform's own tools and test rows.</li>
+    <li>When the system changes, have the assistant update the skill references and the decisions log in the same change.</li>
+  </ul>
+</section>
+
+<!-- ---------- 7. Current status ---------- -->
+<section class="section">
+  <div class="section-head">
+    <div class="section-kicker">Section 7</div>
+    <h2>Current status</h2>
+  </div>
+
+  <h3>Snapshot, 18 December 2026</h3>
+  <ul>
+    <li>Live and healthy at https://www.mosaiclive.org (mosaiclive.org redirects to www). Sampled routes returned 200: /, /events, /departments, /bible-plan, /giving, /visit, /resources, /checkin, /first-timer, /membership/create, /admin/login, /about, /accessibility.</li>
+    <li>Today's release removed the Action step card and the Day cards from /bible-plan. The page keeps the 365-day calendar, Monthly theme and Prayer focus, and the page introduction no longer mentions a step to take.</li>
+    <li>Build and tests at handover: <code>npm run build</code> passes (with the Next.js upgrade notice); <code>npm test</code> passed 144 of 144 tests in 19 files.</li>
+    <li>Admin portal: 27 tabs across two panels (14 + 13).</li>
+  </ul>
+
+  <h3>Outstanding tasks, in priority order</h3>
+  <table>
+    <thead><tr><th style="width:7%">Pri.</th><th>Task</th><th style="width:26%">Evidence</th><th style="width:13%">Owner</th></tr></thead>
+    <tbody>
+      <tr><td>P1</td><td>Connect the Git repository to a private GitHub repo (Fred2E/mosaic-live), push the 70 commits, and commit the 47 in-flight working-tree files that are already live.</td><td><code>git remote</code> empty; live build exceeds HEAD</td><td>Owner + maintainer</td></tr>
+      <tr><td>P1</td><td>Confirm the Supabase plan and backups; enable daily backup or point-in-time recovery; run a dated restore rehearsal and record timings.</td><td>F-16, DATA-13, OPS-08</td><td>Owner</td></tr>
+      <tr><td>P1</td><td>Execute credential rotation in <code>ROTATION-RUNBOOK.md</code> (Supabase PAT, Vercel token, Resend key, database password). Delete <code>tokens.txt</code> last. Correct the stale bootstrap password note in README.md.</td><td>F-04, SEC-01, SEC-02, SEC-03</td><td>Owner only</td></tr>
+      <tr><td>P1</td><td>Apply and verify outstanding migrations: <code>20260909_attendance_kiosk.sql</code> (search RPC returns PGRST202; kiosk search falls back to exact ILIKE), <code>20260818_content_collections.sql</code> (verify four tables), <code>20260602_mosaic_core_workflows.sql</code> (confirmed unapplied), <code>20261019_admin_token_version.sql</code> and <code>20261019_audit_events.sql</code> (recorded unapplied on 19 October 2026; verify). Until they are applied, session revocation is inactive and the audit trail is not written.</td><td>Project skill outstanding list; AUTH.md; INCIDENT-RESPONSE.md</td><td>Maintainer</td></tr>
+      <tr><td>P1</td><td>Turn on MFA on the Vercel, Supabase, Anthropic and Resend accounts. Admin portal MFA is not available (AUTH-03).</td><td>COMPLIANCE-REGISTER</td><td>Owner</td></tr>
+      <tr><td>P2</td><td>Repair <code>npm run lint</code> by migrating to a flat ESLint config.</td><td>architecture.md; observed 18 Dec 2026</td><td>Maintainer</td></tr>
+      <tr><td>P2</td><td>Review and apply the Next.js upgrade after the 16.4.2 security advisory notice.</td><td>Build output, 18 Dec 2026</td><td>Maintainer</td></tr>
+      <tr><td>P2</td><td>Check <code>MAIL_TEST_REDIRECT</code> in Vercel Production. While it is set, every outgoing message is sent to that address instead of the real recipient.</td><td>Vercel env name list (value encrypted)</td><td>Owner</td></tr>
+      <tr><td>P2</td><td>Add a church mailbox for mosaiclive.org (no MX record today) and point MAIL_REPLY_TO at it. Replies currently go to a personal Gmail address.</td><td>lib/email/config.ts; DNS</td><td>Owner</td></tr>
+      <tr><td>P2</td><td>Replace content placeholders: <code>site_sections.church_rhythm.body</code> and <code>resources.title</code> still carry "approved..." wording; <code>settings.mission</code> and <code>vision</code> describe the software, not the church.</td><td>decisions.md</td><td>Maintainer</td></tr>
+      <tr><td>P3</td><td>Verify two flows recorded as unverified: the Q&amp;A drag-to-save position round trip, and the back button's no-history fallback.</td><td>decisions.md</td><td>Maintainer</td></tr>
+      <tr><td>P3</td><td>Rename the Vercel project and its *.vercel.app hostnames from mosaic-live if the church prefers its own naming.</td><td>decisions.md</td><td>Owner</td></tr>
+      <tr><td>P3</td><td>Move ownership to church accounts: Vercel team, Supabase organisation, domain, Anthropic and Resend (R1).</td><td>§1, §2</td><td>Owner + church</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Open security and compliance findings</h3>
+  <p class="kicker-note">Summarised from <code>COMPLIANCE-REGISTER.md</code>. The baseline is dated 19 October 2026; statuses are as recorded then unless re-verified since.</p>
+  <table>
+    <thead><tr><th style="width:15%">Ref</th><th>Finding</th><th style="width:29%">Consequence</th><th style="width:9%">State</th></tr></thead>
+    <tbody>
+      <tr><td>F-04</td><td>Plaintext credentials in a local file; rotation outstanding</td><td>Credential exposure until rotated</td><td><span class="status s-open">Open</span></td></tr>
+      <tr><td>F-16</td><td>Backup configuration unknown; no restore test</td><td>Data loss could not be recovered</td><td><span class="status s-open">Open</span></td></tr>
+      <tr><td>AUTH-03</td><td>No MFA for the admin portal</td><td>One stolen password is enough</td><td><span class="status s-open">Open</span></td></tr>
+      <tr><td>AUTH-04, ABUSE-02</td><td>Rate limit counters in process memory</td><td>A restart clears them; instances do not share</td><td><span class="status s-open">Open</span></td></tr>
+      <tr><td>F-22, SEC-18</td><td>App uses the Supabase service-role key for every query</td><td>Row Level Security is bypassed; a server bug reaches all data</td><td><span class="status s-open">Open</span></td></tr>
+      <tr><td>F-23, DATA-05/06</td><td>No application-level encryption for phone, email, address, prayer requests and health notes; one secret derives sessions and kiosk handles</td><td>Sensitive fields rely on disk encryption alone</td><td><span class="status s-open">Open</span></td></tr>
+      <tr><td>DATA-09</td><td>Audit events not yet written (migration unapplied)</td><td>No record of who viewed or changed sensitive data</td><td><span class="status s-open">Open</span></td></tr>
+      <tr><td>F-25, DATA-11</td><td>No retention schedule or scheduled deletion</td><td>Personal data kept indefinitely</td><td><span class="status s-open">Open</span></td></tr>
+      <tr><td>F-27, ABUSE-07</td><td>No provider spend alerts or shared AI quotas</td><td>Unexpected AI bill possible</td><td><span class="status s-open">Open</span></td></tr>
+      <tr><td>F-42</td><td>Local migration folder holds member PII and password hashes, outside the retention path</td><td>Local exposure risk</td><td><span class="status s-open">Open</span></td></tr>
+      <tr><td>F-33</td><td>Whether old public database policies were dropped is unconfirmed</td><td>Possible residual access path</td><td><span class="status s-open">Open</span></td></tr>
+      <tr><td>SUPPLY-09</td><td>No CI gate or protected branch; <code>vercel --prod</code> deploys the local tree</td><td>Unreviewed code can reach production</td><td><span class="status s-open">Open</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Technical challenges</h3>
+  <ul>
+    <li><strong>Single maintainer.</strong> One person holds every platform account and performs every deploy. Bus factor is the largest risk after backups.</li>
+    <li><strong>Manual migrations.</strong> No migration runner, no dry-run record and no rollback path for most changes.</li>
+    <li><strong>Serverless rate limiting.</strong> The in-memory counters reset with each instance; sharing them needs an external store.</li>
+    <li><strong>Service-role database access.</strong> Row Level Security is bypassed by design today; a least-privilege role is the open recommendation (F-22).</li>
+    <li><strong>Email.</strong> Sending works from a domain with no mailbox, and the production mail settings may still be in test-redirect mode.</li>
+    <li><strong>Git and production drift.</strong> The live build comes from uncommitted files, so the commit history does not describe what is running.</li>
+  </ul>
+
+  <h3>Recommendations</h3>
+  <ol>
+    <li><strong>R1. Make the church the owner of record.</strong> Transfer the domain, Vercel team and Supabase organisation to church accounts with the church's payment method, and keep Frederick as delegated administrator for continuity.</li>
+    <li><strong>R2. Close the three P1 gaps within two weeks:</strong> a repository backup whose commit matches production, a tested database backup, and the credential rotation.</li>
+    <li><strong>R3. Finish the communications setup.</strong> Add a church mailbox for mosaiclive.org, point MAIL_REPLY_TO at it, and decide whether MAIL_TEST_REDIRECT stays on.</li>
+    <li><strong>R4. Apply the pending migrations</strong> and re-run the compliance baseline; the 19 October entries are four months old.</li>
+    <li><strong>R5. Strengthen sign-in.</strong> Add MFA to the admin portal (AUTH-03), or at minimum require platform MFA and review the 11 roles against the 27 tabs for unused access.</li>
+    <li><strong>R6. Hold a quarterly review:</strong> access list, restore drill, dependency updates and a refreshed compliance register.</li>
+  </ol>
+</section>
+
+<!-- ---------- Appendix A ---------- -->
+<section class="section">
+  <div class="section-head">
+    <div class="section-kicker">Appendix A</div>
+    <h2>Accounts and access</h2>
+  </div>
+  <p>No credentials are printed here. This table is the authoritative list of who controls each platform as of 18 December 2026.</p>
+  <table>
+    <thead><tr><th style="width:19%">Account</th><th>Used for</th><th style="width:21%">Owner or creator</th><th style="width:13%">Access today</th></tr></thead>
+    <tbody>
+      <tr><td>Vercel team creaqtech</td><td>Hosting, CLI deploys, DNS, domain registration (project mosaic-live)</td><td>Creator lovederick2000-5873; team_rxbFCRfe8jN2Hj8F96oRDVu5</td><td>Frederick</td></tr>
+      <tr><td>Vercel environment</td><td>12 runtime variable names (Appendix B), values encrypted</td><td>Team creaqtech</td><td>Frederick</td></tr>
+      <tr><td>Supabase organisation</td><td>Database and storage</td><td>mosaicsocial123@gmail.com; org lnzfbprxhecwudbpvmws</td><td>Frederick</td></tr>
+      <tr><td>Supabase project</td><td>PostgreSQL 17.6 and bucket mosaic-live-media</td><td>Ref mhocmhuwrjzifiuizepm, ca-central-1</td><td>Frederick</td></tr>
+      <tr><td>Anthropic API</td><td>AI chat and admin drafting</td><td>Account owner</td><td>Frederick (key in Vercel env)</td></tr>
+      <tr><td>Resend</td><td>Form and welcome email from mosaiclive.org</td><td>Account owner</td><td>Frederick (key in Vercel env)</td></tr>
+      <tr><td>GitHub (to create)</td><td>Private source backup and CI</td><td>To create under Fred2E/mosaic-live</td><td>None yet</td></tr>
+      <tr><td>Admin portal</td><td>Church operations, 27 tabs</td><td>Bootstrap super_admin creaqtech@gmail.com</td><td>Church staff by role</td></tr>
+      <tr><td>Google Doc</td><td>Handover record requested by the church</td><td>Church</td><td>Church; to be filled after approval</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ---------- Appendix B ---------- -->
+<section class="section">
+  <div class="section-head">
+    <div class="section-kicker">Appendix B</div>
+    <h2>Environment variables</h2>
+  </div>
+  <p>Names and purpose only. Values are encrypted in Vercel (Production) and in the local <code>.env.local</code>; they are shared through the password manager, never through a document or chat.</p>
+
+  <h3>Set in production</h3>
+  <table>
+    <thead><tr><th style="width:30%">Name</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>SUPABASE_URL</code></td><td>Supabase project API URL</td></tr>
+      <tr><td><code>SUPABASE_SERVICE_ROLE_KEY</code></td><td>Server-side database key; bypasses Row Level Security and must never reach the browser</td></tr>
+      <tr><td><code>SESSION_SECRET</code></td><td>Signs the admin session JWT and derives the kiosk handle key</td></tr>
+      <tr><td><code>ANTHROPIC_API_KEY</code></td><td>Anthropic API key for the Q&amp;A assistant and admin AI drafts</td></tr>
+      <tr><td><code>AI_PROVIDER</code></td><td>Active AI provider; currently <code>anthropic</code></td></tr>
+      <tr><td><code>ANTHROPIC_MODEL</code></td><td>Model name used by the provider router</td></tr>
+      <tr><td><code>RESEND_API_KEY</code></td><td>Resend API key for outgoing email</td></tr>
+      <tr><td><code>MAIL_FROM</code></td><td>Sender address; defaults to reminder@mosaiclive.org</td></tr>
+      <tr><td><code>MAIL_REPLY_TO</code></td><td>Reply-to address on outgoing mail</td></tr>
+      <tr><td><code>TEAM_NOTIFICATION_EMAIL</code></td><td>Team inbox for new-submission notifications</td></tr>
+      <tr><td><code>MAIL_ENABLED</code></td><td>Kill switch; <code>false</code> stops all outgoing mail without a code change</td></tr>
+      <tr><td><code>MAIL_TEST_REDIRECT</code></td><td>While set, every message is redirected to this address instead of the real recipient</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Optional or local</h3>
+  <table>
+    <thead><tr><th style="width:30%">Name</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>NEXT_PUBLIC_SITE_URL</code></td><td>Public origin for links and email; defaults to https://www.mosaiclive.org</td></tr>
+      <tr><td><code>BOOTSTRAP_ADMIN_PASSWORD</code></td><td>Only to create the first super_admin on an empty database; leave blank in normal operation</td></tr>
+      <tr><td><code>GEMINI_API_KEY</code>, <code>GEMINI_MODEL</code>, <code>GOOGLE_API_KEY</code></td><td>Reserved for the Gemini fallback provider; not configured in production</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ---------- Appendix C ---------- -->
+<section class="section">
+  <div class="section-head">
+    <div class="section-kicker">Appendix C</div>
+    <h2>Repository map and commands</h2>
+  </div>
+
+  <h3>Where things live</h3>
+  <table>
+    <thead><tr><th style="width:24%">Path</th><th>Contents</th></tr></thead>
+    <tbody>
+      <tr><td><code>app/</code></td><td>20 pages and 35 API route handlers. Public pages: /, /events, /departments, /bible-plan, /resources, /giving, /visit, /first-timer (and its QR route), /membership/create, /checkin (permanent kiosk), /attendance/check-in (older per-gathering flow), /forms/[qrToken], /forms/first-timer/[qrToken], /about, /accessibility. Admin: /admin, /admin/login, /admin/change-password.</td></tr>
+      <tr><td><code>components/</code></td><td>54 components. PublicLayout (PublicShell, PageHero, ContentCard), HeroExperience, PhotoDeck, BiblePlanCalendar, DepartmentInterestDialog, FloatingChat, CookieConsent, plus admin, members and attendance panels and ui/ primitives.</td></tr>
+      <tr><td><code>lib/</code></td><td>39 top-level modules plus ai/ and email/. store.ts (data access), auth.ts, permissions.ts, tenant.ts, ai.ts, attendance*.ts, mask.ts, churchTime.ts, biblePlan.ts, csv.ts, rateLimit.ts, uploads.ts, supabase*.ts; email/ holds the Resend send, welcome and after-submit templates.</td></tr>
+      <tr><td><code>supabase/migrations/</code></td><td>14 dated .sql files, 2 June 2026 to 19 October 2026.</td></tr>
+      <tr><td><code>tests/</code></td><td>unit/ (Vitest, 19 files, 144 tests), e2e/ (Playwright, 2 specs, 15 tests), a11y/scan.mjs.</td></tr>
+      <tr><td><code>docs/</code></td><td>Setup, schema, security, incident response, test plans, compliance register, threat model, data protection, the August 2026 migration record and this handbook.</td></tr>
+      <tr><td><code>.claude/skills/mcc-church-platform/</code></td><td>The project skill: SKILL.md and seven reference files. Mirrored at <code>~/.claude/skills/mcc-church-platform/</code>; the two copies must stay identical.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Everyday commands</h3>
+  <table>
+    <thead><tr><th style="width:30%">Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>npm ci</code></td><td>Install dependencies from the lockfile</td></tr>
+      <tr><td><code>npm run dev</code></td><td>Local development on port 3000 (can run out of memory)</td></tr>
+      <tr><td><code>npm run build</code></td><td>Production build with type checking</td></tr>
+      <tr><td><code>npm start</code></td><td>Serve the production build</td></tr>
+      <tr><td><code>npm test</code></td><td>Vitest unit tests</td></tr>
+      <tr><td><code>npm run test:e2e</code></td><td>Playwright end-to-end tests (needs real credentials; ZZ-E2E- fixtures)</td></tr>
+      <tr><td><code>npm run a11y:scan</code></td><td>axe accessibility scan against the built site</td></tr>
+      <tr><td><code>vercel --prod</code></td><td>Deploy to production (owner approval required)</td></tr>
+      <tr><td><code>vercel rollback &lt;url&gt;</code></td><td>Move the production alias back to an earlier deployment</td></tr>
+      <tr><td><code>vercel domains inspect mosaiclive.org</code></td><td>Domain facts: registrar, expiry, renewal price, projects</td></tr>
+      <tr><td><code>vercel env ls production</code></td><td>List production environment variable names (values stay encrypted)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ---------- Appendix D ---------- -->
+<section class="section">
+  <div class="section-head">
+    <div class="section-kicker">Appendix D</div>
+    <h2>Sources checked and limits</h2>
+  </div>
+
+  <h3>Checked on 18 December 2026</h3>
+  <ul>
+    <li>Live responses from mosaiclive.org (308 redirect), www.mosaiclive.org (200; CSP, HSTS, COOP headers) and twelve public routes. Live /bible-plan HTML inspected before and after today's release.</li>
+    <li>Vercel CLI: <code>vercel project ls</code>, <code>vercel domains inspect mosaiclive.org</code>, <code>vercel env ls production</code>, and the 18 December production deployment record.</li>
+    <li>Public registry and DNS: RDAP record for mosaiclive.org (Public Interest Registry; registration 7 October 2026, expiration 7 October 2027, registrar Name.com, Inc.) and DNS-over-HTTPS NS and A records.</li>
+    <li>Repository: CLAUDE.md, AGENTS.md, README.md, package.json, .env.example, .github/workflows/security.yml, supabase/migrations/, docs/AUTH.md, docs/ENVIRONMENT_VARIABLES.md, docs/INCIDENT-RESPONSE.md, docs/SUPABASE_SCHEMA.md, docs/PUBLIC_SITE_STRUCTURE.md, docs/SECURITY-CHECKLIST.md, ROTATION-RUNBOOK.md, COMPLIANCE-REGISTER.md, docs/migration/2026-08-08-supabase-account-move/ and the project skill with its references.</li>
+    <li>Local runs in this working tree: <code>npm run build</code> passed with the advisory notice; <code>npm test</code> passed 19 files and 144 tests; git status recorded 25 modified and 22 untracked files on master at commit 51a6681.</li>
+  </ul>
+
+  <h3>What could not be verified</h3>
+  <table>
+    <tbody>
+      <tr><td style="width:44%">Supabase plan tier, backup retention and cost</td><td>No dashboard session in this review. Confirm under Billing (F-16).</td></tr>
+      <tr><td>Supabase backup restore</td><td>Never rehearsed; no recovery time on record.</td></tr>
+      <tr><td>Vercel plan tier and monthly cost</td><td>Not recorded in the repository; confirm in the dashboard.</td></tr>
+      <tr><td>Whether the 19 October 2026 migrations are applied now</td><td>Status recorded as unapplied on 19 October 2026; re-check in the Supabase SQL editor.</td></tr>
+      <tr><td>Value of MAIL_TEST_REDIRECT and other production variables</td><td>Encrypted in Vercel; names were listed, values deliberately not read.</td></tr>
+      <tr><td>Google Doc contents</td><td>The supplied link returned 404 without a signed-in session. This handbook follows the seven headings in the request text and is ready to paste once approved.</td></tr>
+    </tbody>
+  </table>
+
+  <p class="muted small" style="margin-top:6mm">Prepared by CreaQ Technologies for MOSAIC Christian Community · 18 December 2026 · Draft v1.0 for review. No credentials appear in this document.</p>
+</section>
+
+</div>
+</body>
+</html>

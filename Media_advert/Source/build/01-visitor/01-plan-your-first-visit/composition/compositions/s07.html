@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8" /><title>Plan your first visit — s07</title></head>
+  <body>
+    <template>
+      <style>
+        @import url("tokens.css");
+        @import url("ui.css");
+        #root { position: absolute; inset: 0; overflow: hidden; }
+      </style>
+      <div id="root" data-composition-id="s07" data-width="1920" data-height="1080">
+        <div class="scene scene-cream">
+        <div class="mast">
+          <div class="brand"><span class="plate"><img src="assets/mcc-logo.png" alt="" /></span><span class="brand-name">MOSAIC Christian Community</span></div>
+          <div class="section">Recap</div>
+        </div>
+        <div class="recap">
+          <div class="eyebrow" id="e">Three steps</div>
+          <div class="recap-item ri"><div class="n">01</div><div class="tx">Open Visit from the menu.</div></div><div class="recap-item ri"><div class="n">02</div><div class="tx">Check the weekly gatherings and the address.</div></div><div class="recap-item ri"><div class="n">03</div><div class="tx">Send your note to the church admin team.</div></div>
+        </div>
+        <div class="foot"><span>MOSAIC Christian Community</span><span class="rule"></span><span>mosaiclive.org</span></div>
+      </div>
+      </div>
+      <script>
+        (function () {
+          var tl = gsap.timeline({ paused: true });
+          KIT.staggerIn(tl, ["#e"], 0.2, 0.3, { y: 14, duration: 0.45 });
+      KIT.staggerIn(tl, gsap.utils.toArray(".ri"), 0.55, 0.28, { y: 18, duration: 0.5 });
+          window.__timelines["s07"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

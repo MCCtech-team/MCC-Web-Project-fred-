@@ -12,6 +12,10 @@ tokens.txt
 # Not needed to build the app and contain sensitive data.
 docs/migration/
 
+# Advertisement source and renders: hundreds of megabytes of video the web
+# build never reads. Its catalog lives in Media_advert/.
+Media_advert/
+
 # Local runtime noise
 data/mosaic-live-db.json
 *.log

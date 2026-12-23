@@ -47,6 +47,15 @@ whether a code is valid or whether a person attends this church.
 check-in returns `200 { duplicate: true }`, not an error. Duplicates are keyed on
 the person, never the phone.
 
+**`POST /api/public/departments/interest`** — the "Join this department" form.
+```ts
+departmentId: string                        // resolved server-side; the name is never sent
+name: string 2..120
+phone?: max 50 · email?: email|"" · note?: max 2000
+.refine(phone || email, "Please add a phone number or an email address.")
+```
+Resolves the department by id, refusing anything not published in this workspace (404). Writes a `visitors` row with `inquiry_type: "department"`, `source: "website_department"`, and a message beginning `Department interest: <name>`. It sends no email; the admin Visitors tab is the destination.
+
 **`POST /api/public/first-timer`** ·
 `GET /api/public/attendance/lookup` (older, gathering-scoped; also masked) ·
 `GET /api/public/forms/[qrToken]`

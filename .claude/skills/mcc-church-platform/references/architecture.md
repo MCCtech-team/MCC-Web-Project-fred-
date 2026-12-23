@@ -38,7 +38,7 @@ app/
   icon.png, apple-icon.png  favicon generated from the logo's dove mark
   page.tsx                homepage (493 lines)
   admin/                  page, login, change-password
-  api/                    30 route handlers
+  api/                    31 route handlers
   <public pages>/         events, departments, bible-plan, resources, giving,
                           visit, first-timer, membership/create,
                           checkin (the permanent kiosk), attendance/check-in
@@ -53,6 +53,8 @@ components/
                           SectionIntro, ContentCard
   HeroExperience.tsx      HeroBackdrop, HeroMenu (portalled to body), HeroNav
                           (HeroNav is dead code)
+  BiblePlanCalendar.tsx   the year calendar on /bible-plan; pure data from lib/biblePlan
+  DepartmentInterestDialog.tsx  native <dialog> join form on /departments
   FloatingChat.tsx        draggable Q&A launcher
   ChurchSocials.tsx       brand-coloured social icon row
   MapLink.tsx             opens the address in the device's own map app
@@ -72,6 +74,7 @@ lib/
                           "use client" panel, so it must stay import-free
   mask.ts                 maskName / maskPhoneTail — the public masking rule
   churchTime.ts           church-local date/time (Asia/Shanghai) via Intl
+  biblePlan.ts            the 365-day chronological plan, generated (no database)
   csv.ts                  RFC 4180 quoting + BOM for the exports
   churchLinks.ts          church name + social/Zoom links
   adminClient.ts          shared client-side save plumbing

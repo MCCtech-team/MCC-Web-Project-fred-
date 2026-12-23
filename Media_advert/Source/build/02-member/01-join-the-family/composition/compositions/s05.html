@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8" /><title>Join the Mosaic family — s05</title></head>
+  <body>
+    <template>
+      <style>
+        @import url("tokens.css");
+        @import url("ui.css");
+        #root { position: absolute; inset: 0; overflow: hidden; }
+      </style>
+      <div id="root" data-composition-id="s05" data-width="1920" data-height="1080">
+        <div class="scene scene-dark">
+        <div class="browser" id="br">
+          <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="urlbar">www.mosaiclive.org/membership/create</div></div>
+          <div class="viewport"><div class="site-head">
+    <div class="left">
+      <span class="plate"><img src="assets/mcc-logo.png" alt="" /></span>
+      <span class="nm">MOSAIC Christian Community</span>
+    </div>
+    <div class="site-nav"><span>Home</span><span>Events</span><span>Departments</span><span>Bible Plan</span><span>Resources</span><span>Giving</span><span>Visit</span></div>
+  </div><div class="site-body"><div class="wrap narrow"><div class="section-intro" id="b5">
+          <div class="eyebrow">Membership</div>
+          <h2>Join the Mosaic family</h2>
+          
+        </div><div class="form" id="b6">
+          
+          <div class="fields"><div class="field fb6 full">I’d like to become a member<span class="chev"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></div><div class="field fb6">Grace Lin</div><div class="field fb6">155 0000 0000</div><div class="field fb6">155 0000 0001</div><div class="field fb6">grace.lin@example.com</div><div class="field fb6">Female<span class="chev"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></div><div class="field fb6">88 Sample Road, Changchun</div><div class="field fb6">Welcome team</div><div class="field fb6">Tuesday evening group</div><div class="field fb6 full">Baptised in 2019</div><div class="field fb6 full area">I would like to meet someone after the Sunday service.</div></div>
+          <div class="btn">Send My Information</div>
+          
+        </div></div></div><div class="sample">Sample data</div></div>
+        </div>
+        <div class="stepbar" id="sb"><div class="n">3</div><div class="tx">Add where you would serve, then send it.</div></div>
+      </div>
+      </div>
+      <script>
+        (function () {
+          var tl = gsap.timeline({ paused: true });
+          tl.fromTo("#br", { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: KIT.EASE }, 0.05);
+      tl.fromTo("#sb", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: KIT.EASE }, 0.15);
+      tl.fromTo("#b5", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: KIT.EASE }, 1.15);
+      tl.fromTo("#b6", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: KIT.EASE }, 1.49);
+      KIT.staggerIn(tl, gsap.utils.toArray(".fb6"), 1.67, 0.14, { y: 12, duration: 0.4 });
+          window.__timelines["s05"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

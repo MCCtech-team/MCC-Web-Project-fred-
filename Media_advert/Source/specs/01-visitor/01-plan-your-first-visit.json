@@ -1,0 +1,240 @@
+{
+  "slug": "01-visitor/01-plan-your-first-visit",
+  "role": "Visitor",
+  "title": "Plan your first visit",
+  "mode": "rebuild",
+  "demo": "MOSAIC Christian Community public site",
+  "sampleChip": true,
+  "nav": "Visit",
+  "claim": "Tell the church you are coming.",
+  "caption": "Open the Visit page from the menu. The weekly gatherings and the address are at the top. When you are ready, choose a reason for contact, write your note, and send it to the admins. The form shows a confirmation on screen, and the note is saved for the church team. You do not need an account.",
+  "scenes": [
+    {
+      "kind": "title",
+      "duration": 5,
+      "eyebrow": "Visit",
+      "claim": "Tell the church you are coming.",
+      "foot": "mosaiclive.org/visit"
+    },
+    {
+      "kind": "statement",
+      "duration": 6.5,
+      "eyebrow": "Before you come",
+      "title": "Plan your first visit to MCC.",
+      "lede": "Send a visit note, prayer request, or general question to the church admin team.",
+      "facts": [
+        {
+          "k": "Weekly gatherings",
+          "v": "Sunday Bible Study 11:30 AM, Sunday Service 12:00 PM, Saturday Morning Glory 7:30 AM"
+        },
+        {
+          "k": "Location",
+          "v": "Yunyou Road, Changchun, Jilin Province"
+        }
+      ]
+    },
+    {
+      "kind": "page",
+      "duration": 12,
+      "url": "www.mosaiclive.org/visit",
+      "active": "Visit",
+      "step": {
+        "n": "1",
+        "text": "Start with the weekly gatherings and the address."
+      },
+      "blocks": [
+        {
+          "type": "hero",
+          "size": "short",
+          "eyebrow": "Visit",
+          "title": "Plan your first visit to MCC.",
+          "text": "Send a visit note, prayer request, or general question to the church admin team.",
+          "church": false
+        },
+        {
+          "type": "cols",
+          "left": [
+            {
+              "type": "stack",
+              "items": [
+                {
+                  "type": "panel",
+                  "icon": "calendar",
+                  "title": "Weekly Gatherings",
+                  "text": "Sunday Bible Study 11:30 AM, Sunday Service 12:00 PM, Saturday Morning Glory 7:30 AM"
+                },
+                {
+                  "type": "panel",
+                  "icon": "pin",
+                  "title": "Location",
+                  "text": "Yunyou Road, Changchun, Jilin Province",
+                  "buttons": [
+                    {
+                      "label": "Copy"
+                    },
+                    {
+                      "label": "Open in Maps",
+                      "icon": "pin"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "right": [
+            {
+              "type": "form",
+              "label": "Visitor follow-up",
+              "icon": "mail",
+              "fields": [
+                {
+                  "ph": "Name"
+                },
+                {
+                  "ph": "Email"
+                },
+                {
+                  "ph": "Phone or WhatsApp (optional)"
+                },
+                {
+                  "ph": "I want to visit",
+                  "select": true
+                },
+                {
+                  "ph": "How can the church help?",
+                  "area": true,
+                  "full": true
+                }
+              ],
+              "button": "Send to admins"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "page",
+      "duration": 14,
+      "url": "www.mosaiclive.org/visit",
+      "active": "Visit",
+      "sample": true,
+      "step": {
+        "n": "2",
+        "text": "Choose a reason, write your note, then send it to the admins."
+      },
+      "blocks": [
+        {
+          "type": "hero",
+          "size": "short",
+          "eyebrow": "Visit",
+          "title": "Plan your first visit to MCC.",
+          "text": "Send a visit note, prayer request, or general question to the church admin team.",
+          "church": false
+        },
+        {
+          "type": "cols",
+          "left": [
+            {
+              "type": "stack",
+              "items": [
+                {
+                  "type": "panel",
+                  "icon": "calendar",
+                  "title": "Weekly Gatherings",
+                  "text": "Sunday Bible Study 11:30 AM, Sunday Service 12:00 PM, Saturday Morning Glory 7:30 AM"
+                },
+                {
+                  "type": "panel",
+                  "icon": "pin",
+                  "title": "Location",
+                  "text": "Yunyou Road, Changchun, Jilin Province",
+                  "buttons": [
+                    {
+                      "label": "Copy"
+                    },
+                    {
+                      "label": "Open in Maps",
+                      "icon": "pin"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "right": [
+            {
+              "type": "form",
+              "label": "Visitor follow-up",
+              "icon": "mail",
+              "fields": [
+                {
+                  "ph": "Name",
+                  "value": "Grace Lin"
+                },
+                {
+                  "ph": "Email",
+                  "value": "grace.lin@example.com"
+                },
+                {
+                  "ph": "Phone or WhatsApp (optional)",
+                  "value": "155 0000 0000"
+                },
+                {
+                  "ph": "I want to visit",
+                  "value": "I want to visit",
+                  "select": true
+                },
+                {
+                  "ph": "How can the church help?",
+                  "value": "I would like to visit this Sunday. Could someone meet me at the entrance?",
+                  "area": true,
+                  "full": true
+                }
+              ],
+              "button": "Send to admins"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "focus",
+      "duration": 9,
+      "section": "Visit",
+      "title": "Message sent",
+      "message": "Thank you. Your message has been sent to the MCC admin team.",
+      "meta": "Visitor follow-up"
+    },
+    {
+      "kind": "statement",
+      "duration": 6,
+      "tone": "dark",
+      "eyebrow": "What happens next",
+      "title": "The church team sees it.",
+      "lede": "The note is saved for church follow-up. It is not published on the website.",
+      "facts": [
+        {
+          "k": "No account",
+          "v": "You do not need to sign in to send a note."
+        },
+        {
+          "k": "On screen",
+          "v": "A confirmation that the message was sent to the MCC admin team."
+        }
+      ]
+    },
+    {
+      "kind": "recap",
+      "duration": 11,
+      "eyebrow": "Three steps",
+      "items": [
+        "Open Visit from the menu.",
+        "Check the weekly gatherings and the address.",
+        "Send your note to the church admin team."
+      ]
+    }
+  ],
+  "published": "visitor/01-plan-your-first-visit",
+  "posterAt": 4.2,
+  "route": "/visit"
+}

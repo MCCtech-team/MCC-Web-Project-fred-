@@ -1,0 +1,26 @@
+/* The site's own tokens, copied from tailwind.config.ts and app/globals.css.
+   Nothing here is invented: the palette, the serif body face and the sans UI
+   face are what mosaiclive.org renders. */
+:root {
+  --ink: #171717;
+  --charcoal: #222220;
+  --dusk: #2f3334;
+  --stone: #6a665e;
+  --pewter: #a6a198;
+  --ivory: #f7f3ea;
+  --paper: #fffcf6;
+  --smoke: #e8e3d8;
+  --champagne: #f3dfb9;
+  --brass: #c6a15b;
+  --amber: #d79a2b;
+  --cedar: #304b43;
+  --moss: #304b43;
+  --wine: #6d3133;
+  --clay: #8f5b49;
+  --cream: #f7f3ea;
+  --cloud: #ebe6dc;
+
+  --serif: Georgia, Cambria, "Times New Roman", serif;
+  --sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --house: cubic-bezier(0.22, 1, 0.36, 1);
+}

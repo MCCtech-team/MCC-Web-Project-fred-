@@ -3,9 +3,9 @@
 ## Routes
 
 - `/` - cinematic homepage with featured content only
-- `/events` - full public event list and recurring labels
-- `/departments` - ministry departments, leaders, descriptions, meeting rhythm
-- `/bible-plan` - Bible readings, theme, affirmation, prayer focus, action step
+- `/events` - full public event list, plus the church's "Through the year" special programs (moved here from About)
+- `/departments` - ministry departments, leaders, descriptions, meeting rhythm, and a "Join this department" form that lands in the admin Visitors inbox
+- `/bible-plan` - the year calendar for a chronological whole-Bible plan, then the published monthly theme and prayer focus
 - `/resources` - approved public resources and files/links
 - `/giving` - external giving instructions and disclaimer
 - `/visit` - visitor information, service rhythm, location, AI assistant, and visitor follow-up form

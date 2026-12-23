@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8" /><title>Join the Mosaic family — s07</title></head>
+  <body>
+    <template>
+      <style>
+        @import url("tokens.css");
+        @import url("ui.css");
+        #root { position: absolute; inset: 0; overflow: hidden; }
+      </style>
+      <div id="root" data-composition-id="s07" data-width="1920" data-height="1080">
+        <div class="scene scene-dark">
+        <div class="mast">
+          <div class="brand"><span class="plate"><img src="assets/mcc-logo.png" alt="" /></span><span class="brand-name">MOSAIC Christian Community</span></div>
+          <div class="section">Member</div>
+        </div>
+        <div class="statement">
+          <div class="eyebrow" id="e">What happens next</div>
+          <div class="display" id="h">A person reviews it.</div>
+          <div class="lede" id="l">Your details stay with the church team and are never shown on this website.</div>
+        </div>
+        <div class="side-facts"><div class="fact f0"><div class="k">What it is</div><div class="v">A membership request, not an account.</div></div><div class="fact f1"><div class="k">What comes next</div><div class="v">The church team reviews the profile and follows up if needed.</div></div></div>
+        <div class="foot"><span>MOSAIC Christian Community</span><span class="rule"></span><span>mosaiclive.org</span></div>
+      </div>
+      </div>
+      <script>
+        (function () {
+          var tl = gsap.timeline({ paused: true });
+          KIT.staggerIn(tl, ["#e", "#h", "#l"], 0.24, 0.24, { y: 30, duration: 0.65 });
+      KIT.staggerIn(tl, gsap.utils.toArray(".side-facts .fact"), 0.75, 0.2, { y: 18, duration: 0.5 });
+          window.__timelines["s07"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,86 @@
+{
+  "slug": "00-feature/00-mosaic-live",
+  "role": "Feature",
+  "title": "One address for the church",
+  "mode": "rebuild",
+  "demo": "MOSAIC Christian Community public site",
+  "sampleChip": false,
+  "nav": "Home",
+  "claim": "One address for the church.",
+  "caption": "Mosaic Christian Community has one address online. Open it and you will find the service times, the address, the giving codes and the way to join the family. It works on any phone, with no app to install and no account to create. Come and see.",
+  "scenes": [
+    {
+      "kind": "title",
+      "duration": 4.6,
+      "eyebrow": "The website",
+      "claim": "One address for the church.",
+      "foot": "mosaiclive.org"
+    },
+    {
+      "kind": "statement",
+      "duration": 5.2,
+      "eyebrow": "One place",
+      "title": "The week and the welcome, in one place.",
+      "lede": "Service times, the address, the giving codes and the way to join the family are on the same site.",
+      "facts": [
+        {
+          "k": "Open to anyone",
+          "v": "No app to install. No account to create."
+        },
+        {
+          "k": "Made for a phone",
+          "v": "The same page at any screen size."
+        }
+      ]
+    },
+    {
+      "kind": "page",
+      "duration": 7.4,
+      "url": "www.mosaiclive.org",
+      "active": "Home",
+      "step": {
+        "n": "1",
+        "text": "The homepage carries the times, the address, the giving codes and the way to join the family."
+      },
+      "blocks": [
+        {
+          "type": "homehero"
+        },
+        {
+          "type": "section",
+          "center": true,
+          "eyebrow": "Connect",
+          "title": "Connect With MCC",
+          "text": "Whether you’re new, ready to join the family, seeking prayer, or hoping to speak with someone, we’re here for you."
+        },
+        {
+          "type": "cards",
+          "two": true,
+          "items": [
+            {
+              "icon": "users",
+              "title": "Join the Mosaic Family",
+              "text": "Complete a membership form so our church team can welcome you, stay connected, and support your growth.",
+              "cta": "Become a Member"
+            },
+            {
+              "icon": "message",
+              "title": "Speak With a Church Leader",
+              "text": "Book a private conversation for prayer, spiritual guidance, or personal support.",
+              "cta": "Book a Conversation"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "lockup",
+      "duration": 4.2,
+      "tag": "A church family in Changchun",
+      "url": "www.mosaiclive.org"
+    }
+  ],
+  "published": "feature/00-one-address-for-the-church",
+  "posterAt": 4.2,
+  "route": "/"
+}

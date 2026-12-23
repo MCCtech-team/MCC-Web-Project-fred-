@@ -16,7 +16,8 @@ const publicWriteRoutes = [
   "app/api/public/first-timer/route.ts",
   "app/api/contact/route.ts",
   "app/api/public/forms/[qrToken]/route.ts",
-  "app/api/public/attendance/route.ts"
+  "app/api/public/attendance/route.ts",
+  "app/api/public/departments/interest/route.ts"
 ];
 
 describe.each(publicWriteRoutes)("%s", (relativePath) => {

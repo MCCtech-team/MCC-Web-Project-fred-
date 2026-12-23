@@ -3585,6 +3585,45 @@ export async function readCollection(collection: string): Promise<Record<string,
   return safeData(result);
 }
 
+/**
+ * One published department, for the public join form.
+ *
+ * The client sends an id, never a name, so the row the church reads cannot be
+ * spoofed from the browser. The rule mirrors publicSnapshot exactly: the mapped
+ * status has to be published. Older rows carry both `status` and `is_public`
+ * and they disagree, so checking only `is_public` could serve a department the
+ * page itself hides.
+ */
+export async function readPublishedDepartment(id: string): Promise<Department | null> {
+  const client = supabaseAdmin();
+  if (!client) {
+    const db = await readDb();
+    return (
+      db.departments.find(
+        (department) =>
+          department.id === id &&
+          department.status === "published" &&
+          Boolean(department.name.trim())
+      ) || null
+    );
+  }
+
+  // departments.id is a uuid in Supabase. A malformed id would otherwise reach
+  // Postgres as 22P02 (invalid input syntax) instead of a clean "not found".
+  if (!isUuid(id)) return null;
+
+  const result = await scopedSelect(client, "departments")
+    .eq("id", id)
+    .eq("is_public", true)
+    .maybeSingle();
+
+  if (result.error) throw result.error;
+  if (!result.data) return null;
+
+  const department = rowToDepartment(result.data as Record<string, unknown>);
+  return department.status === "published" && department.name.trim() ? department : null;
+}
+
 export async function readPublicDb(): Promise<Database> {
   const narrow = await readPublicTables();
   return narrow || readDb();

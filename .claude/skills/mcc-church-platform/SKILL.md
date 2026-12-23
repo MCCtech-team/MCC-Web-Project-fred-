@@ -39,7 +39,7 @@ Templates, Media Library, AI Monitoring, Admin Users, Settings) and 13 in
 Growth Groups, Department Reports, Secretariat Reports, Meeting Minutes, Tasks,
 Forms, Payment QR / Offering Flow, AI Insights, Role Permissions).
 
-**Scale** — ~17,500 lines: 17 pages, 32 API routes, 44 components, 26 lib
+**Scale** — ~17,500 lines: 17 pages, 33 API routes, 46 components, 27 lib
 modules, 11 migrations, plus a test suite (48 Vitest unit tests, 15 Playwright
 end-to-end).
 
@@ -121,7 +121,15 @@ Two things live outside the repository and cannot be rebuilt from it:
 
 ---
 
-**Last verified:** 2026-09-14. Adds the shared **Git & GitHub workflow** section at the
+**Last verified:** 2026-12-18. `/bible-plan` dropped the Action step card and the
+Day cards; the page is now the 365-day calendar, then the monthly theme and
+prayer focus side by side (max-w-4xl, md:grid-cols-2). The page intro no longer
+mentions "one step to take". Admin Bible Plan fields and the data were left
+unchanged. Prior entry: 2026-11-29. The visit form lost its reason dropdown; the About
+page's "Through the year" programs moved to `/events`; `/departments` gained a
+"Join this department" sheet that lands in the admin Visitors inbox as
+`inquiry_type: department`; `/bible-plan` gained a 365-day chronological calendar
+generated from `lib/biblePlan.ts`. Prior entry: 2026-09-14. Adds the shared **Git & GitHub workflow** section at the
 end of this file -- the same block now sits in every project's CLAUDE.md, in the
 global `~/.claude/CLAUDE.md`, and in each project skill, so all chats follow one
 rule set. Prior entry: 2026-09-10. The homepage check-in QR moved out of its own

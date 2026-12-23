@@ -1,0 +1,147 @@
+{
+ "home-hero": {
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0
+  },
+  "drift": 0,
+  "note": "no target"
+ },
+ "home-connect": {
+  "rect": {
+   "glyph": {
+    "x": 221,
+    "y": 585.5,
+    "w": 133,
+    "h": 40
+   },
+   "link": {
+    "x": 221,
+    "y": 303.5,
+    "w": 133,
+    "h": 322
+   },
+   "scroll": 1160
+  },
+  "drift": null,
+  "note": "Become a Member"
+ },
+ "home-giving": {
+  "rect": {
+   "x": 221,
+   "y": 315,
+   "w": 133,
+   "h": 44,
+   "scroll": 3360
+  },
+  "drift": 0,
+  "note": "Tap to open Alipay"
+ },
+ "home-checkin": {
+  "rect": {
+   "x": 91,
+   "y": 261,
+   "w": 208,
+   "h": 240,
+   "scroll": 3720
+  },
+  "drift": 0,
+  "note": "check-in link"
+ },
+ "mem-landing": {
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0
+  },
+  "drift": 0,
+  "note": "no target"
+ },
+ "mem-form-top": {
+  "rect": {
+   "x": 36,
+   "y": 123.53125,
+   "w": 318,
+   "h": 47,
+   "scroll": 870,
+   "heading": "Join the Mosaic family"
+  },
+  "drift": 0,
+  "note": "profile type select"
+ },
+ "mem-form-bottom": {
+  "rect": {
+   "x": 36,
+   "y": 293.53125,
+   "w": 318,
+   "h": 48,
+   "scroll": 1450
+  },
+  "drift": 0,
+  "note": "Send My Information"
+ },
+ "mem-sent": {
+  "rect": {
+   "x": 36,
+   "y": 439.53125,
+   "w": 318,
+   "h": 60,
+   "scroll": 1368
+  },
+  "drift": 0,
+  "note": "confirmation"
+ },
+ "check-start": {
+  "rect": {
+   "x": 37,
+   "y": 226.5,
+   "w": 316,
+   "h": 62
+  },
+  "drift": 0,
+  "note": "search box"
+ },
+ "check-results": {
+  "rect": {
+   "x": 42,
+   "y": 305.5,
+   "w": 306,
+   "h": 56
+  },
+  "drift": 0,
+  "note": "first suggestion"
+ },
+ "check-confirm": {
+  "rect": {
+   "x": 36,
+   "y": 760,
+   "w": 318,
+   "h": 48
+  },
+  "drift": 0,
+  "note": "Yes, check me in"
+ },
+ "check-done": {
+  "rect": {
+   "x": 41,
+   "y": 266.5,
+   "w": 308,
+   "h": 32
+  },
+  "drift": 0,
+  "note": "You're checked in"
+ },
+ "check-firsttime": {
+  "rect": {
+   "x": 119.59375,
+   "y": 377.5,
+   "w": 150.796875,
+   "h": 44
+  },
+  "drift": 0,
+  "note": "I cannot find my name"
+ }
+}

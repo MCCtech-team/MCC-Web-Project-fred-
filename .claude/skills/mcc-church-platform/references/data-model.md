@@ -83,6 +83,11 @@ columns** — they are appended into the member's `notes` blob.
 **globally**, not per workspace. `must_change_password` is forced `true` by both
 creation paths.
 
+**Visitor** — `inquiryType` is `visit | prayer | general | department`. The public
+visit form no longer asks for a reason, so a new row is stored as `general`; a
+department join is `department`, with the department named in the message and
+`source: website_department`.
+
 **AttendanceSession** — the kiosk opens one automatically on the first scan and
 it expires `ATTENDANCE_WINDOW_HOURS` (4) later; `openOrCreateSession()` closes
 expired ones as it passes, so no cron is needed. Admins can rename, split and

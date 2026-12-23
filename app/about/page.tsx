@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function AboutPage() {
   const data = publicSnapshot(await readPublicDb());
-  const { aboutHistory, aboutBeliefs, aboutPastors, aboutMinistries, aboutPrograms, serviceTimes, location } = data.settings;
+  const { aboutHistory, aboutBeliefs, aboutPastors, aboutMinistries, serviceTimes, location } = data.settings;
 
   return (
     <PublicShell>
@@ -113,22 +113,6 @@ export default async function AboutPage() {
               <p className="whitespace-pre-line font-serif text-[1.02rem] leading-8 text-ink/85">{aboutMinistries}</p>
             ) : (
               <p className="font-serif text-lg leading-8 text-stone">The ministries and growth groups will be listed here.</p>
-            )}
-          </div>
-        </div>
-      </section>
-
-      <section className="border-t border-moss/12 px-4 py-16 md:px-6 md:py-20">
-        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[minmax(0,18rem)_1fr] lg:gap-16">
-          <div>
-            <p className="font-sans-ui text-xs font-black uppercase tracking-[0.16em] text-cedar">Special programs</p>
-            <h2 className="mt-3 text-3xl font-black leading-tight text-ink md:text-4xl">Through the year.</h2>
-          </div>
-          <div>
-            {aboutPrograms ? (
-              <p className="whitespace-pre-line font-serif text-[1.02rem] leading-8 text-ink/85">{aboutPrograms}</p>
-            ) : (
-              <p className="font-serif text-lg leading-8 text-stone">The church&rsquo;s special programs will be listed here.</p>
             )}
           </div>
         </div>

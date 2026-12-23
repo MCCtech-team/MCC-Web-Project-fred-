@@ -1,0 +1,575 @@
+{
+  "ok": false,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "filesScanned": 8
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": false,
+    "errorCount": 3,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "text_occluded",
+        "severity": "error",
+        "time": 24.694,
+        "selector": "#s04 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > span:nth-of-type(6)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 1619.48,
+          "top": 148.5,
+          "right": 1662.84,
+          "bottom": 165.5,
+          "width": 43.36,
+          "height": 17
+        },
+        "containerSelector": "div.sample",
+        "text": "Giving",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 0.52,
+        "dataAttributes": {},
+        "sourceFile": "compositions/s04.html",
+        "bbox": {
+          "x": 1619.48,
+          "y": 148.5,
+          "width": 43.36,
+          "height": 17
+        },
+        "firstSeen": 24.694,
+        "lastSeen": 31.75,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          24.694,
+          31.75
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "error",
+        "time": 24.694,
+        "selector": "#s04 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > span:nth-of-type(7)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 1692.84,
+          "top": 148.5,
+          "right": 1723,
+          "bottom": 165.5,
+          "width": 30.16,
+          "height": 17
+        },
+        "containerSelector": "div.sample",
+        "text": "Visit",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 1,
+        "dataAttributes": {},
+        "sourceFile": "compositions/s04.html",
+        "bbox": {
+          "x": 1692.84,
+          "y": 148.5,
+          "width": 30.16,
+          "height": 17
+        },
+        "firstSeen": 24.694,
+        "lastSeen": 31.75,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          24.694,
+          31.75
+        ]
+      },
+      {
+        "code": "content_overlap",
+        "severity": "error",
+        "time": 24.694,
+        "selector": "#s04 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > span:nth-of-type(7)",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 1692.84,
+          "top": 148.5,
+          "right": 1723,
+          "bottom": 165.5,
+          "width": 30.16,
+          "height": 17
+        },
+        "containerSelector": "div.sample",
+        "text": "Visit",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply.",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s04.html",
+        "bbox": {
+          "x": 1692.84,
+          "y": 148.5,
+          "width": 30.16,
+          "height": 17
+        },
+        "firstSeen": 23.768,
+        "lastSeen": 37.249,
+        "occurrences": 41,
+        "heldMs": 13481.000000000002,
+        "times": [
+          23.768,
+          24.123,
+          24.478,
+          24.694,
+          24.832,
+          25.187,
+          25.542,
+          25.897,
+          26.251,
+          26.606,
+          26.961,
+          27.316,
+          27.67,
+          28.025,
+          28.38,
+          28.735,
+          29.089,
+          29.444,
+          29.799,
+          30.154,
+          30.508,
+          30.863,
+          31.218,
+          31.573,
+          31.75,
+          31.927,
+          32.282,
+          32.637,
+          32.992,
+          33.346,
+          33.701,
+          34.056,
+          34.411,
+          34.765,
+          35.12,
+          35.475,
+          35.83,
+          36.184,
+          36.539,
+          36.894,
+          37.249
+        ]
+      }
+    ],
+    "duration": 63.5,
+    "samples": [
+      3.528,
+      10.583,
+      17.639,
+      24.694,
+      31.75,
+      38.806,
+      45.861,
+      52.917,
+      59.972
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 3,
+    "truncated": false
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 14,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 4.4:1; WCAG AA requires 4.5:1.",
+        "text": "www.mosaiclive.org",
+        "fg": "rgb(241,238,230)",
+        "bg": "rgb(101,111,123)",
+        "ratio": 4.4,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(243,241,234)",
+        "large": false,
+        "selector": "div > div:nth-of-type(1) > div > div > div:nth-of-type(3) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 1662.8125,
+          "y": 67,
+          "width": 161.1875,
+          "height": 16
+        },
+        "time": 3.528,
+        "times": [
+          3.528
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.91:1; WCAG AA requires 4.5:1.",
+        "text": "MOSAIC Christian Community",
+        "fg": "rgb(224,218,213)",
+        "bg": "rgb(146,122,104)",
+        "ratio": 2.91,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(22,21,21)",
+        "large": false,
+        "selector": "div > div:nth-of-type(3) > div > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": 204,
+          "y": 214.5,
+          "width": 1100,
+          "height": 14
+        },
+        "time": 17.639,
+        "times": [
+          17.639
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1.71:1; WCAG AA requires 4.5:1.",
+        "text": "Visit",
+        "fg": "rgb(198,161,91)",
+        "bg": "rgb(145,121,83)",
+        "ratio": 1.71,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(22,18,10)",
+        "large": false,
+        "selector": "div > div:nth-of-type(3) > div > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": 204,
+          "y": 240.5,
+          "width": 1100,
+          "height": 16
+        },
+        "time": 17.639,
+        "times": [
+          17.639
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 3.52:1; WCAG AA requires 4.5:1.",
+        "text": "Name",
+        "fg": "rgb(141,136,128)",
+        "bg": "rgb(255,255,255)",
+        "ratio": 3.52,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(123,118,111)",
+        "large": false,
+        "selector": "div > div:nth-of-type(3) > div > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3) > div > div > div:nth-of-type(2) > div > div:nth-of-type(2) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": 881.765625,
+          "y": 482,
+          "width": 341.609375,
+          "height": 46
+        },
+        "time": 17.639,
+        "times": [
+          17.639
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 3.52:1; WCAG AA requires 4.5:1.",
+        "text": "Email",
+        "fg": "rgb(141,136,128)",
+        "bg": "rgb(255,255,255)",
+        "ratio": 3.52,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(123,118,111)",
+        "large": false,
+        "selector": "div > div:nth-of-type(3) > div > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3) > div > div > div:nth-of-type(2) > div > div:nth-of-type(2) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": 1234.375,
+          "y": 482,
+          "width": 341.609375,
+          "height": 46
+        },
+        "time": 17.639,
+        "times": [
+          17.639
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 3.52:1; WCAG AA requires 4.5:1.",
+        "text": "Phone or WhatsApp (optional)",
+        "fg": "rgb(141,136,128)",
+        "bg": "rgb(255,255,255)",
+        "ratio": 3.52,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(123,118,111)",
+        "large": false,
+        "selector": "div > div:nth-of-type(3) > div > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3) > div > div > div:nth-of-type(2) > div > div:nth-of-type(2) > div:nth-of-type(3)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": 881.765625,
+          "y": 539,
+          "width": 341.609375,
+          "height": 46
+        },
+        "time": 17.639,
+        "times": [
+          17.639
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 3.52:1; WCAG AA requires 4.5:1.",
+        "text": "I want to visit",
+        "fg": "rgb(141,136,128)",
+        "bg": "rgb(255,255,255)",
+        "ratio": 3.52,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(123,118,111)",
+        "large": false,
+        "selector": "div > div:nth-of-type(3) > div > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3) > div > div > div:nth-of-type(2) > div > div:nth-of-type(2) > div:nth-of-type(4)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": 1234.375,
+          "y": 539,
+          "width": 341.609375,
+          "height": 46
+        },
+        "time": 17.639,
+        "times": [
+          17.639
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 3.52:1; WCAG AA requires 4.5:1.",
+        "text": "How can the church help?",
+        "fg": "rgb(141,136,128)",
+        "bg": "rgb(255,255,255)",
+        "ratio": 3.52,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(123,118,111)",
+        "large": false,
+        "selector": "div > div:nth-of-type(3) > div > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3) > div > div > div:nth-of-type(2) > div > div:nth-of-type(2) > div:nth-of-type(5)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": 881.765625,
+          "y": 596,
+          "width": 694.21875,
+          "height": 88
+        },
+        "time": 17.639,
+        "times": [
+          17.639
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.91:1; WCAG AA requires 4.5:1.",
+        "text": "MOSAIC Christian Community",
+        "fg": "rgb(224,218,213)",
+        "bg": "rgb(146,122,104)",
+        "ratio": 2.91,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(22,21,21)",
+        "large": false,
+        "selector": "div > div:nth-of-type(4) > div > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s04.html",
+        "bbox": {
+          "x": 204,
+          "y": 214.5,
+          "width": 1100,
+          "height": 14
+        },
+        "time": 31.75,
+        "times": [
+          31.75
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1.71:1; WCAG AA requires 4.5:1.",
+        "text": "Visit",
+        "fg": "rgb(198,161,91)",
+        "bg": "rgb(145,121,83)",
+        "ratio": 1.71,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(22,18,10)",
+        "large": false,
+        "selector": "div > div:nth-of-type(4) > div > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s04.html",
+        "bbox": {
+          "x": 204,
+          "y": 240.5,
+          "width": 1100,
+          "height": 16
+        },
+        "time": 31.75,
+        "times": [
+          31.75
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1.01:1; WCAG AA requires 3:1.",
+        "text": "Message sent",
+        "fg": "rgb(247,243,234)",
+        "bg": "rgb(242,242,242)",
+        "ratio": 1.01,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(142,140,135)",
+        "large": true,
+        "selector": "#h",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 622,
+          "y": 519.046875,
+          "width": 676,
+          "height": 52
+        },
+        "time": 45.861,
+        "times": [
+          45.861
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.19:1; WCAG AA requires 4.5:1.",
+        "text": "01",
+        "fg": "rgb(198,161,91)",
+        "bg": "rgb(247,243,234)",
+        "ratio": 2.19,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(133,108,61)",
+        "large": false,
+        "selector": "div > div:nth-of-type(7) > div > div > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s07.html",
+        "bbox": {
+          "x": 140,
+          "y": 385,
+          "width": 38,
+          "height": 19
+        },
+        "time": 59.972,
+        "times": [
+          59.972
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.19:1; WCAG AA requires 4.5:1.",
+        "text": "02",
+        "fg": "rgb(198,161,91)",
+        "bg": "rgb(247,243,234)",
+        "ratio": 2.19,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(133,108,61)",
+        "large": false,
+        "selector": "div > div:nth-of-type(7) > div > div > div:nth-of-type(2) > div:nth-of-type(3) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s07.html",
+        "bbox": {
+          "x": 140,
+          "y": 468.1875,
+          "width": 38,
+          "height": 19
+        },
+        "time": 59.972,
+        "times": [
+          59.972
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.19:1; WCAG AA requires 4.5:1.",
+        "text": "03",
+        "fg": "rgb(198,161,91)",
+        "bg": "rgb(247,243,234)",
+        "ratio": 2.19,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(133,108,61)",
+        "large": false,
+        "selector": "div > div:nth-of-type(7) > div > div > div:nth-of-type(2) > div:nth-of-type(4) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s07.html",
+        "bbox": {
+          "x": 140,
+          "y": 551.375,
+          "width": 38,
+          "height": 19
+        },
+        "time": 59.972,
+        "times": [
+          59.972
+        ]
+      }
+    ],
+    "enabled": true,
+    "samples": [
+      3.528,
+      17.639,
+      31.75,
+      45.861,
+      59.972
+    ],
+    "checked": 82,
+    "passed": 68
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

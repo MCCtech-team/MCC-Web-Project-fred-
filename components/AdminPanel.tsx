@@ -451,7 +451,7 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
                   </div>
                   <StatusBadge status={visitor.status} />
                 </div>
-                <Select name="inquiryType" label="Inquiry type" defaultValue={visitor.inquiryType} options={["visit", "prayer", "general"]} />
+                <Select name="inquiryType" label="Inquiry type" defaultValue={visitor.inquiryType} options={["visit", "prayer", "general", "department"]} />
                 <TextArea name="message" label="Message" defaultValue={visitor.message} />
                 <TextArea name="followUpNotes" label="Follow-up notes" defaultValue={visitor.followUpNotes} />
                 <TextArea name="adminResponse" label="Admin response" defaultValue={visitor.adminResponse} />
@@ -650,7 +650,7 @@ export function AdminPanel({ initialDb, initialCounts = emptyCounts, adminName, 
             <TextArea name="aboutBeliefs" label="About page: what we believe" defaultValue={db.settings.aboutBeliefs || ""} />
             <TextArea name="aboutPastors" label="About page: pastors and leadership" defaultValue={db.settings.aboutPastors || ""} />
             <TextArea name="aboutMinistries" label="About page: ministries and groups" defaultValue={db.settings.aboutMinistries || ""} />
-            <TextArea name="aboutPrograms" label="About page: special programs" defaultValue={db.settings.aboutPrograms || ""} />
+            <TextArea name="aboutPrograms" label="Events page: special programs (Through the year)" defaultValue={db.settings.aboutPrograms || ""} />
             <Field name="telegramChannel" label="Telegram channel" defaultValue={db.settings.telegramChannel} />
             <Field name="whatsappGroup" label="WhatsApp group" defaultValue={db.settings.whatsappGroup} />
             {/* What each offering QR encodes, so the code can be tapped as well

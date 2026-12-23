@@ -1,5 +1,6 @@
 import { HeartHandshake, Users } from "lucide-react";
 import { ContentCard, PageHero, PublicShell } from "@/components/PublicLayout";
+import { DepartmentInterestDialog } from "@/components/DepartmentInterestDialog";
 import { publicSnapshot, readPublicDb } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +19,7 @@ export default async function DepartmentsPage() {
               <p className="font-sans-ui mt-2 text-sm font-bold text-cedar">{/pending/i.test(department.leader) ? "Leader: Coming soon" : department.leader}</p>
               <p className="font-sans-ui mt-4 leading-7 text-stone">{department.purpose}</p>
               <p className="font-sans-ui mt-5 inline-flex items-center gap-2 text-sm font-bold text-ink/70"><HeartHandshake size={16} /> {department.meetingSchedule && !/pending/i.test(department.meetingSchedule) ? department.meetingSchedule : "Schedule: Coming soon"}</p>
+              <DepartmentInterestDialog departmentId={department.id} departmentName={department.name} />
             </ContentCard>
           ))}
         </div>

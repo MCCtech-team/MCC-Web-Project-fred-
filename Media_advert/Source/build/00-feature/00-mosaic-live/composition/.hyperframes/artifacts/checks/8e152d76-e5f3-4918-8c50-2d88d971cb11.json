@@ -1,0 +1,349 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "filesScanned": 5
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 1,
+    "findings": [
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 10.7,
+        "selector": "div.site-body",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 140,
+          "top": 512,
+          "right": 1780,
+          "bottom": 946.73,
+          "width": 1640,
+          "height": 434.73
+        },
+        "containerSelector": "div.viewport",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 140,
+          "top": 120,
+          "right": 1780,
+          "bottom": 916,
+          "width": 1640,
+          "height": 796
+        },
+        "overflow": {
+          "bottom": 30.73
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": 140,
+          "y": 512,
+          "width": 1640,
+          "height": 434.73
+        },
+        "firstSeen": 10.7,
+        "lastSeen": 15.456,
+        "occurrences": 3,
+        "heldMs": 0,
+        "times": [
+          10.7,
+          13.078,
+          15.456
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 1.189,
+        "selector": "#bg",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -118.58,
+          "top": -65.75,
+          "right": 2038.58,
+          "bottom": 1147.63,
+          "width": 2157.16,
+          "height": 1213.38
+        },
+        "containerSelector": "#s01 > div:nth-of-type(1) > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 118.58,
+          "right": 118.58,
+          "top": 65.75,
+          "bottom": 67.63
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": -118.58,
+          "y": -65.75,
+          "width": 2157.16,
+          "height": 1213.38
+        },
+        "firstSeen": 1.189,
+        "lastSeen": 3.567,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          1.189,
+          3.567
+        ]
+      }
+    ],
+    "duration": 21.4,
+    "samples": [
+      1.189,
+      3.567,
+      5.944,
+      8.322,
+      10.7,
+      13.078,
+      15.456,
+      17.833,
+      20.211
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 2,
+    "truncated": false
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 7,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.66:1; WCAG AA requires 4.5:1.",
+        "text": "www.mosaiclive.org",
+        "fg": "rgb(193,195,194)",
+        "bg": "rgb(104,117,130)",
+        "ratio": 2.66,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(249,250,249)",
+        "large": false,
+        "selector": "div > div:nth-of-type(1) > div > div > div:nth-of-type(3) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 1662.8125,
+          "y": 67,
+          "width": 161.1875,
+          "height": 16
+        },
+        "time": 1.189,
+        "times": [
+          1.189
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.19:1; WCAG AA requires 4.5:1.",
+        "text": "Feature",
+        "fg": "rgb(198,161,91)",
+        "bg": "rgb(247,243,234)",
+        "ratio": 2.19,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(133,108,61)",
+        "large": false,
+        "selector": "div > div:nth-of-type(2) > div > div > div:nth-of-type(1) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s02.html",
+        "bbox": {
+          "x": 1747.96875,
+          "y": 59.5,
+          "width": 76.03125,
+          "height": 15
+        },
+        "time": 5.944,
+        "times": [
+          5.944
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.32:1; WCAG AA requires 4.5:1.",
+        "text": "MOSAIC Christian Community",
+        "fg": "rgb(166,161,152)",
+        "bg": "rgb(247,243,234)",
+        "ratio": 2.32,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(115,111,105)",
+        "large": false,
+        "selector": "div > div:nth-of-type(2) > div > div > div:nth-of-type(4) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s02.html",
+        "bbox": {
+          "x": 96,
+          "y": 1028,
+          "width": 248.53125,
+          "height": 14
+        },
+        "time": 5.944,
+        "times": [
+          5.944
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.32:1; WCAG AA requires 4.5:1.",
+        "text": "mosaiclive.org",
+        "fg": "rgb(166,161,152)",
+        "bg": "rgb(247,243,234)",
+        "ratio": 2.32,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(115,111,105)",
+        "large": false,
+        "selector": "div > div:nth-of-type(2) > div > div > div:nth-of-type(4) > span:nth-of-type(3)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s02.html",
+        "bbox": {
+          "x": 1693.296875,
+          "y": 1028,
+          "width": 130.703125,
+          "height": 14
+        },
+        "time": 5.944,
+        "times": [
+          5.944
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1:1; WCAG AA requires 3:1.",
+        "text": "Connect With MCC",
+        "fg": "rgb(247,243,234)",
+        "bg": "rgb(247,243,234)",
+        "ratio": 1,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(142,140,135)",
+        "large": true,
+        "selector": "div > div:nth-of-type(3) > div > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3) > div > div:nth-of-type(1) > h2",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": 570,
+          "y": 567,
+          "width": 780,
+          "height": 44.796875
+        },
+        "time": 15.456,
+        "times": [
+          15.456
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1.09:1; WCAG AA requires 3:1.",
+        "text": "Join the Mosaic Family",
+        "fg": "rgb(247,243,234)",
+        "bg": "rgb(255,253,250)",
+        "ratio": 1.09,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(149,147,141)",
+        "large": true,
+        "selector": "div > div:nth-of-type(3) > div > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3) > div > div:nth-of-type(2) > div:nth-of-type(1) > h3",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": 344,
+          "y": 782.484375,
+          "width": 583,
+          "height": 28.75
+        },
+        "time": 15.456,
+        "times": [
+          15.456
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1.09:1; WCAG AA requires 3:1.",
+        "text": "Speak With a Church Leader",
+        "fg": "rgb(247,243,234)",
+        "bg": "rgb(255,253,250)",
+        "ratio": 1.09,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(149,147,141)",
+        "large": true,
+        "selector": "div > div:nth-of-type(3) > div > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3) > div > div:nth-of-type(2) > div:nth-of-type(2) > h3",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": 993,
+          "y": 782.484375,
+          "width": 583,
+          "height": 28.75
+        },
+        "time": 15.456,
+        "times": [
+          15.456
+        ]
+      }
+    ],
+    "enabled": true,
+    "samples": [
+      1.189,
+      5.944,
+      10.7,
+      15.456,
+      20.211
+    ],
+    "checked": 56,
+    "passed": 49
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}
