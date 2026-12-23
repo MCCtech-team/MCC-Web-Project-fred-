@@ -22,7 +22,7 @@ SESSION_SECRET=
 OPENAI_API_KEY=
 ```
 
-Run the Supabase schema in `docs/ADMIN_SYSTEM_SETUP.md`, then sign in with the bootstrap admin `creaqtech@gmail.com` / `0000` and change the password immediately. These credentials are intentionally not displayed on the public login page.
+Run the Supabase schema in `docs/ADMIN_SYSTEM_SETUP.md`, then set `BOOTSTRAP_ADMIN_PASSWORD` before the first sign-in to create the bootstrap super admin account. There is no default password, and the first sign-in forces a password change.
 
 ## Current MVP
 
